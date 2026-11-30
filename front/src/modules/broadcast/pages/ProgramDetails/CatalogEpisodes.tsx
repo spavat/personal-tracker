@@ -7,6 +7,7 @@ import MutationError from "../../../../components/MutationError";
 import { useIsOwner } from "../../../../hooks/use-is-owner";
 import { formatDate, getDurationString } from "../../../../utils";
 import { addView, setEpisodeStatus } from "../../api";
+import EpisodeCreditsTooltip from "../../components/EpisodeCreditsTooltip";
 import EpisodeTitle from "../../components/EpisodeTitle";
 
 // Oldest release first; an episode without release date last, then by its number in the season
@@ -67,7 +68,7 @@ export default function CatalogEpisodes({
 				{ key: "none", label: "Sans saison", episodes: episodes.filter((episode) => !episode.seasonId) },
 			].filter((group) => group.episodes.length)
 		: [{ key: "all", label: null, episodes }];
-	const columns = isOwner ? 6 : 5;
+	const columns = isOwner ? 7 : 6;
 
 	return (
 		<>
@@ -77,6 +78,7 @@ export default function CatalogEpisodes({
 					<tr data-title="Épisodes">
 						<th className="cell-index"></th>
 						<th className="cell-text">Nom</th>
+						<th className="cell-icon"></th>
 						<th className="cell-date">Sortie</th>
 						<th className="cell-duration">Durée</th>
 						<th className="cell-views">Vues</th>
@@ -112,6 +114,9 @@ export default function CatalogEpisodes({
 												watched={Boolean(latest)}
 												onOpen={() => openEpisode(episode.id)}
 											/>
+										</td>
+										<td className="cell-icon" data-label="Participants">
+											<EpisodeCreditsTooltip id={episode.id} credits={episode.credits} />
 										</td>
 										<td className="cell-date" data-label="Sortie">
 											{episode.releaseDate && formatDate(episode.releaseDate)}

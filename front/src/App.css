@@ -5,6 +5,7 @@
 		--main-color: #f1f1f1;
 		--primary-color: #666c70;
 		--hover-background: black;
+		--row-hover-background: color-mix(in srgb, var(--secondary-background) 88%, white 12%);
 
 		--default-cell-padding: 5px;
 	}
@@ -378,9 +379,27 @@
 		position-area: right bottom;
 		position-try-fallbacks: right top;
 		white-space: pre-wrap;
+		text-align: left;
+		a {
+			color: inherit;
+		}
+		/* drawn over its anchor (from its top left corner): the cursor is already in it, the time to click its links */
+		&.tooltip-cover {
+			position-area: span-right span-bottom;
+			position-try-fallbacks: span-right span-top;
+			/* back by its padding: its own copy of the anchor's icon, written first, lands on the anchor */
+			margin: -10px 0 0 -10px;
+			/* the content, right of that icon */
+			.tooltip-cover-body {
+				display: inline-block;
+				vertical-align: top;
+				margin-left: 8px;
+			}
+		}
 	}
 
-	.tooltip-anchor:hover + .tooltip-content {
+	.tooltip-anchor:hover + .tooltip-content,
+	.tooltip-content.tooltip-cover:hover {
 		display: block;
 	}
 
@@ -854,7 +873,7 @@
 		}
 
 		tbody > tr:hover {
-			background-color: var(--hover-background);
+			background-color: var(--row-hover-background);
 		}
 
 		.tags {
@@ -884,6 +903,10 @@
 	.list.alternate {
 		tr:nth-child(even) {
 			background: color-mix(in srgb, var(--secondary-background) 95%, white 5%);
+		}
+		/* the hover of .list, on the even rows too (the rule above is more specific) */
+		tbody > tr:hover {
+			background: var(--row-hover-background);
 		}
 	}
 
@@ -1024,6 +1047,22 @@
 
 	.form-field.full-width {
 		grid-column: 1 / -1;
+	}
+	/* 4 columns: a field takes half the width (as in .form-grid), a narrow one a quarter */
+	.form-grid.cols-4 {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		> * {
+			grid-column: span 2;
+		}
+		> .narrow {
+			grid-column: span 1;
+		}
+		> .three {
+			grid-column: span 3;
+		}
+		> .full-width {
+			grid-column: 1 / -1;
+		}
 	}
 	.form-field {
 		display: flex;

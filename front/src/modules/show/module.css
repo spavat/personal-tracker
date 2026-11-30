@@ -137,7 +137,7 @@
 			}
 
 			tbody:hover {
-				background: var(--hover-background);
+				background: var(--row-hover-background);
 			}
 		}
 

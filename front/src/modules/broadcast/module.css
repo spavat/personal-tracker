@@ -109,6 +109,29 @@
 			.episode-views {
 				margin-top: 12px;
 			}
+			/* the participants, small cast cards; the stats stack bottom up (column-reverse): pushed to the top */
+			.episode-credits {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				gap: 6px;
+				margin-bottom: auto;
+				.card_item {
+					display: flex;
+					align-items: center;
+					margin: 0;
+					padding: 4px 14px 4px 4px;
+					font-size: 0.85rem;
+				}
+				.portrait-card {
+					width: 40px;
+					height: 40px;
+					margin-right: 8px;
+				}
+				div.portrait-card {
+					font-size: 1.1rem;
+				}
+			}
 		}
 		/* a credited entity edited under its row */
 		.credit-entity-editor {
@@ -177,6 +200,10 @@
 		textarea.comment {
 			height: 2lh;
 		}
+		/* next to the cover: as tall as it */
+		.comment-field textarea {
+			flex: 1;
+		}
 
 		input[type="file"] {
 			width: 100%;
@@ -188,8 +215,28 @@
 				white-space: nowrap; /* Prevents text from wrapping to next line */
 				overflow: hidden; /* Hides the overflow text */
 				text-overflow: ellipsis; /* Shows "..." at the end (optional) */
+				/* the episode link, then its status / "add to the list" button on its right */
+				display: flex;
+				align-items: center;
+				gap: 6px;
+
+				.episode-action {
+					width: 24px;
+					flex-shrink: 0;
+					text-align: center;
+					/* exactly the slot's width: the row's overflow: hidden would cut anything wider */
+					button {
+						box-sizing: border-box;
+						width: 100%;
+						min-width: 0;
+						padding: 2px 0;
+						font-size: 0.75rem;
+					}
+				}
 
 				a {
+					flex: 1;
+					min-width: 0;
 					display: flex;
 					align-items: center;
 					gap: 10px;
@@ -347,6 +394,23 @@
 			width: 120px;
 			height: 120px;
 		}
+		.episode-form {
+			container-type: inline-size;
+		}
+		.episode-form-layout,
+		.episode-form-side {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		@container (min-width: 1400px) {
+			.episode-form-layout {
+				display: grid;
+				grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+				align-items: start;
+			}
+		}
+
 		/* an episode cover's preview (square or wide, kept at its own ratio) left of the drop zone that replaces it */
 		.cover-input {
 			display: flex;
@@ -356,11 +420,15 @@
 			.image-drop-zone {
 				flex: 1;
 				margin-bottom: 0;
+				padding: 6px;
+				font-size: 0.8rem;
 			}
 		}
 		.cover-preview {
 			width: auto;
-			height: 120px;
+			max-width: 50%;
+			height: 80px;
+			object-fit: cover;
 			border-radius: 8px;
 			flex-shrink: 0;
 		}

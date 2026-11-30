@@ -52,7 +52,9 @@ const saveCreditSchema = <R extends z.ZodType>(role: R) =>
 	});
 export const ProgramCreditSchema = creditSchema(ProgramCreditRoleSchema);
 export type ProgramCredit = z.infer<typeof ProgramCreditSchema>;
-export const EpisodeCreditSchema = creditSchema(EpisodeCreditRoleSchema);
+export const EpisodeCreditSchema = creditSchema(EpisodeCreditRoleSchema).extend({
+	picture: z.string().nullable(),
+});
 export type EpisodeCredit = z.infer<typeof EpisodeCreditSchema>;
 export const SaveProgramCreditSchema = saveCreditSchema(ProgramCreditRoleSchema);
 export const SaveEpisodeCreditSchema = saveCreditSchema(EpisodeCreditRoleSchema);

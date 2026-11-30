@@ -7,6 +7,7 @@ import DayDate from "../../../../components/DayDate";
 import TagBadge from "../../../../components/TagBadge";
 import { useIsOwner } from "../../../../hooks/use-is-owner";
 import { getDurationString } from "../../../../utils";
+import EpisodeCreditsTooltip from "../../components/EpisodeCreditsTooltip";
 import EpisodeTitle from "../../components/EpisodeTitle";
 import IgnoredTagBadge from "../../components/IgnoredTagBadge";
 import { toLines } from "../../episode-lines";
@@ -50,6 +51,7 @@ export default function FeedEpisodes({
 					<th className="cell-icon"></th>
 					<th className="cell-date">Date</th>
 					<th className="cell-text">Nom</th>
+					<th className="cell-icon"></th>
 					<th className="cell-text">Tags</th>
 					<th className="cell-duration">Durée</th>
 					{isOwner && <th>Actions</th>}
@@ -60,7 +62,7 @@ export default function FeedEpisodes({
 					<Fragment key={group.key}>
 						{group.label && (
 							<tr className="season-row">
-								<td colSpan={isOwner ? 7 : 6}>
+								<td colSpan={isOwner ? 8 : 7}>
 									<strong>{group.label}</strong> ({group.lines.length})
 								</td>
 							</tr>
@@ -107,6 +109,9 @@ export default function FeedEpisodes({
 												</>
 											)}
 										</EpisodeTitle>
+									</td>
+									<td className="cell-icon" data-label="Participants">
+										<EpisodeCreditsTooltip id={episode.id} credits={episode.credits} />
 									</td>
 									<td className="cell-text" data-label="Tags">
 										{(episode.tags ?? []).map((c: string) => (

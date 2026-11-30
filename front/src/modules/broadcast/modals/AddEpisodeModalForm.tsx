@@ -333,29 +333,32 @@ export default function AddEpisodeModalForm({ programId, returnTo }: { programId
 																	<span className="duration">{episode.duration}</span>
 																)}
 															</a>
-															{episode.status === "planned" && (
-																<span className="episode-status" title="À voir">
-																	<i className="fa-solid fa-bookmark"></i>
-																</span>
-															)}
-															{episode.status === "skipped" && (
-																<span className="episode-status" title="Ignoré">
-																	<i className="fa-solid fa-ban"></i>
-																</span>
-															)}
-															{programId &&
-																!episode.view &&
-																episode.status !== "planned" && (
-																	<button
-																		type="button"
-																		title="Ajouter à la liste"
-																		aria-label={`Ajouter « ${episode.title} » à la liste`}
-																		disabled={planMutation.isPending}
-																		onClick={() => planMutation.mutate(episode)}
-																	>
-																		<i className="fa-regular fa-bookmark"></i>
-																	</button>
+															{/* always there, empty or not, to keep the durations aligned */}
+															<span className="episode-action">
+																{episode.status === "planned" && (
+																	<span className="episode-status" title="À voir">
+																		<i className="fa-solid fa-bookmark"></i>
+																	</span>
 																)}
+																{episode.status === "skipped" && (
+																	<span className="episode-status" title="Ignoré">
+																		<i className="fa-solid fa-ban"></i>
+																	</span>
+																)}
+																{programId &&
+																	!episode.view &&
+																	episode.status !== "planned" && (
+																		<button
+																			type="button"
+																			title="Ajouter à la liste"
+																			aria-label={`Ajouter « ${episode.title} » à la liste`}
+																			disabled={planMutation.isPending}
+																			onClick={() => planMutation.mutate(episode)}
+																		>
+																			<i className="fa-regular fa-bookmark"></i>
+																		</button>
+																	)}
+															</span>
 														</li>
 													))}
 												</ul>

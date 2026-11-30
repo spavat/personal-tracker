@@ -47,6 +47,7 @@ import {
 	coreEntity,
 	coreNode,
 } from "../database/schema.js";
+import { portraitUrl } from "../entities/entity.entity.js";
 import { type EpisodeDoc, episodeCoverUrl, type ProgramDoc, type ViewDoc } from "./broadcast.entity.js";
 import { youtubeVideoId } from "./sources/youtube-link.utils.js";
 
@@ -321,6 +322,7 @@ export class BroadcastRepository {
 				label: broadcastEpisodeContributor.label,
 				name: coreEntity.name,
 				kind: coreEntity.kind,
+				pictureKey: coreEntity.pictureKey,
 			})
 			.from(broadcastEpisodeContributor)
 			.innerJoin(coreEntity, eq(coreEntity.id, broadcastEpisodeContributor.entityId))
@@ -332,7 +334,8 @@ export class BroadcastRepository {
 			)
 			.orderBy(broadcastEpisodeContributor.role, broadcastEpisodeContributor.order);
 		const byId = new Map(episodes.map((episode) => [episode.id, episode]));
-		for (const { episodeId, ...credit } of rows) byId.get(episodeId)?.credits.push(credit);
+		for (const { episodeId, pictureKey, ...credit } of rows)
+			byId.get(episodeId)?.credits.push({ ...credit, picture: portraitUrl(credit.entityId, pictureKey) });
 	}
 
 	// The episodes of these programs with their views (oldest first), in the order of their first view. With a

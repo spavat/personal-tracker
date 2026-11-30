@@ -9,10 +9,10 @@ import { programDetailsQuery } from "../api";
 import CreditLinks from "../components/CreditLinks";
 import EpisodeCover from "../components/EpisodeCover";
 import IgnoredTagBadge from "../components/IgnoredTagBadge";
-import { EPISODE_CREDIT_ROLES } from "../forms/EpisodeForm.utils";
+import { EPISODE_CREDIT_LABELS as CREDIT_LABELS } from "../forms/EpisodeForm.utils";
+import { resolveImagePreviewSrc } from "../images";
 import { getDomain } from "../links";
 
-const CREDIT_LABELS = Object.fromEntries(EPISODE_CREDIT_ROLES.map(({ value, label }) => [value, label]));
 const TYPE_ICONS: Record<string, string> = {
 	video: "fa-solid fa-video",
 	podcast: "fa-solid fa-podcast",
@@ -90,18 +90,6 @@ export default function EpisodeDetailsModal({
 							{episode.duration > 0 && row("Durée", <b>{getDurationString(episode.duration)}</b>)}
 							{episode.link && row("Lien", <a href={episode.link}>{getDomain(episode.link)}</a>)}
 							{episode.externalId && row("Id externe", <code>{episode.externalId}</code>)}
-							{episode.credits.length > 0 &&
-								row(
-									"Participants",
-									episode.credits.map((credit) => (
-										<span key={`${credit.role}-${credit.entityId}`} className="episode-credit">
-											{CREDIT_LABELS[credit.role]} :{" "}
-											<b>
-												<CreditLinks credits={[credit]} />
-											</b>{" "}
-										</span>
-									)),
-								)}
 							{((episode.tags ?? []).length > 0 || (episode.ignoredTags ?? []).length > 0) &&
 								row(
 									"Tags",
@@ -148,6 +136,34 @@ export default function EpisodeDetailsModal({
 								</>
 							)}
 						</div>
+						{/* the participants, small cards with their portrait, at the top of the stats */}
+						{episode.credits.length > 0 && (
+							<div className="episode-credits">
+								{episode.credits.map((credit) => (
+									<div key={`${credit.role}-${credit.entityId}`} className="card_item">
+										{credit.picture ? (
+											<img
+												src={resolveImagePreviewSrc(credit.picture)}
+												alt=""
+												className="portrait-card"
+												loading="lazy"
+											/>
+										) : (
+											<div className="portrait-card">
+												<i className="fa-solid fa-user"></i>
+											</div>
+										)}
+										<div>
+											<span className="title">
+												<CreditLinks credits={[credit]} />
+											</span>
+											<br />
+											{CREDIT_LABELS[credit.role]}
+										</div>
+									</div>
+								))}
+							</div>
+						)}
 					</div>
 				</div>
 				<div className="description">{episode.description}</div>

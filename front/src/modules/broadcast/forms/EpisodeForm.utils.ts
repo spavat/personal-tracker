@@ -48,3 +48,4 @@ export const EPISODE_CREDIT_ROLES: Array<CreditRole> = [
 	{ value: "interviewee", label: "Interviewé·e", kind: "person" },
 	{ value: "host", label: "Animation", kind: "person" },
 ];
+export const EPISODE_CREDIT_LABELS = Object.fromEntries(EPISODE_CREDIT_ROLES.map(({ value, label }) => [value, label]));
