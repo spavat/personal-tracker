@@ -8,6 +8,7 @@ function fakeRepo() {
 	return {
 		findByIdWithPerformances: vi.fn().mockResolvedValue(null),
 		findModelRoles: vi.fn().mockResolvedValue([]),
+		findCreatives: vi.fn().mockResolvedValue([]),
 		findByName: vi.fn().mockResolvedValue([]),
 	};
 }
@@ -79,5 +80,55 @@ describe("ArtistsService.get", () => {
 			spectacle: { id: 100, name: "Tosca" },
 		});
 		expect(result.groups[0].performances[1]).toMatchObject({ place: { name: "Bastille" } });
+	});
+
+	it("answers an artist credited only in a creative team: no performance, its credits sorted", async () => {
+		const repo = fakeRepo();
+		repo.findByIdWithPerformances.mockResolvedValue({
+			id: ARTIST_ID,
+			kind: "organization",
+			name: "Unisson Design",
+			sortName: null,
+			pictureKey: null,
+			showRoles: [],
+		});
+		const credit = (id: string, category: string, spectacleName: string, label: string | null = null) => ({
+			id,
+			category,
+			label,
+			spectacleId: `spectacle-${spectacleName}`,
+			spectacleName,
+		});
+		// in their order inside a category (as the repository answers them)
+		repo.findCreatives.mockResolvedValue([
+			credit("1", "sound", "Tosca", "Sound design"),
+			credit("2", "set", "Les Misérables"),
+			credit("3", "sound", "Les Misérables", "Créateurs son"),
+			credit("4", "direction", "Tosca"),
+		]);
+
+		const result = (await new ArtistsService(asRepo(repo)).get({
+			artistId: ARTIST_ID,
+			groupBySpectacle: false,
+		})) as any;
+
+		expect(result.stats).toEqual({ nbPerformances: 0, nbSpectacles: 0, lastPerformance: "" });
+		expect(result.groups).toEqual([{ performances: [] }]);
+		expect(result.creatives).toEqual([
+			{
+				id: "2",
+				category: "set",
+				label: null,
+				spectacle: { id: "spectacle-Les Misérables", name: "Les Misérables" },
+			},
+			{
+				id: "3",
+				category: "sound",
+				label: "Créateurs son",
+				spectacle: { id: "spectacle-Les Misérables", name: "Les Misérables" },
+			},
+			{ id: "4", category: "direction", label: null, spectacle: { id: "spectacle-Tosca", name: "Tosca" } },
+			{ id: "1", category: "sound", label: "Sound design", spectacle: { id: "spectacle-Tosca", name: "Tosca" } },
+		]);
 	});
 });

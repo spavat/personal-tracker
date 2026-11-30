@@ -225,6 +225,25 @@ export const showSpectacleMedia = show.table(
 	(table) => [primaryKey({ columns: [table.spectacleId, table.mediaId] }), index().on(table.mediaId)],
 );
 
+// The creative team of a spectacle (author, director, designers…): one row per entity and function
+export const showSpectacleCreative = show.table(
+	"spectacle_creative",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		spectacleId: uuid()
+			.notNull()
+			.references(() => showSpectacle.id, { onDelete: "cascade" }),
+		entityId: uuid()
+			.notNull()
+			.references(() => coreEntity.id),
+		category: varchar({ length: 20 }).notNull(), // one of CreativeCategorySchema
+		label: varchar({ length: 100 }),
+		main: boolean().default(true).notNull(),
+		order: integer().notNull(),
+	},
+	(table) => [index().on(table.spectacleId), index().on(table.entityId)],
+);
+
 export const moneyTransactionTag = money.table(
 	"transaction_tag",
 	{

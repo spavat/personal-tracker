@@ -1,13 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { eq } from "drizzle-orm";
 
-import type { SaveSpectacleBody } from "./spectacle.entity.js";
+import type { SaveCreativesBody, SaveSpectacleBody } from "./spectacle.entity.js";
 
 import { contains } from "../../database/contains.query.js";
 import { DRIZZLE } from "../../database/database.tokens.js";
 import { Drizzle } from "../../database/drizzle.js";
 import { createNode, renameNode } from "../../database/node.query.js";
-import { showSpectacle } from "../../database/schema.js";
+import { showSpectacle, showSpectacleCreative } from "../../database/schema.js";
 import { hasVisiblePerformance, visiblePerformanceWhere } from "../performances/visible-performance.query.js";
 import { placeNameAt } from "../places/places.repository.js";
 
@@ -67,7 +67,28 @@ export class SpectaclesRepository {
 				mediaLinks: {
 					with: { media: true },
 				},
+				creatives: {
+					with: { entity: true },
+				},
 			},
+		});
+	}
+
+	// Replaces the creative team (the kept credits keep their id). false: no such spectacle
+	replaceCreatives(spectacleId: string, creatives: SaveCreativesBody["creatives"]) {
+		return this.db.transaction(async (tx) => {
+			const [spectacle] = await tx
+				.select({ id: showSpectacle.id })
+				.from(showSpectacle)
+				.where(eq(showSpectacle.id, spectacleId));
+			if (!spectacle) {
+				return false;
+			}
+			await tx.delete(showSpectacleCreative).where(eq(showSpectacleCreative.spectacleId, spectacleId));
+			if (creatives.length > 0) {
+				await tx.insert(showSpectacleCreative).values(creatives.map((c) => ({ ...c, spectacleId })));
+			}
+			return true;
 		});
 	}
 

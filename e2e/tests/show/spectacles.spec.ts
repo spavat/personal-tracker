@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expect, resetDb, SEED, test } from "../../fixtures";
 
@@ -20,6 +20,36 @@ function performanceRows(page: Page) {
 async function openSpectacle(page: Page, spectacle: { id: string; name: string }) {
 	await page.goto(`/shows/spectacles/${spectacle.id}`);
 	await expect(page.getByRole("heading", { name: spectacle.name, exact: true })).toBeVisible();
+}
+
+// Adds a credit from the form's footer: an existing entity found by `search`, or a new one named `create`
+async function addCredit(
+	page: Page,
+	dialog: Locator,
+	credit: {
+		category: string;
+		label?: string;
+		main?: boolean;
+		kind?: string;
+		search?: string;
+		pick?: string;
+		create?: string;
+	},
+) {
+	const footer = dialog.locator("tfoot");
+	await footer.getByLabel("Catégorie du nouveau crédit").selectOption({ label: credit.category });
+	await footer.getByLabel("Libellé du nouveau crédit").fill(credit.label ?? "");
+	await footer.getByLabel("Principal du nouveau crédit").setChecked(credit.main ?? true);
+	await footer.getByLabel("Type du nouveau crédit").selectOption({ label: credit.kind ?? "Personne" });
+	if (credit.create) {
+		await footer.locator(".search-select input").fill(credit.create);
+		await dialog.locator(".search-select-item.create").click();
+		await expect(footer.locator(".search-select input")).toHaveValue(credit.create);
+	} else {
+		await footer.locator(".search-select input").fill(credit.search!);
+		await dialog.locator(".search-select-item", { hasText: credit.pick }).click();
+	}
+	await footer.getByRole("button", { name: "Ajouter" }).click();
 }
 
 async function openAddPerformance(page: Page) {
@@ -241,5 +271,95 @@ test.describe("Shows - Spectacles", () => {
 		await expect(page.locator(".description")).toHaveCount(0);
 		await expect(page.locator(".presentation .general a")).toHaveCount(0);
 		await expect(page.getByRole("heading", { name: "Programme" })).not.toBeVisible();
+	});
+});
+
+test.describe("Shows - Spectacles - creative team", () => {
+	test.afterEach(resetDb);
+
+	function team(page: Page) {
+		return page.locator(".creative-team", { has: page.getByRole("heading", { name: /Équipe artistique/ }) });
+	}
+
+	test("add, reorder, then edit the creative team", async ({ page }) => {
+		await openSpectacle(page, spectacles.hamlet);
+		await expect(team(page)).toContainText("Aucun crédit");
+		await page.getByRole("button", { name: "Modifier : Équipe artistique" }).click();
+		const dialog = page.getByRole("dialog", { name: "Équipe artistique" });
+		await expect(dialog).toBeVisible();
+
+		await addCredit(page, dialog, { category: "Mise en scène", search: "ali", pick: artists.alice.name });
+		await addCredit(page, dialog, { category: "Mise en scène", search: "cla", pick: artists.claire.name });
+		await addCredit(page, dialog, {
+			category: "Mise en scène",
+			label: "Assistant à la mise en scène",
+			main: false,
+			search: "bob",
+			pick: artists.bob.name,
+		});
+		await addCredit(page, dialog, { category: "Écriture", label: "Texte", create: "William Shakespeare" });
+		await addCredit(page, dialog, {
+			category: "Production",
+			kind: "Organisation",
+			create: "Royal Shakespeare Company",
+		});
+		await expect(dialog.locator("tbody tr")).toHaveCount(5);
+
+		// Claire dragged by her handle above Alice
+		const handles = dialog.locator("tbody .fa-grip-vertical");
+		const from = (await handles.nth(1).boundingBox())!;
+		const to = (await handles.nth(0).boundingBox())!;
+		await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+		await page.mouse.down();
+		for (let step = 1; step <= 10; step++) {
+			await page.mouse.move(from.x + from.width / 2, from.y + ((to.y - from.y) * step) / 10 + from.height / 2);
+		}
+		await page.mouse.up();
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+
+		// by category, then in the form's order; only the main credits
+		await expect(team(page).locator("h4")).toHaveText(["Écriture", "Mise en scène"]);
+		await expect(team(page).locator("li")).toHaveText([
+			"Texte : William Shakespeare",
+			artists.claire.name,
+			artists.alice.name,
+		]);
+		const production = page.locator(".creative-team", { has: page.getByRole("heading", { name: /Production/ }) });
+		await expect(production.locator("li")).toHaveText(["Royal Shakespeare Company"]);
+		await team(page).getByRole("button", { name: "Toute l'équipe" }).click();
+		await expect(team(page).locator("li")).toHaveText([
+			"Texte : William Shakespeare",
+			artists.claire.name,
+			artists.alice.name,
+			`Assistant à la mise en scène : ${artists.bob.name}`,
+		]);
+
+		// edit: the form opens in display order; a credit removed, a label changed
+		await page.reload();
+		await page.getByRole("button", { name: "Modifier : Équipe artistique" }).click();
+		await expect(dialog.getByLabel("Entité 2")).toHaveValue(artists.claire.name);
+		await expect(dialog.getByLabel("Libellé 1")).toHaveValue("Texte");
+		await dialog.locator("tbody tr").nth(3).getByRole("button", { name: "Supprimer" }).click();
+		await dialog.getByLabel("Libellé 1").fill("Pièce");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+		await expect(team(page).getByRole("button", { name: "Toute l'équipe" })).toHaveCount(0);
+		await expect(team(page).locator("li")).toHaveText([
+			"Pièce : William Shakespeare",
+			artists.claire.name,
+			artists.alice.name,
+		]);
+	});
+
+	test("a credit needs an entity", async ({ page }) => {
+		await openSpectacle(page, spectacles.hamlet);
+		await page.getByRole("button", { name: "Modifier : Équipe artistique" }).click();
+		const dialog = page.getByRole("dialog", { name: "Équipe artistique" });
+		await addCredit(page, dialog, { category: "Lumières", search: "ali", pick: artists.alice.name });
+		await dialog.locator("tbody .search-select-clear").click();
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog.getByText("Chaque crédit doit avoir une entité.")).toBeVisible();
+		await expect(dialog).toBeVisible();
 	});
 });

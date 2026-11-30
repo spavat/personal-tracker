@@ -1,7 +1,8 @@
 import type { z } from "zod";
 
-import { Body, Controller, Get, Param, Post, Put, Query, SerializeOptions } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, SerializeOptions } from "@nestjs/common";
 import {
+	SaveCreativesBodyRequestSchema,
 	SaveSpectacleBodyRequestSchema,
 	SpectacleDetailsParamsRequestSchema,
 	SpectacleDetailsResponseSchema,
@@ -11,7 +12,7 @@ import {
 	SpectacleSchema,
 } from "@personal-tracker/shared/show";
 
-import type { SaveSpectacleBody } from "./spectacle.entity.js";
+import type { SaveCreativesBody, SaveSpectacleBody } from "./spectacle.entity.js";
 
 import { Public } from "../../auth/public.decorator.js";
 import { orNotFound } from "../show-reply.utils.js";
@@ -57,5 +58,15 @@ export class SpectaclesController {
 		@Body({ schema: SaveSpectacleBodyRequestSchema }) body: SaveSpectacleBody,
 	) {
 		return orNotFound(this.service.save({ ...body, id }), "spectacle");
+	}
+
+	// replaces the whole creative team: nothing to send back
+	@Put(":id/creatives")
+	@HttpCode(204)
+	async saveCreatives(
+		@Param({ schema: SpectacleDetailsParamsRequestSchema }) { id }: { id: string },
+		@Body({ schema: SaveCreativesBodyRequestSchema }) body: SaveCreativesBody,
+	) {
+		await this.service.saveCreatives(id, body);
 	}
 }

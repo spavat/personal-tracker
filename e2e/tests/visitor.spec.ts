@@ -544,3 +544,44 @@ test.describe("anonymous visitor", () => {
 		});
 	});
 });
+
+test.describe("visitor - spectacle creative team", () => {
+	test.afterEach(resetDb);
+
+	test("sees the creative team, without the edit button", async ({ page }) => {
+		await queryDb(
+			`INSERT INTO show.spectacle_creative (spectacle_id, entity_id, category, label, main, "order")
+			VALUES ($1, $2, 'direction', NULL, true, 0), ($1, $3, 'direction', 'Assistant', false, 1)`,
+			[spectacles.hamlet.id, artists.alice.id, artists.bob.id],
+		);
+		await page.goto(`/shows/spectacles/${spectacles.hamlet.id}`);
+		const team = page.locator(".creative-team");
+		await expect(team.locator("li")).toHaveText([artists.alice.name]);
+		await expect(team.getByRole("button", { name: /Modifier/ })).toHaveCount(0);
+		await team.getByRole("button", { name: "Toute l'équipe" }).click();
+		await expect(team.locator("li")).toHaveText([artists.alice.name, `Assistant : ${artists.bob.name}`]);
+	});
+
+	test("finds an entity credited only in a creative team in the directory, with its credits", async ({ request }) => {
+		const directoryNames = async () =>
+			(await (await request.get(`${API}/entities/directory`)).json()).map((e: { name: string }) => e.name);
+		// Claire has no show credit in the seed
+		expect(await directoryNames()).not.toContain(artists.claire.name);
+		await queryDb(
+			`INSERT INTO show.spectacle_creative (spectacle_id, entity_id, category, label, main, "order")
+			VALUES ($1, $2, 'lighting', NULL, true, 0)`,
+			[spectacles.hamlet.id, artists.claire.id],
+		);
+		expect(await directoryNames()).toContain(artists.claire.name);
+		const details = await (await request.get(`${API}/show/artists/${artists.claire.id}`)).json();
+		expect(details.creatives).toEqual([
+			expect.objectContaining({ category: "lighting", spectacle: { id: spectacles.hamlet.id, name: "Hamlet" } }),
+		]);
+	});
+
+	test("does not see an empty creative team", async ({ page }) => {
+		await page.goto(`/shows/spectacles/${spectacles.hamlet.id}`);
+		await expect(page.getByRole("heading", { name: "Représentations" })).toBeVisible();
+		await expect(page.locator(".creative-team")).toHaveCount(0);
+	});
+});

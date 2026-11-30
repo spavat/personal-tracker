@@ -191,6 +191,7 @@ describe("SpectaclesService.get", () => {
 					kind: "poster",
 				},
 			],
+			creatives: [],
 		});
 	});
 });

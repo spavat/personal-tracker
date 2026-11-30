@@ -134,6 +134,29 @@ test.describe("Entities - Répertoire", () => {
 		await expect(page).toHaveURL(`/broadcast/${mockPodcast.id}`);
 	});
 
+	test("an entity credited only in creative teams: its page lists the credits", async ({ page, request }) => {
+		// Claire has no show credit in the seed
+		await queryDb(
+			`INSERT INTO show.spectacle_creative (spectacle_id, entity_id, category, label, main, "order")
+			VALUES ($1, $3, 'lighting', NULL, true, 0), ($1, $3, 'writing', 'Livret', true, 0),
+				($2, $3, 'lighting', NULL, true, 0)`,
+			[spectacles.miserablesParis.id, spectacles.hamlet.id, artists.claire.id],
+		);
+		await page.goto(`/entities/${artists.claire.id}`);
+		await expect(page.getByRole("heading", { name: "🎭 Spectacles" })).toBeVisible();
+		await expect(page.getByRole("heading", { name: "Représentations" })).toHaveCount(0);
+		await expect(page.getByRole("heading", { name: "Création" })).toBeVisible();
+		const rows = page.locator("section.shows table.creatives tbody tr");
+		// one line per spectacle, its functions in category order
+		await expect(rows).toHaveText([/Hamlet\s*Lumières$/, /Les Misérables \(Paris\)\s*Livret, Lumières$/]);
+		await rows.first().getByRole("link", { name: "Hamlet" }).click();
+		await expect(page).toHaveURL(`/shows/spectacles/${spectacles.hamlet.id}`);
+
+		// found by the show search
+		const found = await (await request.get(`/api/show/search?search=claire`)).json();
+		expect(found).toContainEqual(expect.objectContaining({ type: "artist", id: artists.claire.id }));
+	});
+
 	test("an author's books and a host's programs", async ({ page }) => {
 		const [{ id: carroll }] = await queryDb(`SELECT id FROM core.entity WHERE name = 'Lewis Carroll'`);
 		await page.goto(`/entities/${carroll}`);
@@ -297,6 +320,45 @@ test.describe("Entities - Répertoire", () => {
 		).toEqual([{ entity_id: podCaster }]);
 		expect(await queryDb(`SELECT sort_name FROM core.entity WHERE id = $1`, [podCaster])).toEqual([
 			{ sort_name: "Caster, P." },
+		]);
+	});
+
+	test("a merge moves the show creative credits, without doubling one", async ({ page }) => {
+		const { alice, claire } = artists;
+		const spectacleUrl = `/api/show/spectacles/${spectacles.hamlet.id}`;
+		// Alice directs; Claire, her duplicate, too (the same credit), and designs the set
+		const res = await page.request.put(`${spectacleUrl}/creatives`, {
+			data: {
+				creatives: [
+					{ entityId: claire.id, category: "set", label: "Décors", main: true, order: 0 },
+					{ entityId: alice.id, category: "direction", label: null, main: true, order: 0 },
+					{ entityId: claire.id, category: "direction", label: null, main: false, order: 1 },
+				],
+			},
+		});
+		expect(res.status()).toBe(204);
+		const before = await (await page.request.get(spectacleUrl)).json();
+		expect(
+			before.creatives.map((c: { category: string; entity: { name: string } }) => [c.category, c.entity.name]),
+		).toEqual([
+			["direction", alice.name],
+			["direction", claire.name],
+			["set", claire.name],
+		]);
+
+		const merge = await page.request.post("/api/entities/merge", {
+			data: { keepId: alice.id, removeId: claire.id },
+		});
+		expect(merge.status()).toBe(200);
+
+		expect(
+			await queryDb(
+				`SELECT entity_id, category FROM show.spectacle_creative WHERE spectacle_id = $1 ORDER BY category`,
+				[spectacles.hamlet.id],
+			),
+		).toEqual([
+			{ entity_id: alice.id, category: "direction" },
+			{ entity_id: alice.id, category: "set" },
 		]);
 	});
 });

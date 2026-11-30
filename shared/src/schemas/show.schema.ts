@@ -98,6 +98,34 @@ export const WorkSchema = z.object({
 	name: z.string().max(100).nonempty(),
 });
 
+// in display order
+export const CreativeCategorySchema = z.enum([
+	"writing",
+	"direction",
+	"choreography",
+	"music",
+	"set",
+	"costumes",
+	"lighting",
+	"sound",
+	"video",
+	"effects",
+	"casting",
+	"production",
+	"other",
+]);
+export type CreativeCategory = z.infer<typeof CreativeCategorySchema>;
+
+export const CreativeSchema = z.object({
+	id: z.uuid(),
+	entityId: z.uuid(),
+	category: CreativeCategorySchema,
+	label: z.string().trim().max(100).nonempty().nullable(),
+	main: z.boolean(),
+	order: z.number().int(),
+});
+export type Creative = z.infer<typeof CreativeSchema>;
+
 export const SpectacleLinkSchema = z.object({
 	label: z.string().max(100).nonempty(),
 	url: z.url(),
@@ -156,6 +184,12 @@ export const ModelViewSchema = ModelSchema.omit({ spectacleId: true }).extend({
 	roles: z.array(ModelRoleViewSchema),
 });
 export type ModelView = z.infer<typeof ModelViewSchema>;
+
+// the entity's kind: the edit form picks the entity among those of its kind
+export const CreativeViewSchema = CreativeSchema.omit({ entityId: true }).extend({
+	entity: ArtistRefSchema.extend({ kind: EntityKindSchema }),
+});
+export type CreativeView = z.infer<typeof CreativeViewSchema>;
 
 //
 // PERFORMANCE LIST
@@ -220,6 +254,12 @@ export const ArtistDetailsResponseSchema = ArtistViewSchema.extend({
 			id: z.uuid(),
 			role: z.string().nullable(),
 			model: z.string(),
+			spectacle: z.object({ id: z.uuid(), name: z.string() }),
+		}),
+	),
+	// the creative credits (by spectacle name, then category), the ones a visitor may see
+	creatives: z.array(
+		CreativeSchema.pick({ id: true, category: true, label: true }).extend({
 			spectacle: z.object({ id: z.uuid(), name: z.string() }),
 		}),
 	),
@@ -398,6 +438,8 @@ export const SpectacleDetailsResponseSchema = SpectacleSchema.omit({ models: tru
 	performances: z.array(PerformanceViewSchema),
 	models: z.array(ModelViewSchema),
 	media: z.array(z.lazy(() => SpectacleMediaSchema)),
+	// sorted by category (CreativeCategorySchema order), then order
+	creatives: z.array(CreativeViewSchema),
 });
 export type SpectacleDetailsResponse = z.infer<typeof SpectacleDetailsResponseSchema>;
 
@@ -406,6 +448,15 @@ export type SpectacleDetailsResponse = z.infer<typeof SpectacleDetailsResponseSc
 //
 // Request
 export const SaveSpectacleBodyRequestSchema = SpectacleSchema.omit({ id: true });
+
+//
+// SPECTACLE: CREATIVES
+//
+// PUT /spectacles/:id/creatives replaces the whole team; a credit with an id is kept, without one created
+export const SaveCreativesBodyRequestSchema = z.object({
+	creatives: z.array(CreativeSchema.partial({ id: true })),
+});
+export type SaveCreativesBodyRequest = z.infer<typeof SaveCreativesBodyRequestSchema>;
 
 //
 // PERFORMANCE: SAVE

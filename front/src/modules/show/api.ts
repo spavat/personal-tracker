@@ -24,6 +24,8 @@ import {
 	UploadMediaBodyRequestSchema,
 	UpdateMediaBodyRequestSchema,
 	ReorderMediaBodyRequestSchema,
+	SaveCreativesBodyRequest,
+	SaveCreativesBodyRequestSchema,
 } from "@personal-tracker/shared/show";
 import { queryOptions } from "@tanstack/react-query";
 
@@ -87,6 +89,11 @@ export const spectacleDetailsQuery = (id: string) =>
 export async function saveSpectacle(data: any) {
 	const sentData = SaveSpectacleBodyRequestSchema.parse(data);
 	return saveJson(`${API_BASE_URL}/show/spectacles`, data.id, sentData);
+}
+// replaces the whole creative team
+export async function saveSpectacleCreatives(spectacleId: string, data: SaveCreativesBodyRequest) {
+	const sentData = SaveCreativesBodyRequestSchema.parse(data);
+	return sendJson(`${API_BASE_URL}/show/spectacles/${spectacleId}/creatives`, "PUT", sentData);
 }
 
 // PERFORMANCES

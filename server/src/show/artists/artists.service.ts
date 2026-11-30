@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 
 import { toPerformanceView } from "../performances/performance.entity.js";
-import { toArtistView } from "./artist.entity.js";
+import { toArtistView, toCreativeCredits } from "./artist.entity.js";
 import { ArtistsRepository } from "./artists.repository.js";
 
 @Injectable()
@@ -12,9 +12,10 @@ export class ArtistsService {
 
 	async get({ artistId, groupBySpectacle }: { artistId: string; groupBySpectacle: boolean }) {
 		this.logger.log("get");
-		const [artistData, modelRoles] = await Promise.all([
+		const [artistData, modelRoles, creatives] = await Promise.all([
 			this.repo.findByIdWithPerformances(artistId),
 			this.repo.findModelRoles(artistId),
+			this.repo.findCreatives(artistId),
 		]);
 		if (!artistData) {
 			return null;
@@ -70,6 +71,7 @@ export class ArtistsService {
 				...modelRole,
 				spectacle: { id: spectacleId, name: spectacleName },
 			})),
+			creatives: toCreativeCredits(creatives),
 		};
 	}
 }

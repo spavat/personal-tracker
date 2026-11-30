@@ -6,9 +6,11 @@ import { PendingContent } from "../../../components/PendingContent";
 import { useStoredValue } from "../../../hooks/stored-value";
 import { artistDetailsQuery } from "../../show/api";
 import ArtistPerformanceTable from "../../show/components/ArtistPerformanceTable";
+import { CREATIVE_CATEGORY_LABELS } from "../../show/constants";
 import { GROUP_BY_SPECTACLE_KEY } from "../constants";
 
-// The entity's performances, as on its show artist page, and its roles in the spectacles' cast models
+// The entity's performances, as on its show artist page, its roles in the spectacles' cast models and its
+// creative credits
 export default function ShowSection({ entityId }: { entityId: string }) {
 	const [groupBySpectacle, setGroupBySpectacle] = useStoredValue(GROUP_BY_SPECTACLE_KEY, false);
 	const [isPending, startTransition] = useTransition();
@@ -23,6 +25,14 @@ export default function ShowSection({ entityId }: { entityId: string }) {
 	}
 
 	const { data: artist } = useSuspenseQuery(artistDetailsQuery(entityId, groupBySpectacle));
+
+	// one line per spectacle, its functions joined (the credits come sorted by spectacle, then category)
+	const creativeLines = new Map<string, { spectacle: { id: string; name: string }; functions: string[] }>();
+	for (const creative of artist.creatives) {
+		const line = creativeLines.get(creative.spectacle.id) ?? { spectacle: creative.spectacle, functions: [] };
+		line.functions.push(creative.label ?? CREATIVE_CATEGORY_LABELS[creative.category]);
+		creativeLines.set(creative.spectacle.id, line);
+	}
 
 	return (
 		<section className="shows">
@@ -73,6 +83,37 @@ export default function ShowSection({ entityId }: { entityId: string }) {
 									</td>
 									<td className="cell-text" data-label="Rôle">
 										{model.role}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</>
+			)}
+			{artist.creatives.length > 0 && (
+				<>
+					<h3>Création</h3>
+					<table className="list alternate responsive creatives">
+						<thead>
+							<tr>
+								<th className="cell-text">Spectacle</th>
+								<th className="cell-text">Fonctions</th>
+							</tr>
+						</thead>
+						<tbody>
+							{[...creativeLines.values()].map(({ spectacle, functions }) => (
+								<tr key={spectacle.id}>
+									<td className="cell-text" data-label="Spectacle">
+										<Link
+											to="/shows/spectacles/$spectacleId"
+											params={{ spectacleId: spectacle.id }}
+											viewTransition
+										>
+											{spectacle.name}
+										</Link>
+									</td>
+									<td className="cell-text" data-label="Fonctions">
+										{functions.join(", ")}
 									</td>
 								</tr>
 							))}

@@ -2,11 +2,13 @@ import type { SpectacleDetailsResponse, SpectacleListResponse } from "@personal-
 
 import { Injectable, Logger } from "@nestjs/common";
 
-import type { SaveSpectacleBody } from "./spectacle.entity.js";
+import type { SaveCreativesBody, SaveSpectacleBody } from "./spectacle.entity.js";
 
+import { NotFoundError } from "../../common/errors.js";
 import { sortByMediaOrder, toSpectacleMedia } from "../media/media.entity.js";
 import { toModelView } from "../models/model.entity.js";
 import { toPerformanceView } from "../performances/performance.entity.js";
+import { toCreativeViews } from "./spectacle.entity.js";
 import { SpectaclesRepository } from "./spectacles.repository.js";
 
 @Injectable()
@@ -150,11 +152,19 @@ export class SpectaclesService {
 			performances: (spec.performance ?? []).map((perf) => toPerformanceView({ ...perf, spectacle: spec })),
 			models: (spec.models ?? []).map(toModelView),
 			media: sortByMediaOrder(spec.mediaLinks ?? []).map(toSpectacleMedia),
+			creatives: toCreativeViews(spec.creatives ?? []),
 		};
 	}
 
 	async save(data: SaveSpectacleBody) {
 		this.logger.log("save");
 		return (await this.repo.save(data)) ?? null;
+	}
+
+	async saveCreatives(spectacleId: string, { creatives }: SaveCreativesBody) {
+		this.logger.log("saveCreatives");
+		if (!(await this.repo.replaceCreatives(spectacleId, creatives))) {
+			throw new NotFoundError("spectacle");
+		}
 	}
 }

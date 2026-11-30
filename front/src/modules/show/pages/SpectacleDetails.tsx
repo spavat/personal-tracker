@@ -10,6 +10,7 @@ import { useIsOwner } from "../../../hooks/use-is-owner";
 import { spectacleDetailsQuery } from "../api";
 import Card from "../components/CardPerformance";
 import { CastingIcon } from "../components/CastingIcon";
+import CreativeTeam from "../components/CreativeTeam";
 import MediaGallery from "../components/MediaGallery";
 import { MODULE_NAME } from "../constants";
 import { formatShowDate, mediaSrc } from "../utils";
@@ -111,6 +112,23 @@ export default function SpectacleDetails({ spectacleId }: { spectacleId: string 
 					</div>
 				</div>
 			)}
+
+			<CreativeTeam
+				creatives={details.creatives}
+				onEdit={
+					isOwner
+						? () =>
+								navigate({
+									to: "/shows/spectacles/$spectacleId/creatives",
+									params: { spectacleId },
+									search: { returnTo: location.pathname },
+									replace: true,
+									resetScroll: false,
+									mask: { to: "/shows/spectacles/$spectacleId", params: { spectacleId } },
+								})
+						: undefined
+				}
+			/>
 
 			<div className="base_content">
 				<h3>

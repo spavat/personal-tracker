@@ -49,8 +49,10 @@ export class DirectoryService {
 		return item;
 	}
 
-	// The main entity gets every credit of the secondary one (a credit it already has is dropped), its external ids,
-	// sort name, real name and portrait where it has none; the secondary is deleted. 404 for an unknown entity.
+	// The main entity gets every credit of the secondary one, its external ids, sort name, real name and portrait where
+	// it has none; the secondary is deleted. 404 for an unknown entity. A book or broadcast contributor credit, or a
+	// show creative credit, the main entity already has is dropped; the show roles and model roles are all moved (two
+	// roles of one entity on the same performance or model are two different roles).
 	async merge({ keepId, removeId }: EntityMergeBody) {
 		this.logger.log("merge");
 		const [keep, remove] = await Promise.all([this.entities.findById(keepId), this.entities.findById(removeId)]);

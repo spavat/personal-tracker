@@ -188,6 +188,7 @@ import { Route as ShowsPlacesListEditPlaceIdRouteImport } from './routes/shows/p
 import { Route as ShowsSpectaclesSpectacleIdDetailsIndexRouteImport } from './routes/shows/spectacles/$spectacleId/_details.index'
 import { Route as ShowsSpectaclesSpectacleIdDetailsAddModelRouteImport } from './routes/shows/spectacles/$spectacleId/_details.addModel'
 import { Route as ShowsSpectaclesSpectacleIdDetailsAddPerformanceRouteImport } from './routes/shows/spectacles/$spectacleId/_details.addPerformance'
+import { Route as ShowsSpectaclesSpectacleIdDetailsCreativesRouteImport } from './routes/shows/spectacles/$spectacleId/_details.creatives'
 import { Route as ShowsSpectaclesSpectacleIdDetailsEditRouteImport } from './routes/shows/spectacles/$spectacleId/_details.edit'
 import { Route as ShowsWorksListEditWorkIdRouteImport } from './routes/shows/works/_list.edit.$workId'
 import { Route as SportListListDeleteActivityIdRouteImport } from './routes/sport/list/_list.delete.$activityId'
@@ -1179,6 +1180,12 @@ const ShowsSpectaclesSpectacleIdDetailsAddPerformanceRoute =
     path: '/addPerformance',
     getParentRoute: () => ShowsSpectaclesSpectacleIdDetailsRoute,
   } as any)
+const ShowsSpectaclesSpectacleIdDetailsCreativesRoute =
+  ShowsSpectaclesSpectacleIdDetailsCreativesRouteImport.update({
+    id: '/creatives',
+    path: '/creatives',
+    getParentRoute: () => ShowsSpectaclesSpectacleIdDetailsRoute,
+  } as any)
 const ShowsSpectaclesSpectacleIdDetailsEditRoute =
   ShowsSpectaclesSpectacleIdDetailsEditRouteImport.update({
     id: '/edit',
@@ -1542,6 +1549,7 @@ export interface FileRoutesByFullPath {
   '/shows/places/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
   '/shows/spectacles/$spectacleId/addModel': typeof ShowsSpectaclesSpectacleIdDetailsAddModelRoute
   '/shows/spectacles/$spectacleId/addPerformance': typeof ShowsSpectaclesSpectacleIdDetailsAddPerformanceRoute
+  '/shows/spectacles/$spectacleId/creatives': typeof ShowsSpectaclesSpectacleIdDetailsCreativesRoute
   '/shows/spectacles/$spectacleId/edit': typeof ShowsSpectaclesSpectacleIdDetailsEditRoute
   '/shows/works/edit/$workId': typeof ShowsWorksListEditWorkIdRoute
   '/sport/list/delete/$activityId': typeof SportListListDeleteActivityIdRoute
@@ -1726,6 +1734,7 @@ export interface FileRoutesByTo {
   '/shows/places/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
   '/shows/spectacles/$spectacleId/addModel': typeof ShowsSpectaclesSpectacleIdDetailsAddModelRoute
   '/shows/spectacles/$spectacleId/addPerformance': typeof ShowsSpectaclesSpectacleIdDetailsAddPerformanceRoute
+  '/shows/spectacles/$spectacleId/creatives': typeof ShowsSpectaclesSpectacleIdDetailsCreativesRoute
   '/shows/spectacles/$spectacleId/edit': typeof ShowsSpectaclesSpectacleIdDetailsEditRoute
   '/shows/works/edit/$workId': typeof ShowsWorksListEditWorkIdRoute
   '/sport/list/delete/$activityId': typeof SportListListDeleteActivityIdRoute
@@ -1939,6 +1948,7 @@ export interface FileRoutesById {
   '/shows/places/_list/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
   '/shows/spectacles/$spectacleId/_details/addModel': typeof ShowsSpectaclesSpectacleIdDetailsAddModelRoute
   '/shows/spectacles/$spectacleId/_details/addPerformance': typeof ShowsSpectaclesSpectacleIdDetailsAddPerformanceRoute
+  '/shows/spectacles/$spectacleId/_details/creatives': typeof ShowsSpectaclesSpectacleIdDetailsCreativesRoute
   '/shows/spectacles/$spectacleId/_details/edit': typeof ShowsSpectaclesSpectacleIdDetailsEditRoute
   '/shows/works/_list/edit/$workId': typeof ShowsWorksListEditWorkIdRoute
   '/sport/list/_list/delete/$activityId': typeof SportListListDeleteActivityIdRoute
@@ -2151,6 +2161,7 @@ export interface FileRouteTypes {
     | '/shows/places/edit/$placeId'
     | '/shows/spectacles/$spectacleId/addModel'
     | '/shows/spectacles/$spectacleId/addPerformance'
+    | '/shows/spectacles/$spectacleId/creatives'
     | '/shows/spectacles/$spectacleId/edit'
     | '/shows/works/edit/$workId'
     | '/sport/list/delete/$activityId'
@@ -2335,6 +2346,7 @@ export interface FileRouteTypes {
     | '/shows/places/edit/$placeId'
     | '/shows/spectacles/$spectacleId/addModel'
     | '/shows/spectacles/$spectacleId/addPerformance'
+    | '/shows/spectacles/$spectacleId/creatives'
     | '/shows/spectacles/$spectacleId/edit'
     | '/shows/works/edit/$workId'
     | '/sport/list/delete/$activityId'
@@ -2547,6 +2559,7 @@ export interface FileRouteTypes {
     | '/shows/places/_list/edit/$placeId'
     | '/shows/spectacles/$spectacleId/_details/addModel'
     | '/shows/spectacles/$spectacleId/_details/addPerformance'
+    | '/shows/spectacles/$spectacleId/_details/creatives'
     | '/shows/spectacles/$spectacleId/_details/edit'
     | '/shows/works/_list/edit/$workId'
     | '/sport/list/_list/delete/$activityId'
@@ -3855,6 +3868,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShowsSpectaclesSpectacleIdDetailsAddPerformanceRouteImport
       parentRoute: typeof ShowsSpectaclesSpectacleIdDetailsRoute
     }
+    '/shows/spectacles/$spectacleId/_details/creatives': {
+      id: '/shows/spectacles/$spectacleId/_details/creatives'
+      path: '/creatives'
+      fullPath: '/shows/spectacles/$spectacleId/creatives'
+      preLoaderRoute: typeof ShowsSpectaclesSpectacleIdDetailsCreativesRouteImport
+      parentRoute: typeof ShowsSpectaclesSpectacleIdDetailsRoute
+    }
     '/shows/spectacles/$spectacleId/_details/edit': {
       id: '/shows/spectacles/$spectacleId/_details/edit'
       path: '/edit'
@@ -4929,6 +4949,7 @@ const ShowsPlacesPlaceIdDetailsRouteWithChildren =
 interface ShowsSpectaclesSpectacleIdDetailsRouteChildren {
   ShowsSpectaclesSpectacleIdDetailsAddModelRoute: typeof ShowsSpectaclesSpectacleIdDetailsAddModelRoute
   ShowsSpectaclesSpectacleIdDetailsAddPerformanceRoute: typeof ShowsSpectaclesSpectacleIdDetailsAddPerformanceRoute
+  ShowsSpectaclesSpectacleIdDetailsCreativesRoute: typeof ShowsSpectaclesSpectacleIdDetailsCreativesRoute
   ShowsSpectaclesSpectacleIdDetailsEditRoute: typeof ShowsSpectaclesSpectacleIdDetailsEditRoute
   ShowsSpectaclesSpectacleIdDetailsIndexRoute: typeof ShowsSpectaclesSpectacleIdDetailsIndexRoute
   ShowsSpectaclesSpectacleIdDetailsDeleteModelModelIdRoute: typeof ShowsSpectaclesSpectacleIdDetailsDeleteModelModelIdRoute
@@ -4941,6 +4962,8 @@ const ShowsSpectaclesSpectacleIdDetailsRouteChildren: ShowsSpectaclesSpectacleId
       ShowsSpectaclesSpectacleIdDetailsAddModelRoute,
     ShowsSpectaclesSpectacleIdDetailsAddPerformanceRoute:
       ShowsSpectaclesSpectacleIdDetailsAddPerformanceRoute,
+    ShowsSpectaclesSpectacleIdDetailsCreativesRoute:
+      ShowsSpectaclesSpectacleIdDetailsCreativesRoute,
     ShowsSpectaclesSpectacleIdDetailsEditRoute:
       ShowsSpectaclesSpectacleIdDetailsEditRoute,
     ShowsSpectaclesSpectacleIdDetailsIndexRoute:

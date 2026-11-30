@@ -85,6 +85,10 @@ export const relations = defineRelations(schema, (r) => ({
 			from: r.coreEntity.id,
 			to: r.showModelRole.entityId,
 		}),
+		showCreatives: r.many.showSpectacleCreative({
+			from: r.coreEntity.id,
+			to: r.showSpectacleCreative.entityId,
+		}),
 	},
 	showModel: {
 		spectacle: r.one.showSpectacle({
@@ -120,6 +124,7 @@ export const relations = defineRelations(schema, (r) => ({
 	showSpectacle: {
 		models: r.many.showModel(),
 		mediaLinks: r.many.showSpectacleMedia(),
+		creatives: r.many.showSpectacleCreative(),
 		performance: r.many.showPerformance(),
 		places: r.many.showPlace(),
 		work: r.one.showWork({
@@ -154,6 +159,17 @@ export const relations = defineRelations(schema, (r) => ({
 	},
 	showWork: {
 		spectacle: r.many.showSpectacle(),
+	},
+	showSpectacleCreative: {
+		spectacle: r.one.showSpectacle({
+			from: r.showSpectacleCreative.spectacleId,
+			to: r.showSpectacle.id,
+		}),
+		entity: r.one.coreEntity({
+			from: r.showSpectacleCreative.entityId,
+			to: r.coreEntity.id,
+			optional: false,
+		}),
 	},
 	showSpectacleMedia: {
 		spectacle: r.one.showSpectacle({
