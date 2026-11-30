@@ -315,7 +315,6 @@ test.describe("Shows - Spectacles - creative team", () => {
 			await page.mouse.move(from.x + from.width / 2, from.y + ((to.y - from.y) * step) / 10 + from.height / 2);
 		}
 		await page.mouse.up();
-		// the move lands once the drop animation ends
 		await expect(dialog.getByLabel("Entité 1")).toHaveValue(artists.claire.name);
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();

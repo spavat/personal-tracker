@@ -72,6 +72,10 @@
 		}
 		table.creatives {
 			width: 100%;
+			/* the drag handle and the row number on one line */
+			td:first-child {
+				white-space: nowrap;
+			}
 			/* the label shrinks to its column: the entity gets the room to show a name */
 			td:nth-child(3) input {
 				width: 100%;

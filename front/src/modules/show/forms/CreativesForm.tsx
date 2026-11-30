@@ -57,7 +57,9 @@ function CreativeRow({ id, index, onRemove }: { id: string; index: number; onRem
 
 	return (
 		<tr ref={ref}>
-			<td className="smalltext monospace">#{index + 1}</td>
+			<td className="smalltext monospace">
+				<i className="fa-solid fa-grip-vertical" ref={handleRef}></i> #{index + 1}
+			</td>
 			<td>
 				<CategorySelect {...register(`creatives.${index}.category`)} aria-label={`Catégorie ${index + 1}`} />
 			</td>
@@ -101,9 +103,6 @@ function CreativeRow({ id, index, onRemove }: { id: string; index: number; onRem
 					<i className="fa-regular fa-trash-can"></i>
 				</button>
 			</td>
-			<td>
-				<i className="fa-solid fa-grip-vertical" ref={handleRef}></i>
-			</td>
 		</tr>
 	);
 }
@@ -144,7 +143,6 @@ export default function CreativesFormComponent() {
 						<th>Type</th>
 						<th>Entité</th>
 						<th>Actions</th>
-						<th></th>
 					</tr>
 				</thead>
 				<DragDropProvider
@@ -161,7 +159,7 @@ export default function CreativesFormComponent() {
 						))}
 						{fields.length === 0 && (
 							<tr>
-								<td className="empty-table" colSpan={8}>
+								<td className="empty-table" colSpan={7}>
 									Aucun crédit enregistré
 								</td>
 							</tr>
@@ -217,7 +215,6 @@ export default function CreativesFormComponent() {
 								<i className="fa-regular fa-plus"></i> Ajouter
 							</button>
 						</td>
-						<td></td>
 					</tr>
 				</tfoot>
 			</table>
