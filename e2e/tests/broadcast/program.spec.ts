@@ -261,6 +261,7 @@ test.describe("Broadcast - Program details", () => {
 		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
 		await expect(dialog.getByRole("combobox", { name: "Invité·es, animation 1 : rôle" })).toHaveValue("guest");
 		await pickEntity(dialog, "Invité·es, animation 1", "Jane Guest");
+		await dialog.getByRole("button", { name: "Invité·es, animation 1 : détails" }).click();
 		await dialog.getByRole("textbox", { name: "Invité·es, animation 1 crédité·e comme" }).fill("JG");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();

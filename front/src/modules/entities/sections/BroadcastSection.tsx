@@ -68,6 +68,12 @@ export default function BroadcastSection({ entityId }: { entityId: string }) {
 												{program.name}
 											</Link>
 										</span>
+										{program.label && (
+											<>
+												<br />
+												<span className="subtitle">{program.label}</span>
+											</>
+										)}
 										{program.creditedAs && (
 											<>
 												<br />
@@ -176,6 +182,7 @@ function EpisodeTable({ title, episodes }: { title: string; episodes: Episode[] 
 				</td>
 				<td className="cell-text" data-label="Rôle">
 					{EPISODE_ROLE_LABELS[episode.role]}
+					{episode.label && <> · {episode.label}</>}
 					{episode.creditedAs && <> ({episode.creditedAs})</>}
 				</td>
 			</>

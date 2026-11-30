@@ -285,7 +285,7 @@ describe("BroadcastService", () => {
 			await expect(
 				service.updateEpisode(PROGRAM, "e1", {
 					name: "Ep",
-					credits: [{ entityId: "x", role: "guest", creditedAs: null }],
+					credits: [{ entityId: "x", role: "guest", creditedAs: null, label: null }],
 				} as never),
 			).rejects.toBeInstanceOf(BadRequestError);
 			expect(repo.updateEpisode).not.toHaveBeenCalled();

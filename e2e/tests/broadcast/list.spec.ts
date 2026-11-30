@@ -141,6 +141,31 @@ test.describe("Broadcast - List", () => {
 		await expect(row.locator("td").nth(3)).toHaveText("Great Network");
 	});
 
+	test("a credit's role detail is shown on the program and the entity, then suggested", async ({ page }) => {
+		await page.goto("/broadcast/list");
+		const row = programRows(page).filter({ hasText: greatShow.name });
+		await row.getByRole("button", { name: "Modifier" }).click();
+		const dialog = page.getByRole("dialog", { name: "Modifier programme" });
+		// the details are hidden until toggled
+		await expect(dialog.getByRole("combobox", { name: "Crédits 1 : détail du rôle" })).toHaveCount(0);
+		await dialog.getByRole("button", { name: "Crédits 1 : détails" }).click();
+		await dialog.getByRole("combobox", { name: "Crédits 1 : détail du rôle" }).fill("Chroniqueur");
+		await dialog.getByRole("combobox", { name: "Type", exact: true }).selectOption("media");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+
+		// a credit with details opens with them shown
+		await row.getByRole("button", { name: "Modifier" }).click();
+		await expect(dialog.getByRole("combobox", { name: "Crédits 1 : détail du rôle" })).toHaveValue("Chroniqueur");
+		await expect(dialog.locator('datalist option[value="Chroniqueur"]')).toBeAttached();
+		await dialog.getByRole("button", { name: "Annuler" }).click();
+
+		await page.goto(`/broadcast/${greatShow.id}`);
+		await expect(page.getByText("John Doe (Chroniqueur)")).toBeVisible();
+		await page.getByRole("link", { name: "John Doe" }).click();
+		await expect(page.locator("section.broadcast")).toContainText("Chroniqueur");
+	});
+
 	test("mark a program as private", async ({ page }) => {
 		await page.goto("/broadcast/list");
 		const row = programRows(page).filter({ hasText: mockPodcast.name });

@@ -82,6 +82,11 @@ export class BroadcastService {
 		};
 	}
 
+	listCreditLabels() {
+		this.logger.log("listCreditLabels");
+		return this.repo.findCreditLabels();
+	}
+
 	async getProgram(programId: string) {
 		this.logger.log("getProgram");
 		const program = (await this.repo.findById(programId)) ?? programNotFound();

@@ -69,7 +69,12 @@ export function toEpisodeBody({
 		description: description?.trim() || undefined,
 		// left out: no cover (a new view of a stored episode keeps its own)
 		cover: cover || undefined,
-		credits: (credits ?? []).map(({ entityId, role, creditedAs }) => ({ entityId, role, creditedAs })),
+		credits: (credits ?? []).map(({ entityId, role, creditedAs, label }) => ({
+			entityId,
+			role,
+			creditedAs,
+			label,
+		})),
 	};
 }
 export function toViewBody({ date, durationReal, contextTags, comment }: LineFields): SaveViewBodyRequestType {

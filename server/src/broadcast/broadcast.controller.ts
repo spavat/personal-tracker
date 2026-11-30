@@ -5,6 +5,7 @@ import {
 	type DeleteParamsRequest,
 	DeleteParamsRequestSchema,
 	DetailsProgramParamsRequestSchema,
+	CreditLabelsResponseSchema,
 	EntityBroadcastParamsRequestSchema,
 	EntityBroadcastResponseSchema,
 	EpisodeListQuerystringRequestSchema,
@@ -72,6 +73,12 @@ export class BroadcastController {
 	@SerializeOptions({ schema: EntityBroadcastResponseSchema })
 	getEntityCredits(@Param({ schema: EntityBroadcastParamsRequestSchema }) { entityId }: { entityId: string }) {
 		return this.service.getEntityCredits(entityId);
+	}
+
+	@Get("credit-labels")
+	@SerializeOptions({ schema: CreditLabelsResponseSchema.element })
+	listCreditLabels() {
+		return this.service.listCreditLabels();
 	}
 
 	@Get("extract")

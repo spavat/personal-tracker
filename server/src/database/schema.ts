@@ -675,6 +675,7 @@ export const broadcastProgramContributor = broadcast.table(
 			.references(() => coreEntity.id),
 		role: broadcastProgramContributorRole().notNull(),
 		creditedAs: text(),
+		label: text(),
 		order: integer().default(0).notNull(),
 	},
 	(table) => [primaryKey({ columns: [table.programId, table.entityId, table.role] }), index().on(table.entityId)],
@@ -774,6 +775,8 @@ export const broadcastEpisodeContributor = broadcast.table(
 			.references(() => coreEntity.id),
 		role: broadcastEpisodeContributorRole().notNull(),
 		creditedAs: text(),
+		// what the entity does there, in free text ("DJ", "Chroniqueur"…)
+		label: text(),
 		order: integer().default(0).notNull(),
 	},
 	(table) => [primaryKey({ columns: [table.episodeId, table.entityId, table.role] }), index().on(table.entityId)],

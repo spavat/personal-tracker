@@ -25,6 +25,7 @@ import {
 	sql,
 	type SQL,
 } from "drizzle-orm";
+import { union } from "drizzle-orm/pg-core";
 import { randomUUID } from "node:crypto";
 
 import type { Drizzle } from "../database/drizzle.js";
@@ -55,8 +56,8 @@ const PROGRAM_SEPARATOR = "&";
 // A program's own fields (its credits are saved apart)
 export type ProgramFields = Omit<ProgramDoc, "episodes" | "credits" | "author" | "network" | "tracking"> &
 	Partial<Pick<ProgramDoc, "tracking">>;
-// A credit as it is saved: the entity, its role, the name given when it differs
-export type SaveCredit<R> = { entityId: string; role: R; creditedAs: string | null };
+// A credit as it is saved: the entity, its role, the name given when it differs, what it does there
+export type SaveCredit<R> = { entityId: string; role: R; creditedAs: string | null; label: string | null };
 // `coverKey`: the S3 key of its cover (null: none; left out on a new view of a stored episode: kept)
 export type EpisodeFields = Omit<EpisodeDoc, "id" | "views" | "credits" | "cover"> & {
 	coverKey?: string | null;
@@ -280,6 +281,7 @@ export class BroadcastRepository {
 				entityId: broadcastProgramContributor.entityId,
 				role: broadcastProgramContributor.role,
 				creditedAs: broadcastProgramContributor.creditedAs,
+				label: broadcastProgramContributor.label,
 				name: coreEntity.name,
 				kind: coreEntity.kind,
 			})
@@ -316,6 +318,7 @@ export class BroadcastRepository {
 				entityId: broadcastEpisodeContributor.entityId,
 				role: broadcastEpisodeContributor.role,
 				creditedAs: broadcastEpisodeContributor.creditedAs,
+				label: broadcastEpisodeContributor.label,
 				name: coreEntity.name,
 				kind: coreEntity.kind,
 			})
@@ -433,6 +436,7 @@ export class BroadcastRepository {
 				profileKey: broadcastProgram.profileKey,
 				role: broadcastProgramContributor.role,
 				creditedAs: broadcastProgramContributor.creditedAs,
+				label: broadcastProgramContributor.label,
 			})
 			.from(broadcastProgramContributor)
 			.innerJoin(broadcastProgram, eq(broadcastProgram.id, broadcastProgramContributor.programId))
@@ -443,6 +447,7 @@ export class BroadcastRepository {
 				episode: broadcastEpisode,
 				role: broadcastEpisodeContributor.role,
 				creditedAs: broadcastEpisodeContributor.creditedAs,
+				label: broadcastEpisodeContributor.label,
 				program: { id: broadcastProgram.id, name: broadcastProgram.name },
 			})
 			.from(broadcastEpisodeContributor)
@@ -496,6 +501,21 @@ export class BroadcastRepository {
 				.groupBy(broadcastEpisodeContributor.entityId, broadcastEpisodeContributor.role),
 		]);
 		return { programs, episodes };
+	}
+
+	// The labels given to program and episode credits, each once, alphabetically
+	async findCreditLabels() {
+		const rows = await union(
+			this.db
+				.select({ label: broadcastProgramContributor.label })
+				.from(broadcastProgramContributor)
+				.where(isNotNull(broadcastProgramContributor.label)),
+			this.db
+				.select({ label: broadcastEpisodeContributor.label })
+				.from(broadcastEpisodeContributor)
+				.where(isNotNull(broadcastEpisodeContributor.label)),
+		).orderBy(asc(sql`label`));
+		return rows.flatMap(({ label }) => (label ? [label] : []));
 	}
 
 	// A merge: the program and episode credits of an entity go to another one

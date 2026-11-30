@@ -40,14 +40,15 @@ const creditSchema = <R extends z.ZodType>(role: R) =>
 		name: z.string(),
 		kind: EntityKindSchema,
 		role,
-		// the name given on this program / episode, when it differs from the entity's
 		creditedAs: z.string().nullable(),
+		label: z.string().nullable(),
 	});
 const saveCreditSchema = <R extends z.ZodType>(role: R) =>
 	z.object({
 		entityId: z.uuid(),
 		role,
 		creditedAs: z.string().trim().nonempty().nullable(),
+		label: z.string().trim().max(100).nonempty().nullable(),
 	});
 export const ProgramCreditSchema = creditSchema(ProgramCreditRoleSchema);
 export type ProgramCredit = z.infer<typeof ProgramCreditSchema>;
@@ -593,6 +594,7 @@ export const EntityBroadcastResponseSchema = z.object({
 			profile: z.string().optional(),
 			role: ProgramCreditRoleSchema,
 			creditedAs: z.string().nullable(),
+			label: z.string().nullable(),
 		}),
 	),
 	// each with its views, as in the program details (no credits)
@@ -600,8 +602,11 @@ export const EntityBroadcastResponseSchema = z.object({
 		EpisodeSchema.extend({
 			role: EpisodeCreditRoleSchema,
 			creditedAs: z.string().nullable(),
+			label: z.string().nullable(),
 			program: z.object({ id: z.uuid(), name: z.string() }),
 		}),
 	),
 });
 export type EntityBroadcastResponse = z.infer<typeof EntityBroadcastResponseSchema>;
+// GET /credit-labels: the labels given to program and episode credits, for the credit forms' suggestions
+export const CreditLabelsResponseSchema = z.array(z.string());

@@ -139,6 +139,7 @@ describe("BroadcastModule controllers", () => {
 			"/broadcast/latest/" + PROGRAM,
 			"/broadcast/review",
 			"/broadcast/sync",
+			"/broadcast/credit-labels",
 		]) {
 			expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(401);
 		}
@@ -202,6 +203,25 @@ describe("BroadcastModule controllers", () => {
 					})
 				).statusCode,
 			).toBe(400);
+			expect(ctx.db.insert).not.toHaveBeenCalled();
+		});
+
+		it("rejects a credit label longer than 100 characters", async () => {
+			const ctx = await setup();
+			app = ctx.app;
+
+			const res = await app.inject({
+				method: "PUT",
+				url: `/broadcast/programs/${PROGRAM}/episodes/${PROGRAM}`,
+				payload: {
+					name: "Ep",
+					duration: 10,
+					type: "podcast",
+					credits: [{ entityId: PROGRAM, role: "guest", creditedAs: null, label: "x".repeat(101) }],
+				},
+			});
+
+			expect(res.statusCode).toBe(400);
 			expect(ctx.db.insert).not.toHaveBeenCalled();
 		});
 

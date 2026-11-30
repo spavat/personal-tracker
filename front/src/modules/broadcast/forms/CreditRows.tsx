@@ -7,13 +7,19 @@ import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-
 import { entitiesQuery, saveEntity } from "../../../components/entity-api";
 import EntitySearchSelect from "../../../components/EntitySearchSelect";
 import MutationError from "../../../components/MutationError";
+import { creditLabelsQuery } from "../api";
 
-// A credit row of a form: the entity picked (or created) of its kind, its role, the name given when it differs
+// The <datalist> of the labels already given, suggested by every label input
+const LABELS_LIST_ID = "broadcast-credit-labels";
+
+// A credit row of a form: the entity picked (or created) of its kind, its role, the name given when it differs,
+// what it does there (free text)
 export interface CreditInput {
 	entityId: string;
 	kind: EntityKind;
 	role: string;
 	creditedAs: string;
+	label: string;
 }
 
 export interface CreditRole {
@@ -96,15 +102,28 @@ function CreditRow({
 	label: string;
 	onRemove: () => void;
 }) {
-	const { control, register, setValue } = useFormContext();
+	const { control, register, setValue, getValues } = useFormContext();
 	const [kind, entityId] = useWatch({ control, name: [`${name}.${index}.kind`, `${name}.${index}.entityId`] });
 	const { data: entities = [] } = useQuery(entitiesQuery(kind));
 	const [editing, setEditing] = useState(false);
+	// the free texts are hidden, unless one is already given
+	const [detailsOpen, setDetailsOpen] = useState(() =>
+		Boolean(getValues(`${name}.${index}.creditedAs`) || getValues(`${name}.${index}.label`)),
+	);
 	const entity = entities.find(({ id }) => id === entityId);
 
 	return (
 		<>
 			<div className="full-fields-row">
+				<button
+					type="button"
+					onClick={() => setDetailsOpen(!detailsOpen)}
+					aria-expanded={detailsOpen}
+					aria-label={`${label} ${index + 1} : détails`}
+					title={detailsOpen ? "Masquer les détails" : "Afficher les détails"}
+				>
+					<i className={`fa-solid ${detailsOpen ? "fa-chevron-down" : "fa-chevron-right"}`}></i>
+				</button>
 				<select
 					{...register(`${name}.${index}.role`, {
 						// a new row follows its role's kind
@@ -150,12 +169,6 @@ function CreditRow({
 						/>
 					)}
 				/>
-				<input
-					type="text"
-					{...register(`${name}.${index}.creditedAs`)}
-					placeholder="Crédité·e comme"
-					aria-label={`${label} ${index + 1} crédité·e comme`}
-				/>
 				{entity && (
 					<button type="button" onClick={() => setEditing(!editing)} title="Modifier l'entité">
 						<i className="fa-regular fa-pen-to-square"></i>
@@ -165,6 +178,27 @@ function CreditRow({
 					<i className="fa-regular fa-trash-can"></i>
 				</button>
 			</div>
+			{/* the free texts, under the entity */}
+			{detailsOpen && (
+				<div className="full-fields-row">
+					<input
+						type="text"
+						className="flex"
+						{...register(`${name}.${index}.creditedAs`)}
+						placeholder="Crédité·e comme"
+						aria-label={`${label} ${index + 1} crédité·e comme`}
+					/>
+					<input
+						type="text"
+						className="flex"
+						{...register(`${name}.${index}.label`)}
+						list={LABELS_LIST_ID}
+						maxLength={100}
+						placeholder="Détail du rôle (DJ, chroniqueur…)"
+						aria-label={`${label} ${index + 1} : détail du rôle`}
+					/>
+				</div>
+			)}
 			{editing && entity && (
 				<EntityEditor
 					// another entity picked while editing: a fresh draft, not the previous entity's values
@@ -185,10 +219,16 @@ function CreditRow({
 export default function CreditRows({ name, roles, label }: { name: string; roles: Array<CreditRole>; label: string }) {
 	const { control } = useFormContext();
 	const { fields, append, remove } = useFieldArray({ control, name });
+	const { data: labels = [] } = useQuery(creditLabelsQuery());
 
 	return (
 		<div className="form-field full-width">
 			<span>{label}</span>
+			<datalist id={LABELS_LIST_ID}>
+				{labels.map((creditLabel) => (
+					<option key={creditLabel} value={creditLabel} />
+				))}
+			</datalist>
 			{fields.map((field, index) => (
 				<CreditRow
 					key={field.id}
@@ -208,6 +248,7 @@ export default function CreditRows({ name, roles, label }: { name: string; roles
 							kind: roles[0].kind,
 							role: roles[0].value,
 							creditedAs: "",
+							label: "",
 						} satisfies CreditInput)
 					}
 				>

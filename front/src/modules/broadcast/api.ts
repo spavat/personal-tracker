@@ -95,6 +95,12 @@ export const entityBroadcastQuery = (entityId: string) =>
 		queryFn: () => fetchJson<EntityBroadcastResponse>(`${API_BASE_URL}/broadcast/entities/${entityId}`),
 	});
 
+// The labels already given to credits, suggested by the credit forms ("programs": refreshed with the programs)
+export const creditLabelsQuery = () =>
+	queryOptions({
+		queryKey: ["programs", "credit-labels"],
+		queryFn: () => fetchJson<Array<string>>(`${API_BASE_URL}/broadcast/credit-labels`),
+	});
 export async function getLatestEpisodes(id: string, forceType?: string) {
 	return fetchJson<LatestEpisodesResponse>(withQuery(`${API_BASE_URL}/broadcast/latest/${id}`, { force: forceType }));
 }
