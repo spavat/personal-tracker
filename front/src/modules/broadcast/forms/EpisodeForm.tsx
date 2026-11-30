@@ -65,7 +65,7 @@ export default function EpisodeForm() {
 	return (
 		<>
 			<div className="panel">
-				<h3> Infos de l'épisode</h3>
+				<h3>Infos de l'épisode</h3>
 				<div className="form-grid">
 					<label className="form-field full-width">
 						<span>
