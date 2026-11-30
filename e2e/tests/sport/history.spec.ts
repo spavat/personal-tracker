@@ -4,7 +4,9 @@ import { expect, resetDb, SEED, test } from "../../fixtures";
 
 const { track, footing, swim, bike } = SEED.sport;
 
-const currentMonth = new Date().toISOString().slice(0, 7);
+// in local time, like the app (toISOString is UTC: another month around midnight on the 1st)
+const now = new Date();
+const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
 function cardNames(page: Page) {
 	return page.locator(".card_item .title");

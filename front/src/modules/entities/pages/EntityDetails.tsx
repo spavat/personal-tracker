@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
+import NodeLinksView from "../../../components/NodeLinksView";
 import PageTitle from "../../../components/PageTitle";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { entityDetailsQuery } from "../api";
@@ -66,6 +67,7 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 			{entity.show.spectacles > 0 && <ShowSection entityId={entityId} />}
 			{entity.book.books > 0 && <BooksSection entityId={entityId} />}
 			{entity.program.programs + entity.episode.episodes > 0 && <BroadcastSection entityId={entityId} />}
+			<NodeLinksView nodeId={entityId} />
 
 			<Outlet />
 		</>

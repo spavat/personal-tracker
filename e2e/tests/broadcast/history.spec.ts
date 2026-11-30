@@ -3,7 +3,9 @@ import type { Page } from "@playwright/test";
 import { expect, resetDb, SEED, test } from "../../fixtures";
 
 const { mockPodcast, mockTube, oldShow } = SEED.broadcast;
-const currentMonth = new Date().toISOString().slice(0, 7);
+// in local time, like the app (toISOString is UTC: another month around midnight on the 1st)
+const now = new Date();
+const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
 function programCards(page: Page) {
 	return page.locator(".broadcast .grid .card_item");

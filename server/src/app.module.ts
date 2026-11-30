@@ -16,6 +16,7 @@ import { HealthController } from "./health/health.controller.js";
 import { HomeModule } from "./home/home.module.js";
 import { ImagesModule } from "./images/images.module.js";
 import { LifespanModule } from "./lifespan/lifespan.module.js";
+import { LinksModule } from "./links/links.module.js";
 import { MoneyModule } from "./money/money.module.js";
 import { MusicModule } from "./music/music.module.js";
 import { ReadingBookModule } from "./reading-book/reading-book.module.js";
@@ -44,6 +45,7 @@ import { SportModule } from "./sport/sport.module.js";
 		ShowModule,
 		EntitiesModule,
 		DirectoryModule,
+		LinksModule,
 		ImagesModule,
 		CalendarModule,
 		HomeModule,

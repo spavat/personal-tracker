@@ -5,8 +5,10 @@ import { useRef, useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 
 import FoldablePanel from "../../../components/FoldablePanel";
+import { saveNodeLinks } from "../../../components/link-api";
 import Modal from "../../../components/Modal";
 import MutationError from "../../../components/MutationError";
+import { toSaveLinks } from "../../../components/NodeLinkRows.utils";
 import { useOptionalSuspenseQuery } from "../../../hooks/use-optional-suspense-query";
 import { formatDate, formatDateTime, getCurrentOrPreviousDate } from "../../../utils";
 import {
@@ -18,6 +20,7 @@ import {
 	programsQuery,
 	save,
 } from "../api";
+import { toLines } from "../episode-lines";
 import EpisodeForm from "../forms/EpisodeForm";
 import { type EpisodeInputs, onSubmitEpisode } from "../forms/EpisodeForm.utils";
 import ProgramForm from "../forms/ProgramForm";
@@ -65,13 +68,42 @@ export default function AddEpisodeModalForm({ programId, returnTo }: { programId
 	const extractMutation = useMutation({
 		mutationFn: getInfoFromLink,
 	});
+	// the episode, then its links. A failure of the links keeps the modal open: the created episode is then in the form,
+	// so a new submit updates it instead of creating it again.
 	const saveMutation = useMutation({
-		mutationFn: save,
+		mutationFn: async (data: Inputs) => {
+			const dataEpisode = onSubmitEpisode(data);
+			const saved = await save({
+				episode: dataEpisode,
+				programId: data.programId,
+				...(!data.programId ? { program: showAddProgramPanel ? onSubmitProgram(data) : {} } : {}),
+			});
+			let episodeId: string = (dataEpisode as { episodeId?: string }).episodeId ?? "";
+			if (!(dataEpisode as { id?: string }).id) {
+				// a new program answers with its episodes, a new episode alone
+				const created = toLines(data.programId ? [saved] : saved.episodes).reduce((a, b) =>
+					(a.created ?? "") > (b.created ?? "") ? a : b,
+				);
+				episodeId = created.episodeId;
+				if (!data.programId) {
+					methods.setValue("programId", saved.id);
+					setShowAddProgramPanel(false);
+				}
+				methods.setValue("episode", { ...methods.getValues("episode"), id: created.id, episodeId } as any);
+			}
+			const links = toSaveLinks(data.links);
+			if (links.links.length) {
+				await saveNodeLinks(episodeId, links);
+			}
+		},
 		onSuccess: () => {
 			methods.reset();
-			queryClient.invalidateQueries({ queryKey: ["programs"] });
-			queryClient.invalidateQueries({ queryKey: ["program", programId] });
 			closeModal();
+		},
+		onSettled: () => {
+			queryClient.invalidateQueries({ queryKey: ["programs"] });
+			queryClient.invalidateQueries({ queryKey: ["program"] });
+			queryClient.invalidateQueries({ queryKey: ["links"] });
 		},
 	});
 
@@ -168,27 +200,7 @@ export default function AddEpisodeModalForm({ programId, returnTo }: { programId
 		});
 	}
 
-	const onSubmit: SubmitHandler<Inputs> = (data) => {
-		const dataEpisode = onSubmitEpisode(data);
-		let dataProgram = null;
-		if (showAddProgramPanel) {
-			dataProgram = onSubmitProgram(data);
-		}
-		console.log("sauvegarde episode", dataEpisode, "et programme", dataProgram);
-		saveMutation.mutate({
-			episode: {
-				...dataEpisode,
-			},
-			programId: data.programId,
-			...(!data.programId
-				? {
-						program: {
-							...dataProgram,
-						},
-					}
-				: {}),
-		} as any);
-	};
+	const onSubmit: SubmitHandler<Inputs> = (data) => saveMutation.mutate(data);
 
 	function selectEpisode(id: string) {
 		const selectedEpisode = latestEpisodesData?.latestEpisodes.find((episode) => episode.id === id);
@@ -431,7 +443,7 @@ export default function AddEpisodeModalForm({ programId, returnTo }: { programId
 									</label>
 								</div>
 							</div>
-							<EpisodeForm />
+							<EpisodeForm links />
 							<MutationError error={extractMutation.error ?? planMutation.error} />
 						</div>
 						{showAddProgramPanel && (

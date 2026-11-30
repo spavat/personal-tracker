@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-import { expect, queryDb, resetDb, SEED, test } from "../../fixtures";
+import { expect, pickEntity, queryDb, resetDb, SEED, test } from "../../fixtures";
 
 // External pages and feeds are served by e2e/mocks/fetch-mock.mjs (fixtures in e2e/mocks/responses)
 const { mockPodcast, mockTube, tourDeFrance, greatShow } = SEED.broadcast;
@@ -63,6 +63,44 @@ test.describe("Broadcast - Add episode", () => {
 		await expect(dialog).not.toBeVisible();
 		await expect(page.locator("table.episodes")).toContainText("Podcast épisode 3");
 		await expect(page.locator(".presentation .stats")).toContainText("3 épisodes");
+	});
+
+	test("add an episode with a link: a failed link save doesn't create the episode twice", async ({ page }) => {
+		// a place to link to, deleted before the save
+		const [{ id: placeId }] = await queryDb(
+			"INSERT INTO core.node (type, label) VALUES ('show_place', 'Salle éphémère') RETURNING id",
+		);
+		const dialog = await openAddModal(page, mockPodcast);
+		await latestEpisodes(dialog).getByText("Podcast épisode 3").click();
+		await dialog.getByRole("button", { name: "Ajouter un lien" }).click();
+		await dialog.getByRole("combobox", { name: "Lien 1 : type" }).selectOption("show_place");
+		await pickEntity(dialog, "Lien 1", "Salle éphémère");
+		await dialog.getByRole("combobox", { name: "Lien 1 : relation" }).fill("sujet");
+		await queryDb("DELETE FROM core.node WHERE id = $1", [placeId]);
+
+		// the episode is saved, its link refused: the modal stays open
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).toContainText("Élément lié inconnu");
+		await expect(dialog).toBeVisible();
+
+		// another target: the episode created before is updated, not created again
+		await dialog.getByRole("combobox", { name: "Lien 1 : type" }).selectOption("book");
+		await pickEntity(dialog, "Lien 1", "Alice’s Adventures in Wonderland");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+		expect(
+			await queryDb(
+				`SELECT count(DISTINCT e.id)::int AS episodes, count(v.id)::int AS views
+				 FROM broadcast.episode e JOIN broadcast.view v ON v.episode_id = e.id WHERE e.external_id = 'mock-pod-3'`,
+			),
+		).toEqual([{ episodes: 1, views: 1 }]);
+		expect(
+			await queryDb(
+				`SELECT l.label, n.label AS target FROM core.link l
+				 JOIN broadcast.episode e ON e.id = l.from_node_id JOIN core.node n ON n.id = l.to_node_id
+				 WHERE e.external_id = 'mock-pod-3'`,
+			),
+		).toEqual([{ label: "sujet", target: "Alice’s Adventures in Wonderland" }]);
 	});
 
 	test("pick an episode already listened: a second view of the same episode", async ({ page }) => {

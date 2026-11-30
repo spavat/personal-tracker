@@ -20,10 +20,12 @@ const RESOURCES: Record<string, string> = {
 	genre: "Genre",
 	image: "Image",
 	lifespan_category: "Catégorie",
+	link: "Lien",
 	listening: "Écoute",
 	manga: "Manga",
 	media: "Média",
 	model: "Modèle",
+	node: "Élément",
 	object: "Objet",
 	payment_type: "Moyen de paiement",
 	performance: "Représentation",
@@ -76,6 +78,8 @@ const INVALID_REFERENCE: Record<string, Text> = {
 	store: ({ value }) => `Magasin inconnu : ${value}`,
 	person: () => "Personne inconnue",
 	organization: () => "Organisation inconnue",
+	node: () => "Élément lié inconnu",
+	link: () => "Ce lien n'est pas un lien de cet élément",
 };
 const CYCLE: Record<string, string> = {
 	lifespan_category: "Une catégorie ne peut pas être rangée sous une de ses sous-catégories",
@@ -84,6 +88,7 @@ const CYCLE: Record<string, string> = {
 const DUPLICATE_ITEMS: Record<string, string> = {
 	series: "Un livre ou une série n'est qu'une fois dans une série",
 	media: "La liste doit contenir chaque média une seule fois",
+	link: "Un élément n'est lié qu'une fois",
 };
 const EXTERNAL_SOURCE_NAMES: Record<string, string> = {
 	openLibrary: "Open Library",
@@ -121,6 +126,7 @@ const TEXTS: Record<ErrorBody["code"], Text> = {
 	"book.last_edition": () => "Un livre garde au moins une édition",
 	"edition.model_locked": () => "Le modèle d'une édition qui a des lectures ne peut pas changer",
 	"game.merge_self": () => "Impossible de fusionner un jeu avec lui-même",
+	"link.self": () => "Un élément ne peut pas être lié à lui-même",
 	"game.replay_too_old": () => "Jour trop ancien : la récupération qui l'ouvrait n'est plus gardée (30 jours)",
 	"broadcast.no_feed": () => "Config invalide",
 	"sport.gpx_no_date": () => "Le fichier GPX n'a pas de date",

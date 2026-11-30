@@ -1,7 +1,10 @@
 // Test databases connection settings, shared by setup-db.js, seed.js and playwright.config.ts.
 const path = require("path");
 
-// Same ports as the docker stack; variables already set in the shell win
+// Same ports as the docker stack; variables already set in the shell win, then the optional
+// machine-local overrides of .env.local (gitignored, e.g. E2E_WORKERS)
+const localEnv = path.join(__dirname, ".env.local");
+if (require("fs").existsSync(localEnv)) process.loadEnvFile(localEnv);
 process.loadEnvFile(path.join(__dirname, "test.env"));
 
 // Each Playwright worker has its own databases, server and front (index = Playwright's parallelIndex)

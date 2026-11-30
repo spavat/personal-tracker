@@ -19,6 +19,8 @@ type SearchSelectProps<Id> = {
 	"aria-label"?: string;
 	// also given the input: lets a form focus it (react-hook-form Controller's field.ref)
 	inputRef?: (input: HTMLInputElement | null) => void;
+	// the text searched, for items searched by the server
+	onSearchChange?: (search: string) => void;
 };
 
 const normalize = (text: string) =>
@@ -40,8 +42,13 @@ export default function SearchSelect<Id>({
 	initialSearch,
 	"aria-label": ariaLabel,
 	inputRef: externalInputRef,
+	onSearchChange,
 }: SearchSelectProps<Id>) {
-	const [search, setSearch] = useState("");
+	const [search, setSearchState] = useState("");
+	function setSearch(text: string) {
+		setSearchState(text);
+		onSearchChange?.(text);
+	}
 	const [isOpen, setIsOpen] = useState(false);
 	const isCreatingRef = useRef(false);
 	const [position, setPosition] = useState<{ top: number; left: number; width: number } | null>(null);

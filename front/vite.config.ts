@@ -36,6 +36,7 @@ export default defineConfig({
 				"../shared/src/schemas/errors.schema.ts",
 			),
 			"@personal-tracker/shared/game": path.resolve(import.meta.dirname, "../shared/src/schemas/game.schema.ts"),
+			"@personal-tracker/shared/link": path.resolve(import.meta.dirname, "../shared/src/schemas/link.schema.ts"),
 			"@personal-tracker/shared/home": path.resolve(import.meta.dirname, "../shared/src/schemas/home.schema.ts"),
 			"@personal-tracker/shared/broadcast": path.resolve(
 				import.meta.dirname,

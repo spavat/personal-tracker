@@ -4,6 +4,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 
 import DisplaySelector from "../../../components/DisplaySelector";
+import NodeLinksView from "../../../components/NodeLinksView";
 import PageTitle from "../../../components/PageTitle";
 import { useDisplay } from "../../../hooks/use-display";
 import { useIsOwner } from "../../../hooks/use-is-owner";
@@ -367,6 +368,8 @@ export default function SpectacleDetails({ spectacleId }: { spectacleId: string 
 					</div>
 				)}
 			</div>
+
+			<NodeLinksView nodeId={spectacleId} />
 
 			{isOwner && (
 				<div className="fab-container">

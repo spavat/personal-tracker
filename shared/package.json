@@ -30,6 +30,11 @@
 			"import": "./dist/schemas/errors.schema.js",
 			"require": "./dist/schemas/errors.schema.js"
 		},
+		"./link": {
+			"types": "./dist/schemas/link.schema.d.ts",
+			"import": "./dist/schemas/link.schema.js",
+			"require": "./dist/schemas/link.schema.js"
+		},
 		"./game": {
 			"types": "./dist/schemas/game.schema.d.ts",
 			"import": "./dist/schemas/game.schema.js",

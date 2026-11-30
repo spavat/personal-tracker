@@ -1,6 +1,7 @@
 import type { ExternalIds, ExternalSource } from "@personal-tracker/shared/common";
 
-import { and, eq, ne, or } from "drizzle-orm";
+import { and, eq, exists, ne, or } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import type { Drizzle } from "./drizzle.js";
 
@@ -10,6 +11,7 @@ import {
 	coreEntityOrganization,
 	coreEntityPerson,
 	coreExternalId,
+	coreLink,
 	coreNode,
 } from "./schema.js";
 
@@ -105,6 +107,42 @@ export async function setExternalIds(tx: Tx, nodeId: string, externalIds: Extern
 	if (rows.length) {
 		await tx.insert(coreExternalId).values(rows.map((row) => ({ ...row, nodeId })));
 	}
+}
+
+// A merge: the links of a node, both ways, go to another one. A link the other one already has (same pair), or that
+// would join it to itself, is dropped.
+export async function moveNodeLinks(tx: Tx, fromId: string, toId: string) {
+	const kept = alias(coreLink, "kept");
+	await tx.delete(coreLink).where(
+		and(
+			eq(coreLink.fromNodeId, fromId),
+			or(
+				eq(coreLink.toNodeId, toId),
+				exists(
+					tx
+						.select({ id: kept.id })
+						.from(kept)
+						.where(and(eq(kept.fromNodeId, toId), eq(kept.toNodeId, coreLink.toNodeId))),
+				),
+			),
+		),
+	);
+	await tx.delete(coreLink).where(
+		and(
+			eq(coreLink.toNodeId, fromId),
+			or(
+				eq(coreLink.fromNodeId, toId),
+				exists(
+					tx
+						.select({ id: kept.id })
+						.from(kept)
+						.where(and(eq(kept.toNodeId, toId), eq(kept.fromNodeId, coreLink.fromNodeId))),
+				),
+			),
+		),
+	);
+	await tx.update(coreLink).set({ fromNodeId: toId }).where(eq(coreLink.fromNodeId, fromId));
+	await tx.update(coreLink).set({ toNodeId: toId }).where(eq(coreLink.toNodeId, fromId));
 }
 
 // The first of these external ids already held by another node than `nodeId` (none: a node to create)

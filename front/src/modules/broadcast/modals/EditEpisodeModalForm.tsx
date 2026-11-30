@@ -2,8 +2,10 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useNavigate } from "@tanstack/react-router";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 
+import { nodeLinksQuery, saveNodeLinks } from "../../../components/link-api";
 import Modal from "../../../components/Modal";
 import MutationError from "../../../components/MutationError";
+import { toLinkInputs, toSaveLinks } from "../../../components/NodeLinkRows.utils";
 import { programDetailsQuery, save } from "../api";
 import { toLines } from "../episode-lines";
 import { toCreditInputs } from "../forms/CreditRows.utils";
@@ -28,19 +30,25 @@ export default function EditEpisodeModalForm({
 	const queryClient = useQueryClient();
 	const { data } = useSuspenseQuery(programDetailsQuery(programId));
 
+	const lines = toLines(data.episodes);
+	const episode = lines.find((line) => line.id === viewId)!;
+	const viewCount = lines.filter((line) => line.episodeId === episode.episodeId).length;
+	const { data: nodeLinks } = useSuspenseQuery(nodeLinksQuery(episode.episodeId));
+
+	// the episode, then its links: a failure of the links keeps the modal open, a new submit saves both again
 	const saveMutation = useMutation({
-		mutationFn: save,
+		mutationFn: async (data: Inputs) => {
+			await save({ programId: data.programId, episode: onSubmitEpisode(data) });
+			await saveNodeLinks(episode.episodeId, toSaveLinks(data.links));
+		},
 		onSuccess: () => {
 			methods.reset();
 			queryClient.invalidateQueries({ queryKey: ["programs"] });
 			queryClient.invalidateQueries({ queryKey: ["program", programId] });
+			queryClient.invalidateQueries({ queryKey: ["links"] });
 			closeModal();
 		},
 	});
-
-	const lines = toLines(data.episodes);
-	const episode = lines.find((line) => line.id === viewId)!;
-	const viewCount = lines.filter((line) => line.episodeId === episode.episodeId).length;
 
 	const methods = useForm<Inputs>({
 		// data is loaded before the modal opens: applied once, never overwritten by a background refetch
@@ -53,6 +61,7 @@ export default function EditEpisodeModalForm({
 				ignoredTags: episode.ignoredTags?.map((t) => ({ value: t })) ?? [],
 				credits: toCreditInputs(episode.credits),
 			} as any,
+			links: toLinkInputs(nodeLinks.outgoing),
 		},
 	});
 
@@ -65,14 +74,7 @@ export default function EditEpisodeModalForm({
 		});
 	}
 
-	const onSubmit: SubmitHandler<Inputs> = (data) => {
-		const dataEpisode = onSubmitEpisode(data);
-
-		saveMutation.mutate({
-			programId: data.programId,
-			episode: dataEpisode,
-		});
-	};
+	const onSubmit: SubmitHandler<Inputs> = (data) => saveMutation.mutate(data);
 
 	return (
 		<FormProvider {...methods}>
@@ -91,7 +93,7 @@ export default function EditEpisodeModalForm({
 								</em>
 							</p>
 						)}
-						<EpisodeForm />
+						<EpisodeForm links />
 					</div>
 
 					<div className="dialog-footer">

@@ -58,7 +58,7 @@ test.describe("Broadcast - Review tags", () => {
 
 		await expect(dialog).not.toBeVisible();
 		await expect(row.locator(".fa-ban")).toBeVisible();
-		await expect(row.locator("td").nth(4)).toContainText("science");
+		await expect(row.locator('td[data-label="Tags"]')).toContainText("science");
 
 		await page.goto("/broadcast/review");
 		const reviewRow = reviewRows(page).filter({ hasText: "Podcast épisode 0" });

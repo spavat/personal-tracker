@@ -1,3 +1,5 @@
+import type { LinkInput } from "../../../components/NodeLinkRows.utils";
+
 import { type CreditInput, type CreditRole } from "./CreditRows";
 import { toSaveCredits } from "./CreditRows.utils";
 
@@ -28,6 +30,8 @@ export interface EpisodeInputs {
 		// the proxy URL of the stored cover, an outside URL or a data URI
 		cover?: string;
 	};
+	// the episode's outgoing links, saved after it (outside the episode's body)
+	links?: Array<LinkInput>;
 }
 
 export const onSubmitEpisode = (data: EpisodeInputs) => {

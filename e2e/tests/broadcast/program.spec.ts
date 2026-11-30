@@ -1,10 +1,12 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expect, pickEntity, queryDb, resetDb, SEED, test } from "../../fixtures";
 
 const { mockPodcast, mockTube } = SEED.broadcast;
 // "Podcast épisode 1" of Mock Podcast (its view has the same id)
 const PODCAST_EPISODE_1 = "85bd54c7-6d92-464a-9523-c7c67016b8b5";
+// a seeded book (reading-book), a link target
+const BOOK = SEED.book.alice.book;
 const countEpisode = async (id: string) =>
 	(await queryDb("SELECT count(*)::int AS n FROM broadcast.episode WHERE id = $1", [id]))[0].n;
 
@@ -15,6 +17,11 @@ function episodeRows(page: Page) {
 
 function episodeRow(page: Page, name: string) {
 	return episodeRows(page).filter({ hasText: name });
+}
+
+// a cell of an episode row, by its column
+function cell(row: Locator, column: "Date" | "Tags" | "Durée") {
+	return row.locator(`td[data-label="${column}"]`);
 }
 
 // The read-only details of an episode, opened from its title
@@ -66,10 +73,10 @@ test.describe("Broadcast - Program details", () => {
 			/^Podcast épisode 1/,
 			/^Podcast épisode 0/,
 		]);
-		const first = episodeRows(page).first().locator("td");
-		await expect(first.nth(2)).toContainText("24/10/26");
-		await expect(first.nth(4)).toContainText("metro");
-		await expect(first.nth(5)).toHaveText("30min*");
+		const first = episodeRows(page).first();
+		await expect(cell(first, "Date")).toContainText("24/10/26");
+		await expect(cell(first, "Tags")).toContainText("metro");
+		await expect(cell(first, "Durée")).toHaveText("30min*");
 	});
 
 	test("the title opens the episode's details, read only", async ({ page }) => {
@@ -143,10 +150,10 @@ test.describe("Broadcast - Program details", () => {
 
 		await expect(dialog).not.toBeVisible();
 		const row = episodeRow(page, "Podcast épisode zéro");
-		await expect(row.locator("td").nth(4)).toContainText("intro");
-		await expect(row.locator("td").nth(4)).toContainText("velo");
+		await expect(cell(row, "Tags")).toContainText("intro");
+		await expect(cell(row, "Tags")).toContainText("velo");
 		await expect(row.locator(".fa-circle-info")).toBeVisible();
-		await expect(row.locator("td").nth(5)).toHaveText("25min*");
+		await expect(cell(row, "Durée")).toHaveText("25min*");
 	});
 
 	test("an episode's description and cover typed in its form, then the cover removed", async ({ page }) => {
@@ -191,8 +198,8 @@ test.describe("Broadcast - Program details", () => {
 	test("clear the real duration and the context tags of an episode", async ({ page }) => {
 		await openProgram(page, mockPodcast);
 		const row = episodeRow(page, "Podcast épisode 1");
-		await expect(row.locator("td").nth(4)).toContainText("metro");
-		await expect(row.locator("td").nth(5)).toHaveText("30min*");
+		await expect(cell(row, "Tags")).toContainText("metro");
+		await expect(cell(row, "Durée")).toHaveText("30min*");
 
 		await row.getByRole("button", { name: "Modifier" }).click();
 		const dialog = page.getByRole("dialog", { name: "Modifier épisode" });
@@ -201,8 +208,8 @@ test.describe("Broadcast - Program details", () => {
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();
-		await expect(row.locator("td").nth(4)).not.toContainText("metro");
-		await expect(row.locator("td").nth(5)).toHaveText("45min");
+		await expect(cell(row, "Tags")).not.toContainText("metro");
+		await expect(cell(row, "Durée")).toHaveText("45min");
 	});
 
 	test("delete an episode", async ({ page }) => {
@@ -267,12 +274,95 @@ test.describe("Broadcast - Program details", () => {
 		await expect(dialog).not.toBeVisible();
 
 		const details = await openDetails(page, "Podcast épisode 0");
-		await expect(details).toContainText("Invité·e : JG");
+		// a card per participant: the name, then the role
+		const card = details.locator(".episode-credits .card_item");
+		await expect(card).toHaveCount(1);
+		await expect(card.locator(".title")).toHaveText("JG");
+		await expect(card).toContainText("Invité·e");
 		// the participant leads to its directory page
 		await details.getByRole("link", { name: "JG" }).click();
 		await expect(page).toHaveURL(/\/entities\/[0-9a-f-]{36}$/);
 		await expect(page.getByRole("heading", { name: "Jane Guest" })).toBeVisible();
 		await expect(page.getByRole("heading", { name: "Invitations" })).toBeVisible();
+	});
+
+	test("link an episode to a book: added, edited and deleted with the episode's save", async ({ page }) => {
+		const links = () =>
+			queryDb(
+				`SELECT l.id, l.label, l.detail, n.label AS target
+				 FROM core.link l JOIN core.node n ON n.id = l.to_node_id`,
+			);
+		const openEdit = async () => {
+			await episodeRow(page, "Podcast épisode 0").getByRole("button", { name: "Modifier" }).click();
+			const dialog = page.getByRole("dialog", { name: "Modifier épisode" });
+			await expect(dialog).toBeVisible();
+			return dialog;
+		};
+		await openProgram(page, mockPodcast);
+
+		// added, with a detail
+		let dialog = await openEdit();
+		await dialog.getByRole("button", { name: "Ajouter un lien" }).click();
+		await expect(dialog.getByRole("combobox", { name: "Lien 1 : type" })).toHaveValue("book");
+		await pickEntity(dialog, "Lien 1", BOOK);
+		await dialog.getByRole("combobox", { name: "Lien 1 : relation" }).fill("sujet");
+		await dialog.getByRole("button", { name: "Lien 1 : détails" }).click();
+		await dialog.getByRole("textbox", { name: "Lien 1 : précision" }).fill("12:30");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+		const [added] = await links();
+		expect(added).toMatchObject({ label: "sujet", detail: "12:30", target: BOOK });
+
+		// reloaded in the form, the label suggested; edited: the same link
+		dialog = await openEdit();
+		await expect(dialog.getByRole("textbox", { name: "Lien 1", exact: true })).toHaveValue(BOOK);
+		await expect(dialog.locator("datalist#link-labels option")).toHaveAttribute("value", "sujet");
+		await dialog.getByRole("combobox", { name: "Lien 1 : relation" }).fill("critique");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+		expect(await links()).toEqual([{ ...added, label: "critique" }]);
+
+		// removed then canceled: kept
+		dialog = await openEdit();
+		await dialog.getByRole("button", { name: "Lien 1 : supprimer" }).click();
+		await dialog.getByRole("button", { name: "Annuler" }).click();
+		await expect(dialog).not.toBeVisible();
+		expect(await links()).toHaveLength(1);
+
+		// removed and saved: deleted
+		dialog = await openEdit();
+		await dialog.getByRole("button", { name: "Lien 1 : supprimer" }).click();
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+		expect(await links()).toEqual([]);
+	});
+
+	test("a link shows in the episode's details and, the other way, on the book's page", async ({ page }) => {
+		await queryDb(
+			`INSERT INTO core.link (from_node_id, to_node_id, label, detail)
+			 SELECT e.id, $1, 'sujet', '12:30' FROM broadcast.episode e WHERE e.name = 'Podcast épisode 0'`,
+			[SEED.book.alice.id],
+		);
+		await openProgram(page, mockPodcast);
+		const details = await openDetails(page, "Podcast épisode 0");
+		const links = details.locator(".node-links li");
+		await expect(links).toHaveText([`sujet  ${BOOK} · 12:30`]);
+
+		// the book leads to its page, which lists the episode linking to it (with its program)
+		await links.getByRole("link", { name: BOOK }).click();
+		await expect(page).toHaveURL(`/reading-book/book/${SEED.book.alice.id}`);
+		await expect(page.locator(".node-links li")).toHaveText([
+			`Podcast épisode 0 (${mockPodcast.name})  sujet · 12:30`,
+		]);
+
+		// and the episode back to its details, over its program's page (masked: the program's URL); closed: that page
+		await page.locator(".node-links").getByRole("link", { name: "Podcast épisode 0" }).click();
+		const back = page.getByRole("dialog", { name: "Détails de l'épisode" });
+		await expect(back.getByRole("heading", { name: "Podcast épisode 0" })).toBeVisible();
+		await expect(page).toHaveURL(`/broadcast/${mockPodcast.id}`);
+		await back.getByRole("button", { name: "Fermer" }).click();
+		await expect(page).toHaveURL(`/broadcast/${mockPodcast.id}`);
+		await expect(page.getByRole("heading", { name: mockPodcast.name })).toBeVisible();
 	});
 
 	test("fix an entity from its credit: renamed, and moved to another kind", async ({ page }) => {

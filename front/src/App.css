@@ -1495,6 +1495,16 @@
 			color: var(--primary-color);
 		}
 	}
+
+	/* A node's links (components/NodeLinksView), one per line */
+	.node-links ul {
+		list-style: none;
+		padding-left: 0;
+
+		li {
+			margin: 4px 0;
+		}
+	}
 }
 
 /*

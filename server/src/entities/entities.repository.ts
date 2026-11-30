@@ -6,7 +6,7 @@ import { and, asc, eq, notInArray, or, sql } from "drizzle-orm";
 import { contains } from "../database/contains.query.js";
 import { DRIZZLE } from "../database/database.tokens.js";
 import { Drizzle } from "../database/drizzle.js";
-import { changeEntityKind, createEntity, renameNode, type Tx } from "../database/node.query.js";
+import { changeEntityKind, createEntity, moveNodeLinks, renameNode, type Tx } from "../database/node.query.js";
 import { coreEntity, coreExternalId, coreNode } from "../database/schema.js";
 
 const ENTITY_COLUMNS = {
@@ -82,9 +82,11 @@ export class EntitiesRepository {
 		return this.db.transaction(fn);
 	}
 
-	// A merge, once the credits are moved: `keep` gets the external ids of `remove` for the sources it lacks, and its
-	// sort name, real name and portrait when it has none; `remove` is deleted (its node, cascading)
+	// A merge, once the credits are moved: `keep` gets the links of `remove` (see moveNodeLinks), its external ids for
+	// the sources it lacks, and its sort name, real name and portrait when it has none; `remove` is deleted (its node,
+	// cascading)
 	async absorb(tx: Tx, keep: EntityFields, remove: EntityFields) {
+		await moveNodeLinks(tx, remove.id, keep.id);
 		await tx
 			.update(coreExternalId)
 			.set({ nodeId: keep.id })

@@ -5,13 +5,15 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import Badge from "../../../components/Badge";
 import BadgeEdit from "../../../components/BadgeEdit";
 import ImageDropZone from "../../../components/ImageDropZone";
+import NodeLinkRows from "../../../components/NodeLinkRows";
 import TagBadge from "../../../components/TagBadge";
 import { programDetailsQuery, programsQuery } from "../api";
 import { readImageFile, resolveImagePreviewSrc } from "../images";
 import CreditRows from "./CreditRows";
 import { EPISODE_CREDIT_ROLES, type EpisodeInputs } from "./EpisodeForm.utils";
 
-export default function EpisodeForm() {
+// links: with the episode's outgoing links (the modals save them after the episode)
+export default function EpisodeForm({ links = false }: { links?: boolean }) {
 	const { control, register, setValue } = useFormContext<EpisodeInputs & { programId?: string }>();
 	const cover = useWatch({ control, name: "episode.cover" });
 	const [showParentTags, setShowParentTags] = useState(false);
@@ -231,6 +233,15 @@ export default function EpisodeForm() {
 							/>
 						</div>
 					</div>
+
+					{links && (
+						<div className="panel">
+							<h3>Liens</h3>
+							<div className="form-grid">
+								<NodeLinkRows name="links" />
+							</div>
+						</div>
+					)}
 
 					<div className="panel">
 						<h3>Tags</h3>

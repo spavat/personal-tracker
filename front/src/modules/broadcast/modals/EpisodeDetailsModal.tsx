@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import ContextTagBadge from "../../../components/ContextTagBadge";
 import Modal from "../../../components/Modal";
+import NodeLinksView from "../../../components/NodeLinksView";
 import TagBadge from "../../../components/TagBadge";
 import { formatDate, formatDateTime, getDurationString } from "../../../utils";
 import { programDetailsQuery } from "../api";
@@ -167,6 +168,7 @@ export default function EpisodeDetailsModal({
 					</div>
 				</div>
 				<div className="description">{episode.description}</div>
+				<NodeLinksView nodeId={episode.id} />
 
 				{views.length > 0 && (
 					<table className="list episode-views alternate responsive">

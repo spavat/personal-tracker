@@ -411,6 +411,31 @@ export const coreExternalId = core.table(
 	],
 );
 
+// A directed link between two nodes ("this episode is about that book"): one per ordered pair, the relation is free
+// text. See .scratch/links/spec.md
+export const coreLink = core.table(
+	"link",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		fromNodeId: uuid()
+			.notNull()
+			.references(() => coreNode.id, { onDelete: "cascade" }),
+		toNodeId: uuid()
+			.notNull()
+			.references(() => coreNode.id, { onDelete: "cascade" }),
+		// a noun read from both ends: adaptation, sujet, critique…
+		label: text().notNull(),
+		// finer precision: chapitre 42, 12:30…
+		detail: text(),
+		createdAt: timestamp().defaultNow().notNull(),
+	},
+	(table) => [
+		unique("link_from_node_id_to_node_id_key").on(table.fromNodeId, table.toNodeId),
+		index().on(table.toNodeId),
+		check("link_not_self_check", sql`${table.fromNodeId} <> ${table.toNodeId}`),
+	],
+);
+
 export const coreEntityKind = core.enum("entity_kind", ["person", "group", "organization"]);
 
 // People, groups and organizations (supertype). The kind-specific fields live in the core.entity_<kind> tables.

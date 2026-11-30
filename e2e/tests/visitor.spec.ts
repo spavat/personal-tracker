@@ -183,6 +183,22 @@ test.describe("anonymous visitor", () => {
 				expect(search).toEqual([]);
 			});
 
+			test("its episodes' links are hidden, and their own links not found", async ({ page, request }) => {
+				const episodeOf = async (programId: string) =>
+					(await queryDb("SELECT id FROM broadcast.episode WHERE program_id = $1 LIMIT 1", [programId]))[0]
+						.id;
+				const [publicEpisode, privateEpisode] = [await episodeOf(mockPodcast.id), await episodeOf(mockTube.id)];
+				await queryDb(
+					`INSERT INTO core.link (from_node_id, to_node_id, label) VALUES ($1, $3, 'sujet'), ($2, $3, 'critique')`,
+					[publicEpisode, privateEpisode, alice.id],
+				);
+
+				await page.goto(`/reading-book/book/${alice.id}`);
+				await expect(page.locator(".node-links li")).toHaveCount(1);
+				await expect(page.locator(".node-links li")).toContainText("sujet");
+				expect((await request.get(`${API}/nodes/${privateEpisode}/links`)).status()).toBe(404);
+			});
+
 			test("is not found by id", async ({ request }) => {
 				expect((await request.get(`${API}/broadcast/programs/${mockTube.id}`)).status()).toBe(404);
 			});
