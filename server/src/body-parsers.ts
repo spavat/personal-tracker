@@ -18,6 +18,8 @@ const UPLOAD_ROUTES: Array<[method: string, path: RegExp]> = [
 	["POST", /^\/show\/media\/(spectacles|artists)\/[^/]+$/],
 	["POST", /^\/broadcast\/programs$/],
 	["PUT", /^\/broadcast\/programs\/[^/]+$/],
+	["POST", /^\/broadcast\/programs\/[^/]+\/episodes$/],
+	["PUT", /^\/broadcast\/programs\/[^/]+\/episodes\/[^/]+$/],
 	["POST", /^\/broadcast\/sync\/[^/]+\/validate$/],
 	["POST", /^\/game\/games$/],
 	["PUT", /^\/game\/games\/[^/]+$/],

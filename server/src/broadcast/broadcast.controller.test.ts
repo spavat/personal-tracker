@@ -232,6 +232,36 @@ describe("BroadcastModule controllers", () => {
 		});
 	});
 
+	describe("episode cover upload", () => {
+		it("reads an episode body over the default 100kb limit (a base64 cover) on create and update", async () => {
+			({ app } = await setup());
+			// invalid on purpose (no view nor status, a too long credit label): a 400 shows the body was parsed
+			const episode = {
+				name: "Ep",
+				duration: 10,
+				type: "podcast",
+				cover: `data:image/jpeg;base64,${"A".repeat(160 * 1024)}`,
+			};
+
+			const created = await app.inject({
+				method: "POST",
+				url: `/broadcast/programs/${PROGRAM}/episodes`,
+				payload: episode,
+			});
+			const updated = await app.inject({
+				method: "PUT",
+				url: `/broadcast/programs/${PROGRAM}/episodes/${PROGRAM}`,
+				payload: {
+					...episode,
+					credits: [{ entityId: PROGRAM, role: "guest", creditedAs: null, label: "x".repeat(101) }],
+				},
+			});
+
+			expect(created.statusCode).toBe(400);
+			expect(updated.statusCode).toBe(400);
+		});
+	});
+
 	describe("AntennaPod upload", () => {
 		it("reads a raw SQLite backup larger than the default 100kb body limit", async () => {
 			const ctx = await setup();
