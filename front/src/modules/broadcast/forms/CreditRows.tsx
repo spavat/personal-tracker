@@ -4,9 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
-import { entitiesQuery, saveEntity } from "../../../components/entity-api";
-import EntitySearchSelect from "../../../components/EntitySearchSelect";
-import MutationError from "../../../components/MutationError";
+import { entitiesQuery, saveEntity } from "../../../components/entities/entity-api";
+import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
+import MutationError from "../../../components/status/MutationError";
 import { creditLabelsQuery } from "../api";
 
 // The <datalist> of the labels already given, suggested by every label input

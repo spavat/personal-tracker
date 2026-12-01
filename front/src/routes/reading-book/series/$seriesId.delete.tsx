@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { seriesDetailsQuery } from "../../../modules/reading-book/api";
 import DeleteSeriesModalForm from "../../../modules/reading-book/modals/DeleteSeriesModalForm";
 import { withReturnToSchema } from "../../../router/search-params";

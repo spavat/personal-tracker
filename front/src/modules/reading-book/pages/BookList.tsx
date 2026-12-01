@@ -1,7 +1,7 @@
 import { creditName } from "@personal-tracker/shared/reading-book";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import { PendingContent } from "../../../components/PendingContent";
+import { PendingContent } from "../../../components/status/PendingContent";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useSortTable } from "../../../hooks/use-sort-table";
 import { formatDate, languageName } from "../../../utils";

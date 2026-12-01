@@ -2,8 +2,8 @@ import type { EntityKind } from "@personal-tracker/shared/entity";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import SearchSelect from "../form/SearchSelect";
 import { entitiesQuery, saveEntity } from "./entity-api";
-import SearchSelect from "./SearchSelect";
 
 const CREATE_LABEL: Record<EntityKind, (name: string) => string> = {
 	person: (name) => `Créer la personne « ${name} »`,

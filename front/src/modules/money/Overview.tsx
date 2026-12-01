@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Fragment } from "react";
 
-import Badge from "../../components/Badge";
+import Badge from "../../components/display/Badge";
 import { useStoredValue } from "../../hooks/stored-value";
 import AccountBadge from "./AccountBadge";
 import { banksOverviewQuery } from "./api";

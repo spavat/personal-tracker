@@ -1,7 +1,7 @@
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import PageTitle from "../../../components/PageTitle";
-import { PendingContent } from "../../../components/PendingContent";
+import PageTitle from "../../../components/layout/PageTitle";
+import { PendingContent } from "../../../components/status/PendingContent";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useSortTable } from "../../../hooks/use-sort-table";
 import { placeListSort } from "../api";

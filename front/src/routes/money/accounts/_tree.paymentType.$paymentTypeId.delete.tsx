@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import DeletePaymentTypeForm from "../../../modules/money/accounts/DeletePaymentTypeForm";
 import { paymentTypeDetailsQuery } from "../../../modules/money/api";
 import { withReturnToSchema } from "../../../router/search-params";

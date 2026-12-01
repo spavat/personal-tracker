@@ -2,7 +2,7 @@ import type { ProgramDetails } from "@personal-tracker/shared/broadcast";
 
 import { useLocation, useNavigate } from "@tanstack/react-router";
 
-import TagBadge from "../../../../components/TagBadge";
+import TagBadge from "../../../../components/display/TagBadge";
 import { API_BASE_URL } from "../../../../config";
 import { useIsOwner } from "../../../../hooks/use-is-owner";
 import { formatDate, getDurationString, getPeriodDifference } from "../../../../utils";

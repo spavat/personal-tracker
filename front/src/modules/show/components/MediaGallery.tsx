@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import ImageCropper from "../../../components/ImageCropper";
-import MutationError from "../../../components/MutationError";
+import ImageCropper from "../../../components/form/ImageCropper";
+import MutationError from "../../../components/status/MutationError";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { deleteMedia, type MediaOwner, reorderMedia, updateMedia, uploadMedia } from "../api";
 import { mediaSrc, readFile } from "../utils";

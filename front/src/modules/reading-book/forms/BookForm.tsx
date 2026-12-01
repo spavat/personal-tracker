@@ -7,9 +7,9 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import type { FormData } from "./BookForm.utils";
 
-import EntitySearchSelect from "../../../components/EntitySearchSelect";
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
+import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { useOptionalSuspenseQuery } from "../../../hooks/use-optional-suspense-query";
 import { languageName } from "../../../utils";
 import { bookDetailsQuery, saveBook } from "../api";

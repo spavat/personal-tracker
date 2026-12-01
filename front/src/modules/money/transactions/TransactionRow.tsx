@@ -6,8 +6,8 @@ import { useFormContext } from "react-hook-form";
 
 import type { QuickEditInputs } from "./TransactionsTable";
 
-import Badge from "../../../components/Badge";
-import DayDate from "../../../components/DayDate";
+import Badge from "../../../components/display/Badge";
+import DayDate from "../../../components/display/DayDate";
 import { getAmountClassName } from "../utils";
 import TransactionChildRow from "./TransactionChildRow";
 

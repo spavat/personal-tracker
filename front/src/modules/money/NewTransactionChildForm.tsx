@@ -3,7 +3,7 @@ import type { Category, PaymentType, Tag } from "@personal-tracker/shared/money"
 import { Fragment } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
-import Badge from "../../components/Badge";
+import Badge from "../../components/display/Badge";
 
 interface Form {
 	id: string;

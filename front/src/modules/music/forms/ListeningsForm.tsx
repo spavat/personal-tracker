@@ -1,7 +1,7 @@
 import { useFieldArray, useFormContext } from "react-hook-form";
 
-import Badge from "../../../components/Badge";
-import BadgeEdit from "../../../components/BadgeEdit";
+import Badge from "../../../components/display/Badge";
+import BadgeEdit from "../../../components/form/BadgeEdit";
 import { type MusicListeningForm } from "./ListeningsForm.utils";
 
 export default function ListeningForm() {

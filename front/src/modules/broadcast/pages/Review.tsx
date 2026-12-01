@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import DayDate from "../../../components/DayDate";
+import DayDate from "../../../components/display/DayDate";
 import { getDurationString } from "../../../utils";
 import { reviewQuery } from "../api";
 import IgnoredTagBadge from "../components/IgnoredTagBadge";

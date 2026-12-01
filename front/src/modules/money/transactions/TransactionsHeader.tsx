@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
-import { HeaderPortal } from "../../../components/HeaderPortal";
-import PeriodSelector from "../../../components/PeriodSelector";
+import PeriodSelector from "../../../components/display/PeriodSelector";
+import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import { formatMonth } from "../../../utils";
 
 export default function TransactionsHeader({

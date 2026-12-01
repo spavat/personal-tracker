@@ -1,6 +1,6 @@
 import type { GameOrigin } from "@personal-tracker/shared/game";
 
-import Badge from "../../../components/Badge";
+import Badge from "../../../components/display/Badge";
 import { GAME_ORIGINS } from "../origins";
 
 export default function GameOriginBadge({ origin }: { origin: GameOrigin }) {

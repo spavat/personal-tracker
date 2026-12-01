@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import NodeLinksView from "../../../components/NodeLinksView";
-import PageTitle from "../../../components/PageTitle";
+import PageTitle from "../../../components/layout/PageTitle";
+import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { entityDetailsQuery } from "../api";
 import EntityPortrait from "../components/EntityPortrait";

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../components/modal/ModalStatus";
 import { dailyCalendarQuery } from "../../modules/calendar/api";
 import DetailsDay from "../../modules/calendar/DetailsDay";
 import { withReturnToSchema } from "../../router/search-params";

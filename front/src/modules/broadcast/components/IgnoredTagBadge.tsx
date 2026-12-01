@@ -1,4 +1,4 @@
-import Badge from "../../../components/Badge";
+import Badge from "../../../components/display/Badge";
 
 // Program tag not applied to an episode
 export default function IgnoredTagBadge({ name }: { name: string }) {

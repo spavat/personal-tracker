@@ -5,11 +5,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { saveEntity } from "../../../components/entity-api";
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
-import PortraitField from "../../../components/PortraitField";
+import { saveEntity } from "../../../components/entities/entity-api";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { entityDetailsQuery } from "../api";
+import PortraitField from "../components/PortraitField";
 import { KIND_LABELS } from "../constants";
 
 type EntityFormData = {

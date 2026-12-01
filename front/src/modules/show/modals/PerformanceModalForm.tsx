@@ -6,8 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import z from "zod";
 
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { useOptionalSuspenseQuery } from "../../../hooks/use-optional-suspense-query";
 import { performanceDetailsQuery, savePerformance, spectacleDetailsQuery } from "../api";
 import PerformanceFormComponent from "../forms/PerformanceForm";

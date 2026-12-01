@@ -3,8 +3,8 @@ import type { NodeRef, NodeType } from "@personal-tracker/shared/link";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import SearchSelect from "../form/SearchSelect";
 import { nodesQuery } from "./link-api";
-import SearchSelect from "./SearchSelect";
 
 type NodeSearchSelectProps = {
 	type: NodeType;

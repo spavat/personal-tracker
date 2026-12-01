@@ -1,9 +1,9 @@
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import ContextTagBadge from "../../../components/ContextTagBadge";
-import DayDate from "../../../components/DayDate";
-import { HeaderPortal } from "../../../components/HeaderPortal";
-import PeriodSelector from "../../../components/PeriodSelector";
+import ContextTagBadge from "../../../components/display/ContextTagBadge";
+import DayDate from "../../../components/display/DayDate";
+import PeriodSelector from "../../../components/display/PeriodSelector";
+import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useMonthChanger } from "../../../hooks/use-month-changer";
 import { formatFullDate, formatMonth, getDurationString } from "../../../utils";

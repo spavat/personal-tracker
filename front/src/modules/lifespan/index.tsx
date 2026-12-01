@@ -2,7 +2,7 @@ import { Outlet } from "@tanstack/react-router";
 
 import "../../App.css";
 import "./module.css";
-import Submenu from "../../components/Submenu";
+import Submenu from "../../components/layout/Submenu";
 
 const links = [
 	{

@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useOptimistic, useState, useTransition } from "react";
 
 import { MusicGenres } from "../../../charts/MusicGenres";
-import { HeaderPortal } from "../../../components/HeaderPortal";
-import PeriodSelector from "../../../components/PeriodSelector";
+import PeriodSelector from "../../../components/display/PeriodSelector";
+import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import { useYearChanger } from "../../../hooks/use-year-changer";
 import { getDurationString } from "../../../utils";
 import { broadcastStats } from "../api";

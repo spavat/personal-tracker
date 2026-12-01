@@ -1,5 +1,5 @@
+import MutationError from "../status/MutationError";
 import Modal from "./Modal";
-import MutationError from "./MutationError";
 
 export default function ConfirmDeleteModal({
 	title,

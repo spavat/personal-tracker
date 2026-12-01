@@ -1,6 +1,6 @@
 import { createRouter, type ParsedLocation } from "@tanstack/react-router";
 
-import { RouteError, RoutePending } from "./components/RouteStatus";
+import { RouteError, RoutePending } from "./components/status/RouteStatus";
 import { routeTree } from "./routeTree.gen"; // auto-generated
 
 // route flagged with `staticData: { modal: true }`: a window opened over the current page

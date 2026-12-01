@@ -4,8 +4,8 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment } from "react";
 
-import Badge from "../../../components/Badge";
-import DayDate from "../../../components/DayDate";
+import Badge from "../../../components/display/Badge";
+import DayDate from "../../../components/display/DayDate";
 import { formatMonth } from "../../../utils";
 import { groupDetailsQuery, groupTransactionsQuery } from "../api";
 import { formatAmount, getAmountClassName } from "../utils";

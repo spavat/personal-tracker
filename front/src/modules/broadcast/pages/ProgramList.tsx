@@ -1,7 +1,7 @@
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import { PendingContent } from "../../../components/PendingContent";
-import TagBadge from "../../../components/TagBadge";
+import TagBadge from "../../../components/display/TagBadge";
+import { PendingContent } from "../../../components/status/PendingContent";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useSortTable } from "../../../hooks/use-sort-table";
 import { formatFullDate, getDurationString } from "../../../utils";

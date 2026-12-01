@@ -1,7 +1,7 @@
 import { GameStoreSchema } from "@personal-tracker/shared/game";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { importPreviewQuery } from "../../../modules/game/api";
 import ImportPreviewModal from "../../../modules/game/modals/ImportPreviewModal";
 import { withReturnToSchema } from "../../../router/search-params";

@@ -4,7 +4,7 @@ import { useFormContext } from "react-hook-form";
 
 import type { QuickEditInputs } from "./TransactionsTable";
 
-import Badge from "../../../components/Badge";
+import Badge from "../../../components/display/Badge";
 import { getAmountClassName } from "../utils";
 
 export default function TransactionChildRow({

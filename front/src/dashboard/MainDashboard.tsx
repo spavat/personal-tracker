@@ -1,6 +1,6 @@
 import { lazy } from "react";
 
-import { WidgetBoundary } from "../components/WidgetBoundary";
+import { WidgetBoundary } from "../components/status/WidgetBoundary";
 import MiniMusicalDashboard from "./MiniMusicalDashboard";
 import MiniReadingDashboard from "./MiniReadingDashboard";
 

@@ -3,8 +3,8 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useNavigate } from "@tanstack/react-router";
 import { SubmitHandler, useForm, useWatch } from "react-hook-form";
 
-import Modal from "../../../../components/Modal";
-import MutationError from "../../../../components/MutationError";
+import Modal from "../../../../components/modal/Modal";
+import MutationError from "../../../../components/status/MutationError";
 import { objectDetailsQuery, saveEvent } from "../../api";
 import { DISPOSE_CAUSE_LABELS, EVENT_TYPE_LABELS } from "../../labels";
 

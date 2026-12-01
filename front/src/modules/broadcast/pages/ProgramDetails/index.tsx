@@ -5,7 +5,7 @@ import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
-import MutationError from "../../../../components/MutationError";
+import MutationError from "../../../../components/status/MutationError";
 import { useIsOwner } from "../../../../hooks/use-is-owner";
 import { importCatalog, programDetailsQuery } from "../../api";
 import CatalogEpisodes from "./CatalogEpisodes";

@@ -3,8 +3,8 @@ import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useOptimistic, useTransition } from "react";
 import { Fragment } from "react/jsx-runtime";
 
-import PageTitle from "../../../components/PageTitle";
-import { PendingContent } from "../../../components/PendingContent";
+import PageTitle from "../../../components/layout/PageTitle";
+import { PendingContent } from "../../../components/status/PendingContent";
 import { useStoredValue } from "../../../hooks/stored-value";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { formatDate, getPeriodDifference } from "../../../utils";

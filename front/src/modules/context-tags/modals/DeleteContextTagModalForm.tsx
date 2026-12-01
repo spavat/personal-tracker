@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import ConfirmDeleteModal from "../../../components/ConfirmDeleteModal";
+import ConfirmDeleteModal from "../../../components/modal/ConfirmDeleteModal";
 import { contextTagsQuery, deleteItem } from "../api";
 
 export default function DeleteContextTagModalForm({ id, returnTo }: { id: string; returnTo: string }) {

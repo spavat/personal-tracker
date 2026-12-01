@@ -2,7 +2,7 @@ import type { Category, PaymentType, Tag } from "@personal-tracker/shared/money"
 
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import Badge from "../../../components/Badge";
+import Badge from "../../../components/display/Badge";
 import { formatDate, formatDay } from "../../../utils";
 import { transactionQuery } from "../api";
 import { getAmountClassName } from "../utils";

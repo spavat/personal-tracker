@@ -1,4 +1,4 @@
-import type { LinkInput } from "../../../components/NodeLinkRows.utils";
+import type { LinkInput } from "../../../components/links/NodeLinkRows.utils";
 
 import { type CreditInput, type CreditRole } from "./CreditRows";
 import { toSaveCredits } from "./CreditRows.utils";

@@ -3,8 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useLocation } from "@tanstack/react-router";
 
-import DisplaySelector from "../../../components/DisplaySelector";
-import PageTitle from "../../../components/PageTitle";
+import DisplaySelector from "../../../components/display/DisplaySelector";
+import PageTitle from "../../../components/layout/PageTitle";
 import { useDisplay } from "../../../hooks/use-display";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { performanceDetailsQuery } from "../api";

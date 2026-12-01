@@ -8,8 +8,8 @@ import {
 } from "@personal-tracker/shared/link";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
-import { fetchJson, sendJson, withQuery } from "../api-utils";
-import { API_BASE_URL } from "../config";
+import { fetchJson, sendJson, withQuery } from "../../api-utils";
+import { API_BASE_URL } from "../../config";
 
 // Links between two nodes (core links), see .scratch/links/spec.md
 

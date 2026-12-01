@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import z from "zod";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { categoriesQuery, paymentTypesQuery, tagsQuery, transactionQuery } from "../../../modules/money/api";
 import NewTransactionForm from "../../../modules/money/NewTransactionForm";
 import { withReturnToSchema } from "../../../router/search-params";

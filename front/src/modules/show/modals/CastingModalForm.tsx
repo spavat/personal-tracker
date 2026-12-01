@@ -2,8 +2,8 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useNavigate } from "@tanstack/react-router";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { performanceDetailsQuery, saveCasting } from "../api";
 import CastingRoleFormComponent from "../forms/CastingRoleForm";
 import { CastingForm, onSubmitCasting } from "../forms/CastingRoleForm.utils";

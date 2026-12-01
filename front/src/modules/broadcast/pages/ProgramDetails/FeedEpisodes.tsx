@@ -2,9 +2,9 @@ import type { ProgramDetails } from "@personal-tracker/shared/broadcast";
 
 import { Fragment } from "react";
 
-import ContextTagBadge from "../../../../components/ContextTagBadge";
-import DayDate from "../../../../components/DayDate";
-import TagBadge from "../../../../components/TagBadge";
+import ContextTagBadge from "../../../../components/display/ContextTagBadge";
+import DayDate from "../../../../components/display/DayDate";
+import TagBadge from "../../../../components/display/TagBadge";
 import { useIsOwner } from "../../../../hooks/use-is-owner";
 import { getDurationString } from "../../../../utils";
 import EpisodeCreditsTooltip from "../../components/EpisodeCreditsTooltip";

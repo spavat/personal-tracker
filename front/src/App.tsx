@@ -3,9 +3,9 @@ import { Outlet, useLocation } from "@tanstack/react-router";
 import "./App.css";
 import { useEffect, useRef, useState } from "react";
 
-import { allNavItems } from "./components/nav-items";
-import PageTitle from "./components/PageTitle";
-import Sidebar from "./components/Sidebar";
+import { allNavItems } from "./components/layout/nav-items";
+import PageTitle from "./components/layout/PageTitle";
+import Sidebar from "./components/layout/Sidebar";
 import { APP_VERSION, BUILD_DATE } from "./config";
 import { useHeaderSlot } from "./hooks/use-header-slot";
 

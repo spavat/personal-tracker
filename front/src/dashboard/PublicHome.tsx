@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import { WidgetBoundary } from "../components/WidgetBoundary";
+import { WidgetBoundary } from "../components/status/WidgetBoundary";
 import CardProgram from "../modules/broadcast/components/CardProgram";
 import "../modules/game/module.css";
 import CardGame from "../modules/game/components/CardGame";

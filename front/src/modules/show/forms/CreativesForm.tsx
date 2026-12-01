@@ -7,7 +7,7 @@ import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { type ComponentProps, useRef } from "react";
 import { Controller, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form";
 
-import EntitySearchSelect from "../../../components/EntitySearchSelect";
+import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
 import { CREATIVE_CATEGORY_LABELS } from "../constants";
 import { CreativeInput, CreativesForm } from "./CreativesForm.utils";
 

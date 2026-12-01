@@ -6,8 +6,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { type SubmitHandler, type UseFormRegister, useFieldArray, useForm } from "react-hook-form";
 
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { programDetailsQuery, saveFormats, saveSeasons } from "../api";
 
 interface Inputs {

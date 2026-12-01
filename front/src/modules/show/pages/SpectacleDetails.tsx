@@ -3,9 +3,9 @@ import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 
-import DisplaySelector from "../../../components/DisplaySelector";
-import NodeLinksView from "../../../components/NodeLinksView";
-import PageTitle from "../../../components/PageTitle";
+import DisplaySelector from "../../../components/display/DisplaySelector";
+import PageTitle from "../../../components/layout/PageTitle";
+import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useDisplay } from "../../../hooks/use-display";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { spectacleDetailsQuery } from "../api";

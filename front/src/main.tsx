@@ -6,7 +6,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 
-import { HeaderSlotProvider } from "./components/HeaderSlotProvider";
+import { HeaderSlotProvider } from "./components/layout/HeaderSlotProvider";
 import { router } from "./router";
 
 const queryClient = new QueryClient();

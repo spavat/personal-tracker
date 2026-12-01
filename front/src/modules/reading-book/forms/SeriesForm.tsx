@@ -6,9 +6,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { type Control, Controller, useFieldArray, useForm, type UseFormRegister, useWatch } from "react-hook-form";
 
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
-import SearchSelect from "../../../components/SearchSelect";
+import SearchSelect from "../../../components/form/SearchSelect";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { useOptionalSuspenseQuery } from "../../../hooks/use-optional-suspense-query";
 import { allBooksQuery, saveSeries, seriesDetailsQuery, seriesListQuery } from "../api";
 import { ancestorIds, nextSeriesLabel } from "./SeriesForm.utils";

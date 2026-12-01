@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import ContextTagBadge from "../../../components/ContextTagBadge";
-import Modal from "../../../components/Modal";
-import NodeLinksView from "../../../components/NodeLinksView";
-import TagBadge from "../../../components/TagBadge";
+import ContextTagBadge from "../../../components/display/ContextTagBadge";
+import TagBadge from "../../../components/display/TagBadge";
+import NodeLinksView from "../../../components/links/NodeLinksView";
+import Modal from "../../../components/modal/Modal";
 import { formatDate, formatDateTime, getDurationString } from "../../../utils";
 import { programDetailsQuery } from "../api";
 import CreditLinks from "../components/CreditLinks";

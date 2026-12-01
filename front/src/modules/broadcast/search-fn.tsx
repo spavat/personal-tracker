@@ -1,4 +1,4 @@
-import TagBadge from "../../components/TagBadge";
+import TagBadge from "../../components/display/TagBadge";
 
 export function renderBroadcastResultItem(item: any, selected: boolean, clickFn: (item: any) => void) {
 	const icon = getIconType(item);

@@ -12,7 +12,7 @@ import {
 	useWatch,
 } from "react-hook-form";
 
-import EntitySearchSelect from "../../../components/EntitySearchSelect";
+import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
 import DraggableItemRow from "./DraggableItemRow";
 
 interface RolesFieldProps<T extends FieldValues> {

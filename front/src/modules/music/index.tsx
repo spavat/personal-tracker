@@ -6,8 +6,8 @@ import "./module.css";
 import { useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
-import SearchModal from "../../components/SearchModal";
-import Submenu from "../../components/Submenu";
+import Submenu from "../../components/layout/Submenu";
+import SearchModal from "../../components/modal/SearchModal";
 import { useIsOwner } from "../../hooks/use-is-owner";
 import { searchMusic } from "./api";
 import { linkItem, renderResultItem } from "./search-fn";

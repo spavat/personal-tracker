@@ -1,9 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useOptimistic, useState, useTransition } from "react";
 
-import { HeaderPortal } from "../../components/HeaderPortal";
-import { PendingContent } from "../../components/PendingContent";
-import PeriodSelector from "../../components/PeriodSelector";
+import PeriodSelector from "../../components/display/PeriodSelector";
+import { HeaderPortal } from "../../components/layout/HeaderPortal";
+import { PendingContent } from "../../components/status/PendingContent";
 import { useYearChanger } from "../../hooks/use-year-changer";
 import { formatMonth } from "../../utils";
 import { annualRecap } from "./api";

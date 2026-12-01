@@ -3,9 +3,9 @@ import type { EntityBroadcastResponse, EpisodeLine, ProgramCreditRole } from "@p
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 
-import ContextTagBadge from "../../../components/ContextTagBadge";
-import DayDate from "../../../components/DayDate";
-import TagBadge from "../../../components/TagBadge";
+import ContextTagBadge from "../../../components/display/ContextTagBadge";
+import DayDate from "../../../components/display/DayDate";
+import TagBadge from "../../../components/display/TagBadge";
 import { API_BASE_URL } from "../../../config";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { formatDate, getDurationString } from "../../../utils";

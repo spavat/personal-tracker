@@ -2,10 +2,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Fragment } from "react";
 
-import { authClient } from "../auth/auth-client";
-import { isPublicPath } from "../auth/public-paths";
-import { useStoredValue } from "../hooks/stored-value";
-import { useIsOwner } from "../hooks/use-is-owner";
+import { authClient } from "../../auth/auth-client";
+import { isPublicPath } from "../../auth/public-paths";
+import { useStoredValue } from "../../hooks/stored-value";
+import { useIsOwner } from "../../hooks/use-is-owner";
 import { navSections } from "./nav-items";
 
 const SIDEBAR_COLLAPSED_KEY = "tracker_sidebar_collapsed";

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-import { API_BASE_URL } from "../config";
-import ImageCropper from "./ImageCropper";
-import ImageDropZone from "./ImageDropZone";
+import ImageCropper from "../../../components/form/ImageCropper";
+import ImageDropZone from "../../../components/form/ImageDropZone";
+import { API_BASE_URL } from "../../../config";
 
 function readFile(file: File): Promise<string> {
 	return new Promise((resolve, reject) => {

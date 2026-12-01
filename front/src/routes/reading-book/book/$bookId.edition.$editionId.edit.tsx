@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { bookDetailsQuery } from "../../../modules/reading-book/api";
 import EditionForm from "../../../modules/reading-book/forms/EditionForm";
 import { withReturnToSchema } from "../../../router/search-params";

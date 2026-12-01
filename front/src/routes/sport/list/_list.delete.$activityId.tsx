@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { activityDetailsQuery } from "../../../modules/sport/api";
 import DeleteActivityModalForm from "../../../modules/sport/modals/DeleteActivityModalForm";
 import { withReturnToSchema } from "../../../router/search-params";

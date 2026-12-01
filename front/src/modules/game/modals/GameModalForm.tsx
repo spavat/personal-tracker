@@ -4,8 +4,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import z from "zod";
 
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { useOptionalSuspenseQuery } from "../../../hooks/use-optional-suspense-query";
 import { gameDetailsQuery, save } from "../api";
 import GameForm from "../forms/GameForm";

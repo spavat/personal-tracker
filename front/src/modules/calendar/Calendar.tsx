@@ -1,8 +1,8 @@
 import { Outlet } from "@tanstack/react-router";
 import { Fragment, ReactNode } from "react";
 
-import { HeaderPortal } from "../../components/HeaderPortal";
-import PeriodSelector from "../../components/PeriodSelector";
+import PeriodSelector from "../../components/display/PeriodSelector";
+import { HeaderPortal } from "../../components/layout/HeaderPortal";
 import { useMonthChanger } from "../../hooks/use-month-changer";
 import { formatMonth, getDurationString } from "../../utils";
 import { monthCalendar } from "./api";

@@ -5,9 +5,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
 import { useForm, type SubmitHandler, useFieldArray, FormProvider, useWatch } from "react-hook-form";
 
-import Badge from "../../components/Badge";
-import Modal from "../../components/Modal";
-import MutationError from "../../components/MutationError";
+import Badge from "../../components/display/Badge";
+import Modal from "../../components/modal/Modal";
+import MutationError from "../../components/status/MutationError";
 import { useOptionalSuspenseQuery } from "../../hooks/use-optional-suspense-query";
 import { categoriesQuery, paymentTypesQuery, saveTransaction, tagsQuery, transactionQuery } from "./api";
 import NewTransactionChildForm from "./NewTransactionChildForm";

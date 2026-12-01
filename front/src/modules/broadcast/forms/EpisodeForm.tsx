@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
-import Badge from "../../../components/Badge";
-import BadgeEdit from "../../../components/BadgeEdit";
-import ImageDropZone from "../../../components/ImageDropZone";
-import NodeLinkRows from "../../../components/NodeLinkRows";
-import TagBadge from "../../../components/TagBadge";
+import Badge from "../../../components/display/Badge";
+import TagBadge from "../../../components/display/TagBadge";
+import BadgeEdit from "../../../components/form/BadgeEdit";
+import ImageDropZone from "../../../components/form/ImageDropZone";
+import NodeLinkRows from "../../../components/links/NodeLinkRows";
 import { programDetailsQuery, programsQuery } from "../api";
 import { readImageFile, resolveImagePreviewSrc } from "../images";
 import CreditRows from "./CreditRows";

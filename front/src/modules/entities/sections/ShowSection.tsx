@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useOptimistic, useTransition } from "react";
 
-import { PendingContent } from "../../../components/PendingContent";
+import { PendingContent } from "../../../components/status/PendingContent";
 import { useStoredValue } from "../../../hooks/stored-value";
 import { artistDetailsQuery } from "../../show/api";
 import ArtistPerformanceTable from "../../show/components/ArtistPerformanceTable";

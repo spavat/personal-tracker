@@ -5,10 +5,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 
-import EntitySearchSelect from "../../../components/EntitySearchSelect";
-import ImageDropZone from "../../../components/ImageDropZone";
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
+import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
+import ImageDropZone from "../../../components/form/ImageDropZone";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { languageName } from "../../../utils";
 import { bookDetailsQuery, saveEdition } from "../api";
 import EditionLookup from "../components/EditionLookup";

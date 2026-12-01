@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { objectDetailsQuery } from "../../../modules/lifespan/api";
 import DeleteEventModalForm from "../../../modules/lifespan/objects/modals/DeleteEventModalForm";
 import { withReturnToSchema } from "../../../router/search-params";

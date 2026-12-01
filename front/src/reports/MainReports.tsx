@@ -1,10 +1,10 @@
 import { useState, useTransition } from "react";
 
-import { HeaderPortal } from "../components/HeaderPortal";
-import PageTitle from "../components/PageTitle";
-import { PendingContent } from "../components/PendingContent";
-import PeriodSelector from "../components/PeriodSelector";
-import { WidgetBoundary } from "../components/WidgetBoundary";
+import PeriodSelector from "../components/display/PeriodSelector";
+import { HeaderPortal } from "../components/layout/HeaderPortal";
+import PageTitle from "../components/layout/PageTitle";
+import { PendingContent } from "../components/status/PendingContent";
+import { WidgetBoundary } from "../components/status/WidgetBoundary";
 import MiniMusicalReport from "./MiniMusicalReport";
 import MiniMusicReport from "./MiniMusicReport";
 import MiniReadingReport from "./MiniReadingReport";

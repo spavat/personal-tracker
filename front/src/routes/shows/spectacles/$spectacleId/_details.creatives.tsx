@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { entitiesQuery } from "../../../../components/entity-api";
-import { ModalError, ModalPending } from "../../../../components/ModalStatus";
+import { entitiesQuery } from "../../../../components/entities/entity-api";
+import { ModalError, ModalPending } from "../../../../components/modal/ModalStatus";
 import { spectacleDetailsQuery } from "../../../../modules/show/api";
 import CreativesModalForm from "../../../../modules/show/modals/CreativesModalForm";
 import { withReturnToSchema } from "../../../../router/search-params";

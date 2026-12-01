@@ -2,8 +2,8 @@ import type { Entity, EntityKind, SaveEntityBody } from "@personal-tracker/share
 
 import { queryOptions } from "@tanstack/react-query";
 
-import { fetchJson, saveJson, withQuery } from "../api-utils";
-import { API_BASE_URL } from "../config";
+import { fetchJson, saveJson, withQuery } from "../../api-utils";
+import { API_BASE_URL } from "../../config";
 
 // People, groups and organizations shared by every module (core entities)
 export const entitiesQuery = (kind: EntityKind) =>

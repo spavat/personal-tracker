@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../components/modal/ModalStatus";
 import { contextTagsQuery } from "../../modules/context-tags/api";
 import DeleteContextTagModalForm from "../../modules/context-tags/modals/DeleteContextTagModalForm";
 import { withReturnToSchema } from "../../router/search-params";

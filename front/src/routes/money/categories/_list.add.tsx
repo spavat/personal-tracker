@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { categoriesQuery } from "../../../modules/money/api";
 import NewCategoryForm from "../../../modules/money/categories/NewCategorieForm";
 import { withReturnToSchema } from "../../../router/search-params";

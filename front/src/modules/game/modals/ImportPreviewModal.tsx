@@ -3,8 +3,8 @@ import type { GameStore } from "@personal-tracker/shared/game";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { confirmImport, importPreviewQuery } from "../api";
 import PlayDate from "../components/PlayDate";
 import { GAME_ORIGINS } from "../origins";

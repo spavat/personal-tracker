@@ -2,9 +2,9 @@ import { PerformanceView } from "@personal-tracker/shared/show";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { Fragment } from "react/jsx-runtime";
 
-import { HeaderPortal } from "../../../components/HeaderPortal";
-import PageTitle from "../../../components/PageTitle";
-import PeriodSelector from "../../../components/PeriodSelector";
+import PeriodSelector from "../../../components/display/PeriodSelector";
+import { HeaderPortal } from "../../../components/layout/HeaderPortal";
+import PageTitle from "../../../components/layout/PageTitle";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useYearChanger } from "../../../hooks/use-year-changer";
 import { formatMonth } from "../../../utils";

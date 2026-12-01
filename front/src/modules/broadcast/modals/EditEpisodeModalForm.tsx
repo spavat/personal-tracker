@@ -2,10 +2,10 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useNavigate } from "@tanstack/react-router";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 
-import { nodeLinksQuery, saveNodeLinks } from "../../../components/link-api";
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
-import { toLinkInputs, toSaveLinks } from "../../../components/NodeLinkRows.utils";
+import { nodeLinksQuery, saveNodeLinks } from "../../../components/links/link-api";
+import { toLinkInputs, toSaveLinks } from "../../../components/links/NodeLinkRows.utils";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { programDetailsQuery, save } from "../api";
 import { toLines } from "../episode-lines";
 import { toCreditInputs } from "../forms/CreditRows.utils";

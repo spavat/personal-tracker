@@ -3,7 +3,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 
-import MutationError from "../../../components/MutationError";
+import MutationError from "../../../components/status/MutationError";
 import { ignoreFeed, linkFeed, programsQuery, reprocessSync, save } from "../api";
 import ProgramForm from "./ProgramForm";
 import { onSubmitProgram, type ProgramInputs } from "./ProgramForm.utils";

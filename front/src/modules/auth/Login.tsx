@@ -4,7 +4,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 
 import "./auth.css";
 import { authClient } from "../../auth/auth-client";
-import MutationError from "../../components/MutationError";
+import MutationError from "../../components/status/MutationError";
 
 type LoginFormInputs = {
 	email: string;

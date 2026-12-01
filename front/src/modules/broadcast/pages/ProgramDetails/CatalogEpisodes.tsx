@@ -3,7 +3,7 @@ import type { Episode, EpisodeStatus, ProgramDetails } from "@personal-tracker/s
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Fragment } from "react";
 
-import MutationError from "../../../../components/MutationError";
+import MutationError from "../../../../components/status/MutationError";
 import { useIsOwner } from "../../../../hooks/use-is-owner";
 import { formatDate, getDurationString } from "../../../../utils";
 import { addView, setEpisodeStatus } from "../../api";

@@ -2,7 +2,7 @@ import { creditName } from "@personal-tracker/shared/reading-book";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import NodeLinksView from "../../../components/NodeLinksView";
+import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { countryName, languageName } from "../../../utils";
 import { bookDetailsQuery } from "../api";

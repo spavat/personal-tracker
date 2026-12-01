@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
-import MutationError from "../../../components/MutationError";
+import MutationError from "../../../components/status/MutationError";
 import { formatDate, getDurationString } from "../../../utils";
 import { addView, setEpisodeStatus, watchlistQuery } from "../api";
 import EpisodeTitle from "../components/EpisodeTitle";

@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Fragment, useOptimistic, useTransition } from "react";
 
-import { PendingContent } from "../../components/PendingContent";
+import { PendingContent } from "../../components/status/PendingContent";
 import { useStoredValue } from "../../hooks/stored-value";
 import AccountBadge from "./AccountBadge";
 import { analyticsQuery, SPLIT_PARENT_STORAGE } from "./api";

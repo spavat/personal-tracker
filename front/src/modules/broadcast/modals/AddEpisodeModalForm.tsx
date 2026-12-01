@@ -4,11 +4,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 
-import FoldablePanel from "../../../components/FoldablePanel";
-import { saveNodeLinks } from "../../../components/link-api";
-import Modal from "../../../components/Modal";
-import MutationError from "../../../components/MutationError";
-import { toSaveLinks } from "../../../components/NodeLinkRows.utils";
+import FoldablePanel from "../../../components/form/FoldablePanel";
+import { saveNodeLinks } from "../../../components/links/link-api";
+import { toSaveLinks } from "../../../components/links/NodeLinkRows.utils";
+import Modal from "../../../components/modal/Modal";
+import MutationError from "../../../components/status/MutationError";
 import { useOptionalSuspenseQuery } from "../../../hooks/use-optional-suspense-query";
 import { formatDate, formatDateTime, getCurrentOrPreviousDate } from "../../../utils";
 import {

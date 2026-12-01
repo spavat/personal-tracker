@@ -4,7 +4,7 @@ import { expect, resetDb, SEED, test } from "../../fixtures";
 
 const { alice, littleWomen, roman } = SEED.book;
 
-// the picker of a row (components/SearchSelect): no creation, only existing books or series
+// the picker of a row (components/form/SearchSelect): no creation, only existing books or series
 async function pick(dialog: Locator, label: string, title: string) {
 	const input = dialog.getByRole("textbox", { name: label, exact: true });
 	await input.fill(title.slice(0, 8));

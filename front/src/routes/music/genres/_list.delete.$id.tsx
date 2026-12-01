@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { genresQuery } from "../../../modules/music/api";
 import DeleteGenreModalForm from "../../../modules/music/modals/DeleteGenreModalForm";
 import { withReturnToSchema } from "../../../router/search-params";

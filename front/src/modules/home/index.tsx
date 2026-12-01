@@ -1,6 +1,6 @@
 import { Outlet } from "@tanstack/react-router";
 
-import Submenu from "../../components/Submenu";
+import Submenu from "../../components/layout/Submenu";
 import { useIsOwner } from "../../hooks/use-is-owner";
 
 const links = [

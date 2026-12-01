@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../../components/modal/ModalStatus";
 import { spectacleDetailsQuery } from "../../../../modules/show/api";
 import SpectacleModalForm from "../../../../modules/show/modals/SpectacleModalForm";
 import { withReturnToSchema } from "../../../../router/search-params";

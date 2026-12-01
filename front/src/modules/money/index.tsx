@@ -5,7 +5,7 @@ import "./money.css";
 import { useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
-import Submenu from "../../components/Submenu";
+import Submenu from "../../components/layout/Submenu";
 import SearchTransactionForm from "./SearchTransactionForm";
 
 const links = [

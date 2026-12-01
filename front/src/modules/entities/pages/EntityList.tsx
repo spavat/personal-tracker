@@ -2,11 +2,11 @@ import type { EntityKind } from "@personal-tracker/shared/entity";
 
 import { Link } from "@tanstack/react-router";
 
-import DisplaySelector from "../../../components/DisplaySelector";
-import PageTitle from "../../../components/PageTitle";
-import { PendingContent } from "../../../components/PendingContent";
-import VirtualGrid from "../../../components/VirtualGrid";
-import VirtualTable from "../../../components/VirtualTable";
+import DisplaySelector from "../../../components/display/DisplaySelector";
+import VirtualGrid from "../../../components/display/VirtualGrid";
+import VirtualTable from "../../../components/display/VirtualTable";
+import PageTitle from "../../../components/layout/PageTitle";
+import { PendingContent } from "../../../components/status/PendingContent";
 import { useStoredValue } from "../../../hooks/stored-value";
 import { useDisplay } from "../../../hooks/use-display";
 import { useSortTable } from "../../../hooks/use-sort-table";

@@ -57,7 +57,7 @@ export function ownText(locator: Locator) {
 }
 export { OWNER, resetDb, queryDb, updateMongo } from "../seed";
 
-// Picker of a person or an organization (components/EntitySearchSelect): types the name in the field
+// Picker of a person or an organization (components/entities/EntitySearchSelect): types the name in the field
 // labelled `label`, then picks the entity with exactly this name, or creates it ("Créer … « name »")
 export async function pickEntity(scope: Locator, label: string, name: string) {
 	const input = scope.getByRole("textbox", { name: label, exact: true });

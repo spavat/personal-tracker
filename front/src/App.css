@@ -1365,7 +1365,7 @@
 		flex-direction: column;
 	}
 
-	/* ImageDropZone (components/ImageDropZone.tsx) */
+	/* ImageDropZone (components/form/ImageDropZone.tsx) */
 	.image-drop-zone {
 		border: 2px dashed #555;
 		border-radius: 6px;
@@ -1389,7 +1389,7 @@
 		}
 	}
 
-	/* PortraitField (components/PortraitField.tsx): the portrait's preview left of the drop zone that replaces it */
+	/* PortraitField (modules/entities/components/PortraitField.tsx): the portrait's preview left of the drop zone that replaces it */
 	.portrait-input {
 		display: flex;
 		gap: 12px;
@@ -1408,7 +1408,7 @@
 		flex-shrink: 0;
 	}
 
-	/* ImageCropper (components/ImageCropper.tsx) */
+	/* ImageCropper (components/form/ImageCropper.tsx) */
 	.image-cropper {
 		display: flex;
 		flex-direction: column;
@@ -1433,7 +1433,7 @@
 		}
 	}
 
-	/* SearchSelect (components/SearchSelect.tsx) */
+	/* SearchSelect (components/form/SearchSelect.tsx) */
 	.search-select {
 		position: relative;
 		display: inline-block;
@@ -1496,7 +1496,7 @@
 		}
 	}
 
-	/* A node's links (components/NodeLinksView), one per line */
+	/* A node's links (components/links/NodeLinksView), one per line */
 	.node-links ul {
 		list-style: none;
 		padding-left: 0;

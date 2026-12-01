@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import ConfirmDeleteModal from "../../../components/ConfirmDeleteModal";
+import ConfirmDeleteModal from "../../../components/modal/ConfirmDeleteModal";
 import { deleteSeries, seriesDetailsQuery } from "../api";
 
 // The books stay: only the series and its order go

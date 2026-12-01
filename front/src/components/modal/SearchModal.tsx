@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
-import { useSearch } from "../hooks/use-search";
+import { useSearch } from "../../hooks/use-search";
 import Modal from "./Modal";
 
 type SearchProps<T> = {

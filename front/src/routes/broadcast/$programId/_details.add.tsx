@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ModalError, ModalPending } from "../../../components/ModalStatus";
+import { ModalError, ModalPending } from "../../../components/modal/ModalStatus";
 import { programDetailsQuery, programsQuery } from "../../../modules/broadcast/api";
 import AddEpisodeModalForm from "../../../modules/broadcast/modals/AddEpisodeModalForm";
 import { withReturnToSchema } from "../../../router/search-params";

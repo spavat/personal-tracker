@@ -1,8 +1,8 @@
 import { MangaOverview, Reading } from "@personal-tracker/shared/reading-manga";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import { HeaderPortal } from "../../../components/HeaderPortal";
-import PeriodSelector from "../../../components/PeriodSelector";
+import PeriodSelector from "../../../components/display/PeriodSelector";
+import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useYearChanger } from "../../../hooks/use-year-changer";
 import { formatMonth } from "../../../utils";

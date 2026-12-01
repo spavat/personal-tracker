@@ -1,7 +1,7 @@
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
-import Badge from "../../../components/Badge";
-import BadgeEdit from "../../../components/BadgeEdit";
+import Badge from "../../../components/display/Badge";
+import BadgeEdit from "../../../components/form/BadgeEdit";
 import { readImageFile, resolveImagePreviewSrc } from "../images";
 import CreditRows from "./CreditRows";
 import { PROGRAM_CREDIT_ROLES, type ProgramInputs } from "./ProgramForm.utils";

@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import Badge from "../../../components/Badge";
+import Badge from "../../../components/display/Badge";
 import { tagsQuery } from "../api";
 
 export default function TagList() {

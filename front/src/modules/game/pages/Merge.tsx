@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tansta
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import MutationError from "../../../components/MutationError";
+import MutationError from "../../../components/status/MutationError";
 import { gameDetailsQuery, gamesQuery, mergeGames } from "../api";
 import { STORE_LABELS } from "../stores";
 import { formatPlayDuration } from "../time.utils";

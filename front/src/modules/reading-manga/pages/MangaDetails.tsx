@@ -4,9 +4,9 @@ import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useHotkeys } from "react-hotkeys-hook";
 import { Fragment } from "react/jsx-runtime";
 
-import ContextTagBadge from "../../../components/ContextTagBadge";
-import DayDate from "../../../components/DayDate";
-import MutationError from "../../../components/MutationError";
+import ContextTagBadge from "../../../components/display/ContextTagBadge";
+import DayDate from "../../../components/display/DayDate";
+import MutationError from "../../../components/status/MutationError";
 import { useStoredValue } from "../../../hooks/stored-value";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { getCurrentOrPreviousDate } from "../../../utils";

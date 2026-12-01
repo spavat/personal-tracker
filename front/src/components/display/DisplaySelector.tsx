@@ -1,4 +1,4 @@
-import type { DisplayType } from "../hooks/use-display";
+import type { DisplayType } from "../../hooks/use-display";
 
 export default function DisplaySelector({
 	value,

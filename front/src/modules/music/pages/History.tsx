@@ -1,8 +1,8 @@
 import { MusicListening } from "@personal-tracker/shared/music";
 import { useNavigate, useLocation, Outlet } from "@tanstack/react-router";
 
-import { HeaderPortal } from "../../../components/HeaderPortal";
-import PeriodSelector from "../../../components/PeriodSelector";
+import PeriodSelector from "../../../components/display/PeriodSelector";
+import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useMonthChanger } from "../../../hooks/use-month-changer";
 import { formatFullDay, formatMonth } from "../../../utils";

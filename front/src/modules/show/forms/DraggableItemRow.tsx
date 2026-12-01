@@ -3,7 +3,7 @@ import { useSortable } from "@dnd-kit/react/sortable";
 import { useRef } from "react";
 import { Control, FieldValues, UseFormRegister, Path, UseFormSetValue, useWatch } from "react-hook-form";
 
-import EntitySearchSelect from "../../../components/EntitySearchSelect";
+import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
 
 interface DraggableItemRowProps<T extends FieldValues> {
 	id: string;

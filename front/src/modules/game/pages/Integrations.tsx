@@ -3,7 +3,7 @@ import type { GameStore, GameSyncStatus } from "@personal-tracker/shared/game";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
-import MutationError from "../../../components/MutationError";
+import MutationError from "../../../components/status/MutationError";
 import { formatFullDate } from "../../../utils";
 import { replaySync, runSync, syncStatusQuery, type SyncRunResult } from "../api";
 import { STORE_LABELS } from "../stores";
