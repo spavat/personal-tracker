@@ -19,7 +19,7 @@ remote_compose stop server
 
 echo "[sync] postgres"
 pg_dump -Fc "$LOCAL_DATABASE_URL" |
-	remote_compose exec -T postgres pg_restore -U tracker -d personal_tracker --clean --if-exists --no-owner
+	remote_compose exec -T postgres pg_restore -U tracker -d personal_tracker --clean --if-exists --no-owner --no-privileges
 
 echo "[sync] mongo"
 mongodump --quiet --archive --uri "$LOCAL_MONGODB_URL" |
