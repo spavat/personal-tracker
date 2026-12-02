@@ -253,9 +253,13 @@ describe("BroadcastService", () => {
 		expect(result).toEqual({ ...infos, type: "video", suggestedPrograms: suggested });
 	});
 
-	it("extract answers {} when the page can't be read", async () => {
+	it("extract answers an upstream error, with the cause, when the page can't be read", async () => {
 		vi.mocked(getFranceTvVideoInfo).mockRejectedValue(new Error("down"));
-		expect(await service.extract({ url: "https://www.france.tv/x/1-y.html" })).toEqual({});
+		await expect(service.extract({ url: "https://www.france.tv/x/1-y.html" })).rejects.toMatchObject({
+			code: "upstream_unavailable",
+			params: { service: "extract" },
+			message: expect.stringContaining("down"),
+		});
 	});
 
 	describe("programs and episodes", () => {

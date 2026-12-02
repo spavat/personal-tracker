@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Dev-only: served by `vite` at /dev/extract.html, left out of `vite build` (only index.html is bundled).
+     Calls GET /broadcast/extract through the /api proxy: log in to the app in the same browser first. -->
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Extract test</title>
+		<style>
+			body {
+				font-family: sans-serif;
+				margin: 2rem;
+			}
+			form {
+				display: flex;
+				gap: 0.5rem;
+			}
+			input {
+				flex: 1;
+			}
+			pre {
+				background: #f4f4f4;
+				padding: 1rem;
+				white-space: pre-wrap;
+				word-break: break-word;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Link extractor</h1>
+		<form id="form">
+			<input
+				id="url"
+				type="url"
+				placeholder="https://www.youtube.com/watch?v=… or https://www.france.tv/…"
+				required
+			/>
+			<button>Extract</button>
+		</form>
+		<p id="status"></p>
+		<pre id="result"></pre>
+		<script type="module">
+			const form = document.getElementById("form");
+			const status = document.getElementById("status");
+			const result = document.getElementById("result");
+
+			form.addEventListener("submit", async (event) => {
+				event.preventDefault();
+				const url = document.getElementById("url").value;
+				status.textContent = "…";
+				result.textContent = "";
+				const started = performance.now();
+				const res = await fetch(`/api/broadcast/extract?url=${encodeURIComponent(url)}`, {
+					credentials: "include",
+				});
+				const text = await res.text();
+				status.textContent = `${res.status} ${res.statusText} — ${Math.round(performance.now() - started)} ms`;
+				try {
+					result.textContent = JSON.stringify(JSON.parse(text), null, 2);
+				} catch {
+					result.textContent = text;
+				}
+			});
+		</script>
+	</body>
+</html>

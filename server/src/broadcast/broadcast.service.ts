@@ -193,7 +193,9 @@ export class BroadcastService {
 				return { ...video, type: "video", suggestedPrograms };
 			}
 		} catch (e) {
-			this.logger.error(`Can't extract information from ${url}: ${errorMessage(e)}`);
+			const message = `Can't extract information from ${url}: ${errorMessage(e)}`;
+			this.logger.error(message);
+			throw new UpstreamError("upstream_unavailable", message, { service: "extract" });
 		}
 		return {};
 	}
