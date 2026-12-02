@@ -1,0 +1,1 @@
+ALTER TABLE "core"."entity" ADD COLUMN "urls" text[] DEFAULT '{}'::text[] NOT NULL;

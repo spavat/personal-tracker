@@ -26,7 +26,7 @@ export default function EntitySearchSelect({ kind, value, onChange, ...props }: 
 	const { data = [] } = useQuery(entitiesQuery(kind));
 
 	const createMutation = useMutation({
-		mutationFn: (name: string) => saveEntity({ kind, name, sortName: null, realName: null }),
+		mutationFn: (name: string) => saveEntity({ kind, name, sortName: null, realName: null, urls: [] }),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["entities", kind] }),
 	});
 

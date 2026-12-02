@@ -16,6 +16,7 @@ const ENTITY_COLUMNS = {
 	sortName: coreEntity.sortName,
 	realName: coreEntity.realName,
 	pictureKey: coreEntity.pictureKey,
+	urls: coreEntity.urls,
 };
 
 export type EntityFields = {
@@ -25,6 +26,7 @@ export type EntityFields = {
 	sortName: string | null;
 	realName: string | null;
 	pictureKey: string | null;
+	urls: string[];
 };
 
 // People, groups and organizations (core_entity), credited by the books and the shows
@@ -83,8 +85,8 @@ export class EntitiesRepository {
 	}
 
 	// A merge, once the credits are moved: `keep` gets the links of `remove` (see moveNodeLinks), its external ids for
-	// the sources it lacks, and its sort name, real name and portrait when it has none; `remove` is deleted (its node,
-	// cascading)
+	// the sources it lacks, its sort name, real name and portrait when it has none, and the URLs it lacks; `remove` is
+	// deleted (its node, cascading)
 	async absorb(tx: Tx, keep: EntityFields, remove: EntityFields) {
 		await moveNodeLinks(tx, remove.id, keep.id);
 		await tx
@@ -108,6 +110,7 @@ export class EntitiesRepository {
 				sortName: keep.sortName ?? remove.sortName,
 				realName: keep.realName ?? remove.realName,
 				pictureKey: keep.pictureKey ?? remove.pictureKey,
+				urls: [...new Set([...keep.urls, ...remove.urls])],
 			})
 			.where(eq(coreEntity.id, keep.id));
 		await tx.delete(coreNode).where(eq(coreNode.id, remove.id));
@@ -118,7 +121,7 @@ export class EntitiesRepository {
 	}
 
 	// undefined when no entity has this id. Another kind moves the entity to it (see changeEntityKind).
-	update({ id, kind, name, sortName, realName, pictureKey }: EntityFields) {
+	update({ id, kind, name, sortName, realName, pictureKey, urls }: EntityFields) {
 		return this.db.transaction(async (tx) => {
 			const [current] = await tx.select({ kind: coreEntity.kind }).from(coreEntity).where(eq(coreEntity.id, id));
 			if (!current) {
@@ -129,7 +132,7 @@ export class EntitiesRepository {
 			}
 			const [entity] = await tx
 				.update(coreEntity)
-				.set({ name, sortName, realName, pictureKey })
+				.set({ name, sortName, realName, pictureKey, urls })
 				.where(eq(coreEntity.id, id))
 				.returning(ENTITY_COLUMNS);
 			if (!entity) {

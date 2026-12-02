@@ -10,6 +10,7 @@ import { KIND_LABELS, MODULE_NAME } from "../constants";
 import BooksSection from "../sections/BooksSection";
 import BroadcastSection from "../sections/BroadcastSection";
 import ShowSection from "../sections/ShowSection";
+import { siteOf } from "../urls";
 import { creditCounts } from "../utils";
 
 // An entity and its credits in every module, one section per module crediting it
@@ -56,6 +57,18 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 						{entity.sortName && <> · {entity.sortName}</>}
 						{entity.realName && <> · Nom réel : {entity.realName}</>}
 					</span>
+					{entity.urls.length > 0 && (
+						<div className="entity-urls">
+							{entity.urls.map((url) => {
+								const { label, icon } = siteOf(url);
+								return (
+									<a key={url} href={url} target="_blank" rel="noreferrer" title={url}>
+										<i className={icon}></i> {label}
+									</a>
+								);
+							})}
+						</div>
+					)}
 					{creditCounts(entity).map(({ field, icon, count, label }) => (
 						<div key={field}>
 							<i className={`fa-solid ${icon}`}></i> <strong>{count}</strong> {label}

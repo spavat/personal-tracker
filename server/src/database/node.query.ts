@@ -44,6 +44,7 @@ export async function createEntity(
 		sortName = null,
 		realName = null,
 		pictureKey = null,
+		urls = [],
 		id,
 	}: {
 		kind: EntityKind;
@@ -51,13 +52,14 @@ export async function createEntity(
 		sortName?: string | null;
 		realName?: string | null;
 		pictureKey?: string | null;
+		urls?: string[];
 		id?: string;
 	},
 ) {
 	const entityId = await createNode(tx, { type: "entity", label: name, id });
 	const [entity] = await tx
 		.insert(coreEntity)
-		.values({ id: entityId, kind, name, sortName, realName, pictureKey })
+		.values({ id: entityId, kind, name, sortName, realName, pictureKey, urls })
 		.returning({
 			id: coreEntity.id,
 			kind: coreEntity.kind,
@@ -65,6 +67,7 @@ export async function createEntity(
 			sortName: coreEntity.sortName,
 			realName: coreEntity.realName,
 			pictureKey: coreEntity.pictureKey,
+			urls: coreEntity.urls,
 		});
 	await tx.insert(ENTITY_SUBTYPE_TABLE[kind]).values({ id: entityId });
 	return entity;

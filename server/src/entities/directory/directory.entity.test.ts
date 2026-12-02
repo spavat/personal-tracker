@@ -11,6 +11,7 @@ const entity = (id: string, name: string) => ({
 	sortName: null,
 	realName: null,
 	pictureKey: null,
+	urls: [],
 });
 const NO_CREDITS = { show: new Map(), books: [], programs: [], episodes: [] };
 

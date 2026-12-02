@@ -16,6 +16,7 @@ const KEEP: EntityFields = {
 	sortName: null,
 	realName: null,
 	pictureKey: "keep.avif",
+	urls: [],
 };
 const REMOVE = {
 	id: "remove",
@@ -24,6 +25,7 @@ const REMOVE = {
 	sortName: "Zola, E.",
 	realName: null,
 	pictureKey: "remove.avif",
+	urls: [],
 };
 
 function build(entities: Record<string, EntityFields | undefined>) {

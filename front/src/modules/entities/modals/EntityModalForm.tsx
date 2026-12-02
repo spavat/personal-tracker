@@ -3,7 +3,7 @@ import type { EntityKind } from "@personal-tracker/shared/entity";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { saveEntity } from "../../../components/entities/entity-api";
 import Modal from "../../../components/modal/Modal";
@@ -19,6 +19,8 @@ type EntityFormData = {
 	realName: string;
 	// the server's URL (unchanged), an image URL or a data URI (new), empty (no portrait)
 	picture: string;
+	// its pages elsewhere; an empty row is left out
+	urls: { value: string }[];
 };
 
 // The fields of the show artist and reading-book author forms, and the kind: another kind moves the entity to it
@@ -42,8 +44,10 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 			sortName: entity.sortName ?? "",
 			realName: entity.realName ?? "",
 			picture: entity.picture ?? "",
+			urls: entity.urls.map((value) => ({ value })),
 		},
 	});
+	const urls = useFieldArray({ control, name: "urls" });
 	const picture = useWatch({ control, name: "picture" });
 	const kind = useWatch({ control, name: "kind" });
 	const [isCropping, setIsCropping] = useState(false);
@@ -57,6 +61,7 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 					sortName: data.sortName.trim() || null,
 					realName: data.realName.trim() || null,
 					picture: data.picture.trim() || null,
+					urls: data.urls.map(({ value }) => value.trim()).filter(Boolean),
 				},
 				entity.id,
 			),
@@ -128,6 +133,30 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 								/>
 							</label>
 						</div>
+					</div>
+					<div className="panel">
+						<h3>Liens</h3>
+						{urls.fields.map((field, index) => (
+							<div key={field.id} className="full-fields-row">
+								<input
+									{...register(`urls.${index}.value`, {
+										validate: (v) => !v.trim() || URL.canParse(v.trim()),
+									})}
+									type="text"
+									placeholder="https://fr.wikipedia.org/wiki/…"
+									aria-label="URL"
+									autoComplete="off"
+									className="flex"
+								/>
+								<button type="button" onClick={() => urls.remove(index)} title="Supprimer">
+									<i className="fa-regular fa-trash-can"></i>
+								</button>
+								{errors.urls?.[index] && <span className="error">URL invalide</span>}
+							</div>
+						))}
+						<button type="button" onClick={() => urls.append({ value: "" })}>
+							<i className="fa-regular fa-plus"></i> Ajouter un lien
+						</button>
 					</div>
 					<div className="panel">
 						<h3>Portrait</h3>

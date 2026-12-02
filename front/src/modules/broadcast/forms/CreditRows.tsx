@@ -45,7 +45,13 @@ function EntityEditor({ entity, onDone }: { entity: Entity; onDone: (kind: Entit
 	const saveMutation = useMutation({
 		mutationFn: () =>
 			saveEntity(
-				{ kind, name: name.trim(), sortName: sortName.trim() || null, realName: entity.realName },
+				{
+					kind,
+					name: name.trim(),
+					sortName: sortName.trim() || null,
+					realName: entity.realName,
+					urls: entity.urls,
+				},
 				entity.id,
 			),
 		onSuccess: () => {

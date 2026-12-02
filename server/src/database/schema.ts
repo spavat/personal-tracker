@@ -450,6 +450,7 @@ export const coreEntity = core.table(
 		sortName: text(),
 		realName: text(),
 		pictureKey: text(),
+		urls: text().array().default([]).notNull(),
 	},
 	// (id, kind) is the target of the subtype FKs: a subtype row can only belong to an entity of its kind
 	(table) => [unique("entity_id_kind_key").on(table.id, table.kind), index().on(table.kind)],

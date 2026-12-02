@@ -14,6 +14,7 @@ const CARROLL = {
 	name: "Lewis Carroll",
 	sortName: "Carroll, Lewis",
 	realName: "Charles Lutwidge Dodgson",
+	urls: ["https://fr.wikipedia.org/wiki/Lewis_Carroll"],
 };
 // as stored: the portrait is a key, given as a URL
 const CARROLL_ROW = { ...CARROLL, pictureKey: null };
@@ -50,6 +51,15 @@ describe("entities routes", () => {
 			method: "POST",
 			url: "/entities",
 			payload: { kind: "person", name: " " },
+		});
+		expect(res.statusCode).toBe(400);
+	});
+
+	it("POST / rejects a URL that isn't one", async () => {
+		const res = await ctx.app.inject({
+			method: "POST",
+			url: "/entities",
+			payload: { kind: "person", name: "Lewis Carroll", urls: ["wikipedia"] },
 		});
 		expect(res.statusCode).toBe(400);
 	});

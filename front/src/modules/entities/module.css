@@ -9,6 +9,14 @@
 			margin-top: 2rem;
 		}
 
+		/* the entity's pages elsewhere, under its subtitle */
+		.entity-urls {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.25rem 1rem;
+			margin: 0.25rem 0;
+		}
+
 		.card_item.entity {
 			display: flex;
 			direction: row;

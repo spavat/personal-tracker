@@ -13,6 +13,7 @@ export const EntitySchema = z.object({
 	sortName: z.string().trim().nonempty().nullable(),
 	realName: z.string().trim().nonempty().nullable(),
 	picture: z.string().nullable(),
+	urls: z.array(z.url()),
 });
 export type Entity = z.infer<typeof EntitySchema>;
 
@@ -35,6 +36,7 @@ export const SaveEntityBodyRequestSchema = EntitySchema.omit({ id: true }).exten
 	sortName: EntitySchema.shape.sortName.default(null),
 	realName: EntitySchema.shape.realName.default(null),
 	picture: EntitySchema.shape.picture.optional(),
+	urls: EntitySchema.shape.urls.default([]),
 });
 export type SaveEntityBody = z.infer<typeof SaveEntityBodyRequestSchema>;
 export const SaveEntityResponseSchema = EntitySchema;
