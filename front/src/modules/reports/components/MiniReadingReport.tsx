@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import { getReport } from "../modules/reading-book/api";
-import { formatFullDate, languageName } from "../utils";
+import { formatFullDate, languageName } from "../../../utils";
+import { getReport } from "../../reading-book/api";
 
 export default function MiniReadingReport({ year }: { year: string }) {
 	const { data } = useSuspenseQuery({

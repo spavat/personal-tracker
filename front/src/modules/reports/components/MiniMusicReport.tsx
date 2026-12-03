@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Fragment } from "react";
 
-import { getReport } from "../modules/music/api";
-import { getDurationString } from "../utils";
+import { getDurationString } from "../../../utils";
+import { getReport } from "../../music/api";
 
 export default function MiniMusicReport({ year }: { year: string }) {
 	const { data } = useSuspenseQuery({

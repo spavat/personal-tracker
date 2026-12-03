@@ -38,6 +38,7 @@ import { Route as MoneyAnalyticsRouteImport } from './routes/money/analytics'
 import { Route as MusicIndexRouteImport } from './routes/music/index'
 import { Route as ReadingBookIndexRouteImport } from './routes/reading-book/index'
 import { Route as ReadingMangaIndexRouteImport } from './routes/reading-manga/index'
+import { Route as ReportsIndexRouteImport } from './routes/reports/index'
 import { Route as ShowsIndexRouteImport } from './routes/shows/index'
 import { Route as SportIndexRouteImport } from './routes/sport/index'
 import { Route as BroadcastProgramIdDetailsRouteImport } from './routes/broadcast/$programId/_details'
@@ -88,6 +89,10 @@ import { Route as ReadingMangaHistoryIndexRouteImport } from './routes/reading-m
 import { Route as ReadingMangaHistoryYearRouteImport } from './routes/reading-manga/history/$year'
 import { Route as ReadingMangaListListRouteImport } from './routes/reading-manga/list/_list'
 import { Route as ReadingMangaMangaMangaIdRouteImport } from './routes/reading-manga/manga/$mangaId'
+import { Route as ReportsDataIndexRouteImport } from './routes/reports/data/index'
+import { Route as ReportsDataYearRouteImport } from './routes/reports/data/$year'
+import { Route as ReportsWrappedIndexRouteImport } from './routes/reports/wrapped/index'
+import { Route as ReportsWrappedYearRouteImport } from './routes/reports/wrapped/$year'
 import { Route as ShowsHistoryIndexRouteImport } from './routes/shows/history/index'
 import { Route as ShowsHistoryYearRouteImport } from './routes/shows/history/$year'
 import { Route as ShowsPerformancesIndexRouteImport } from './routes/shows/performances/index'
@@ -364,6 +369,11 @@ const ReadingMangaIndexRoute = ReadingMangaIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ReadingMangaRoute,
 } as any)
+const ReportsIndexRoute = ReportsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ReportsRoute,
+} as any)
 const ShowsIndexRoute = ShowsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -621,6 +631,26 @@ const ReadingMangaMangaMangaIdRoute =
     path: '/manga/$mangaId',
     getParentRoute: () => ReadingMangaRoute,
   } as any)
+const ReportsDataIndexRoute = ReportsDataIndexRouteImport.update({
+  id: '/data/',
+  path: '/data/',
+  getParentRoute: () => ReportsRoute,
+} as any)
+const ReportsDataYearRoute = ReportsDataYearRouteImport.update({
+  id: '/data/$year',
+  path: '/data/$year',
+  getParentRoute: () => ReportsRoute,
+} as any)
+const ReportsWrappedIndexRoute = ReportsWrappedIndexRouteImport.update({
+  id: '/wrapped/',
+  path: '/wrapped/',
+  getParentRoute: () => ReportsRoute,
+} as any)
+const ReportsWrappedYearRoute = ReportsWrappedYearRouteImport.update({
+  id: '/wrapped/$year',
+  path: '/wrapped/$year',
+  getParentRoute: () => ReportsRoute,
+} as any)
 const ShowsHistoryIndexRoute = ShowsHistoryIndexRouteImport.update({
   id: '/history/',
   path: '/history/',
@@ -1386,7 +1416,7 @@ export interface FileRoutesByFullPath {
   '/music': typeof MusicRouteWithChildren
   '/reading-book': typeof ReadingBookRouteWithChildren
   '/reading-manga': typeof ReadingMangaRouteWithChildren
-  '/reports': typeof ReportsRoute
+  '/reports': typeof ReportsRouteWithChildren
   '/shows': typeof ShowsRouteWithChildren
   '/sport': typeof SportRouteWithChildren
   '/dashboard': typeof HomeDashboardRoute
@@ -1401,6 +1431,7 @@ export interface FileRoutesByFullPath {
   '/music/': typeof MusicIndexRoute
   '/reading-book/': typeof ReadingBookIndexRoute
   '/reading-manga/': typeof ReadingMangaIndexRoute
+  '/reports/': typeof ReportsIndexRoute
   '/shows/': typeof ShowsIndexRoute
   '/sport/': typeof SportIndexRoute
   '/broadcast/$programId': typeof BroadcastProgramIdDetailsRouteWithChildren
@@ -1436,6 +1467,8 @@ export interface FileRoutesByFullPath {
   '/reading-manga/history/$year': typeof ReadingMangaHistoryYearRouteWithChildren
   '/reading-manga/list': typeof ReadingMangaListListRouteWithChildren
   '/reading-manga/manga/$mangaId': typeof ReadingMangaMangaMangaIdRouteWithChildren
+  '/reports/data/$year': typeof ReportsDataYearRoute
+  '/reports/wrapped/$year': typeof ReportsWrappedYearRoute
   '/shows/history/$year': typeof ShowsHistoryYearRouteWithChildren
   '/shows/performances/$performanceId': typeof ShowsPerformancesPerformanceIdRouteWithChildren
   '/shows/places': typeof ShowsPlacesListRouteWithChildren
@@ -1459,6 +1492,8 @@ export interface FileRoutesByFullPath {
   '/music/stats/': typeof MusicStatsIndexRoute
   '/reading-book/history/': typeof ReadingBookHistoryIndexRoute
   '/reading-manga/history/': typeof ReadingMangaHistoryIndexRoute
+  '/reports/data/': typeof ReportsDataIndexRoute
+  '/reports/wrapped/': typeof ReportsWrappedIndexRoute
   '/shows/history/': typeof ShowsHistoryIndexRoute
   '/shows/performances/': typeof ShowsPerformancesIndexRoute
   '/shows/spectacles/': typeof ShowsSpectaclesIndexRoute
@@ -1587,7 +1622,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/context-tags': typeof ContextTagsListIndexRoute
   '/login': typeof LoginRoute
-  '/reports': typeof ReportsRoute
   '/dashboard': typeof HomeDashboardRoute
   '/calendar/$period': typeof CalendarPeriodRouteWithChildren
   '/money/analytics': typeof MoneyAnalyticsRoute
@@ -1601,6 +1635,7 @@ export interface FileRoutesByTo {
   '/music': typeof MusicIndexRoute
   '/reading-book': typeof ReadingBookIndexRoute
   '/reading-manga': typeof ReadingMangaIndexRoute
+  '/reports': typeof ReportsIndexRoute
   '/shows': typeof ShowsIndexRoute
   '/sport': typeof SportIndexRoute
   '/broadcast/history/$period': typeof BroadcastHistoryPeriodRouteWithChildren
@@ -1628,6 +1663,8 @@ export interface FileRoutesByTo {
   '/reading-manga/history/$year': typeof ReadingMangaHistoryYearRouteWithChildren
   '/reading-manga/list': typeof ReadingMangaListListRouteWithChildren
   '/reading-manga/manga/$mangaId': typeof ReadingMangaMangaMangaIdRouteWithChildren
+  '/reports/data/$year': typeof ReportsDataYearRoute
+  '/reports/wrapped/$year': typeof ReportsWrappedYearRoute
   '/shows/history/$year': typeof ShowsHistoryYearRouteWithChildren
   '/shows/performances/$performanceId': typeof ShowsPerformancesPerformanceIdRouteWithChildren
   '/sport/$activityId/crop': typeof SportActivityIdCropRoute
@@ -1646,6 +1683,8 @@ export interface FileRoutesByTo {
   '/music/stats': typeof MusicStatsIndexRoute
   '/reading-book/history': typeof ReadingBookHistoryIndexRoute
   '/reading-manga/history': typeof ReadingMangaHistoryIndexRoute
+  '/reports/data': typeof ReportsDataIndexRoute
+  '/reports/wrapped': typeof ReportsWrappedIndexRoute
   '/shows/history': typeof ShowsHistoryIndexRoute
   '/shows/performances': typeof ShowsPerformancesIndexRoute
   '/shows/spectacles': typeof ShowsSpectaclesIndexRoute
@@ -1783,7 +1822,7 @@ export interface FileRoutesById {
   '/music': typeof MusicRouteWithChildren
   '/reading-book': typeof ReadingBookRouteWithChildren
   '/reading-manga': typeof ReadingMangaRouteWithChildren
-  '/reports': typeof ReportsRoute
+  '/reports': typeof ReportsRouteWithChildren
   '/shows': typeof ShowsRouteWithChildren
   '/sport': typeof SportRouteWithChildren
   '/_home/dashboard': typeof HomeDashboardRoute
@@ -1800,6 +1839,7 @@ export interface FileRoutesById {
   '/music/': typeof MusicIndexRoute
   '/reading-book/': typeof ReadingBookIndexRoute
   '/reading-manga/': typeof ReadingMangaIndexRoute
+  '/reports/': typeof ReportsIndexRoute
   '/shows/': typeof ShowsIndexRoute
   '/sport/': typeof SportIndexRoute
   '/broadcast/$programId/_details': typeof BroadcastProgramIdDetailsRouteWithChildren
@@ -1835,6 +1875,8 @@ export interface FileRoutesById {
   '/reading-manga/history/$year': typeof ReadingMangaHistoryYearRouteWithChildren
   '/reading-manga/list/_list': typeof ReadingMangaListListRouteWithChildren
   '/reading-manga/manga/$mangaId': typeof ReadingMangaMangaMangaIdRouteWithChildren
+  '/reports/data/$year': typeof ReportsDataYearRoute
+  '/reports/wrapped/$year': typeof ReportsWrappedYearRoute
   '/shows/history/$year': typeof ShowsHistoryYearRouteWithChildren
   '/shows/performances/$performanceId': typeof ShowsPerformancesPerformanceIdRouteWithChildren
   '/shows/places/_list': typeof ShowsPlacesListRouteWithChildren
@@ -1858,6 +1900,8 @@ export interface FileRoutesById {
   '/music/stats/': typeof MusicStatsIndexRoute
   '/reading-book/history/': typeof ReadingBookHistoryIndexRoute
   '/reading-manga/history/': typeof ReadingMangaHistoryIndexRoute
+  '/reports/data/': typeof ReportsDataIndexRoute
+  '/reports/wrapped/': typeof ReportsWrappedIndexRoute
   '/shows/history/': typeof ShowsHistoryIndexRoute
   '/shows/performances/': typeof ShowsPerformancesIndexRoute
   '/shows/spectacles/': typeof ShowsSpectaclesIndexRoute
@@ -2013,6 +2057,7 @@ export interface FileRouteTypes {
     | '/music/'
     | '/reading-book/'
     | '/reading-manga/'
+    | '/reports/'
     | '/shows/'
     | '/sport/'
     | '/broadcast/$programId'
@@ -2048,6 +2093,8 @@ export interface FileRouteTypes {
     | '/reading-manga/history/$year'
     | '/reading-manga/list'
     | '/reading-manga/manga/$mangaId'
+    | '/reports/data/$year'
+    | '/reports/wrapped/$year'
     | '/shows/history/$year'
     | '/shows/performances/$performanceId'
     | '/shows/places'
@@ -2071,6 +2118,8 @@ export interface FileRouteTypes {
     | '/music/stats/'
     | '/reading-book/history/'
     | '/reading-manga/history/'
+    | '/reports/data/'
+    | '/reports/wrapped/'
     | '/shows/history/'
     | '/shows/performances/'
     | '/shows/spectacles/'
@@ -2199,7 +2248,6 @@ export interface FileRouteTypes {
   to:
     | '/context-tags'
     | '/login'
-    | '/reports'
     | '/dashboard'
     | '/calendar/$period'
     | '/money/analytics'
@@ -2213,6 +2261,7 @@ export interface FileRouteTypes {
     | '/music'
     | '/reading-book'
     | '/reading-manga'
+    | '/reports'
     | '/shows'
     | '/sport'
     | '/broadcast/history/$period'
@@ -2240,6 +2289,8 @@ export interface FileRouteTypes {
     | '/reading-manga/history/$year'
     | '/reading-manga/list'
     | '/reading-manga/manga/$mangaId'
+    | '/reports/data/$year'
+    | '/reports/wrapped/$year'
     | '/shows/history/$year'
     | '/shows/performances/$performanceId'
     | '/sport/$activityId/crop'
@@ -2258,6 +2309,8 @@ export interface FileRouteTypes {
     | '/music/stats'
     | '/reading-book/history'
     | '/reading-manga/history'
+    | '/reports/data'
+    | '/reports/wrapped'
     | '/shows/history'
     | '/shows/performances'
     | '/shows/spectacles'
@@ -2411,6 +2464,7 @@ export interface FileRouteTypes {
     | '/music/'
     | '/reading-book/'
     | '/reading-manga/'
+    | '/reports/'
     | '/shows/'
     | '/sport/'
     | '/broadcast/$programId/_details'
@@ -2446,6 +2500,8 @@ export interface FileRouteTypes {
     | '/reading-manga/history/$year'
     | '/reading-manga/list/_list'
     | '/reading-manga/manga/$mangaId'
+    | '/reports/data/$year'
+    | '/reports/wrapped/$year'
     | '/shows/history/$year'
     | '/shows/performances/$performanceId'
     | '/shows/places/_list'
@@ -2469,6 +2525,8 @@ export interface FileRouteTypes {
     | '/music/stats/'
     | '/reading-book/history/'
     | '/reading-manga/history/'
+    | '/reports/data/'
+    | '/reports/wrapped/'
     | '/shows/history/'
     | '/shows/performances/'
     | '/shows/spectacles/'
@@ -2608,7 +2666,7 @@ export interface RootRouteChildren {
   MusicRoute: typeof MusicRouteWithChildren
   ReadingBookRoute: typeof ReadingBookRouteWithChildren
   ReadingMangaRoute: typeof ReadingMangaRouteWithChildren
-  ReportsRoute: typeof ReportsRoute
+  ReportsRoute: typeof ReportsRouteWithChildren
   ShowsRoute: typeof ShowsRouteWithChildren
   SportRoute: typeof SportRouteWithChildren
 }
@@ -2817,6 +2875,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/reading-manga/'
       preLoaderRoute: typeof ReadingMangaIndexRouteImport
       parentRoute: typeof ReadingMangaRoute
+    }
+    '/reports/': {
+      id: '/reports/'
+      path: '/'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof ReportsIndexRouteImport
+      parentRoute: typeof ReportsRoute
     }
     '/shows/': {
       id: '/shows/'
@@ -3167,6 +3232,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/reading-manga/manga/$mangaId'
       preLoaderRoute: typeof ReadingMangaMangaMangaIdRouteImport
       parentRoute: typeof ReadingMangaRoute
+    }
+    '/reports/data/': {
+      id: '/reports/data/'
+      path: '/data'
+      fullPath: '/reports/data/'
+      preLoaderRoute: typeof ReportsDataIndexRouteImport
+      parentRoute: typeof ReportsRoute
+    }
+    '/reports/data/$year': {
+      id: '/reports/data/$year'
+      path: '/data/$year'
+      fullPath: '/reports/data/$year'
+      preLoaderRoute: typeof ReportsDataYearRouteImport
+      parentRoute: typeof ReportsRoute
+    }
+    '/reports/wrapped/': {
+      id: '/reports/wrapped/'
+      path: '/wrapped'
+      fullPath: '/reports/wrapped/'
+      preLoaderRoute: typeof ReportsWrappedIndexRouteImport
+      parentRoute: typeof ReportsRoute
+    }
+    '/reports/wrapped/$year': {
+      id: '/reports/wrapped/$year'
+      path: '/wrapped/$year'
+      fullPath: '/reports/wrapped/$year'
+      preLoaderRoute: typeof ReportsWrappedYearRouteImport
+      parentRoute: typeof ReportsRoute
     }
     '/shows/history/': {
       id: '/shows/history/'
@@ -4864,6 +4957,25 @@ const ReadingMangaRouteWithChildren = ReadingMangaRoute._addFileChildren(
   ReadingMangaRouteChildren,
 )
 
+interface ReportsRouteChildren {
+  ReportsIndexRoute: typeof ReportsIndexRoute
+  ReportsDataYearRoute: typeof ReportsDataYearRoute
+  ReportsWrappedYearRoute: typeof ReportsWrappedYearRoute
+  ReportsDataIndexRoute: typeof ReportsDataIndexRoute
+  ReportsWrappedIndexRoute: typeof ReportsWrappedIndexRoute
+}
+
+const ReportsRouteChildren: ReportsRouteChildren = {
+  ReportsIndexRoute: ReportsIndexRoute,
+  ReportsDataYearRoute: ReportsDataYearRoute,
+  ReportsWrappedYearRoute: ReportsWrappedYearRoute,
+  ReportsDataIndexRoute: ReportsDataIndexRoute,
+  ReportsWrappedIndexRoute: ReportsWrappedIndexRoute,
+}
+
+const ReportsRouteWithChildren =
+  ReportsRoute._addFileChildren(ReportsRouteChildren)
+
 interface ShowsHistoryYearRouteChildren {
   ShowsHistoryYearAddRoute: typeof ShowsHistoryYearAddRoute
 }
@@ -5089,7 +5201,7 @@ const rootRouteChildren: RootRouteChildren = {
   MusicRoute: MusicRouteWithChildren,
   ReadingBookRoute: ReadingBookRouteWithChildren,
   ReadingMangaRoute: ReadingMangaRouteWithChildren,
-  ReportsRoute: ReportsRoute,
+  ReportsRoute: ReportsRouteWithChildren,
   ShowsRoute: ShowsRouteWithChildren,
   SportRoute: SportRouteWithChildren,
 }
