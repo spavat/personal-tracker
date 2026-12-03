@@ -2,6 +2,7 @@ import {
 	EntityBooksResponse,
 	Book,
 	BookOverview,
+	BookTaxonomyResponse,
 	GetReportResponse,
 	LookupEdition,
 	LookupSource,
@@ -65,6 +66,13 @@ export const bookDetailsQuery = (id: string) =>
 	queryOptions({
 		queryKey: ["reading", "books", id],
 		queryFn: () => getBookDetails(id),
+	});
+
+// the genres, subgenres and tags already used, suggested by the book form
+export const bookTaxonomyQuery = () =>
+	queryOptions({
+		queryKey: ["reading", "taxonomy"],
+		queryFn: () => fetchJson<BookTaxonomyResponse>(`${API_BASE_URL}/reading-book/taxonomy`),
 	});
 
 export const entityBooksQuery = (entityId: string) =>

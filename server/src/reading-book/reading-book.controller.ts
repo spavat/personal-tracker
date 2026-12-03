@@ -5,6 +5,7 @@ import {
 	BookListResponseSchema,
 	BookModelSchema,
 	BookSchema,
+	BookTaxonomyResponseSchema,
 	DeleteReadingParamsRequestSchema,
 	EditionParamsRequestSchema,
 	EntityBooksParamsRequestSchema,
@@ -117,6 +118,13 @@ export class ReadingBookController {
 		@Body({ schema: SaveBookRequestSchema }) book: SaveBookBody,
 	) {
 		return this.service.saveBook({ ...book, id });
+	}
+
+	// the genres, subgenres and tags already used, for the book form (not under /books: /books/:id)
+	@Get("taxonomy")
+	@SerializeOptions({ schema: BookTaxonomyResponseSchema })
+	getTaxonomy() {
+		return this.service.getTaxonomy();
 	}
 
 	@Post("books/:id/models")

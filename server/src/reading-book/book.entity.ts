@@ -1,4 +1,9 @@
-import type { Book, ReadingDetails, ReadingModelItem } from "@personal-tracker/shared/reading-book";
+import type {
+	Book,
+	BookTaxonomyResponse,
+	ReadingDetails,
+	ReadingModelItem,
+} from "@personal-tracker/shared/reading-book";
 
 import { randomUUID } from "node:crypto";
 
@@ -28,6 +33,10 @@ export interface BookRow {
 	originalLanguage: string | null;
 	originalYear: number | null;
 	country: string | null;
+	type: Book["type"];
+	genre: string | null;
+	subgenres: string[];
+	tags: string[];
 	externalIds: ExternalIdRow[];
 	contributors: CreditRow[];
 	models: Array<{ id: string; name: string; tree: ReadingModelItem[] }>;
@@ -66,6 +75,10 @@ export function toBook(row: BookRow): Book {
 		originalLanguage: row.originalLanguage ?? "",
 		originalYear: row.originalYear,
 		country: row.country ?? "",
+		type: row.type,
+		genre: row.genre,
+		subgenres: row.subgenres,
+		tags: row.tags,
 		externalIds: toExternalIds(row.externalIds),
 		models: row.models.map(({ id, name, tree }) => ({ id, name, tree })),
 		series: row.series
@@ -104,6 +117,25 @@ export function toBook(row: BookRow): Book {
 					details: toDetails(reading.entries),
 				})),
 		})),
+	};
+}
+
+// The values the books use: each genre with the subgenres used under it, and the tags, sorted
+export function toTaxonomy(
+	books: Array<{ genre: string | null; subgenres: string[]; tags: string[] }>,
+): BookTaxonomyResponse {
+	const byGenre = new Map<string, Set<string>>();
+	for (const { genre, subgenres } of books) {
+		if (genre) {
+			const known = byGenre.get(genre) ?? new Set();
+			subgenres.forEach((subgenre) => known.add(subgenre));
+			byGenre.set(genre, known);
+		}
+	}
+	const sorted = (values: Iterable<string>) => [...values].toSorted((a, b) => a.localeCompare(b));
+	return {
+		genres: sorted(byGenre.keys()).map((genre) => ({ genre, subgenres: sorted(byGenre.get(genre)!) })),
+		tags: sorted(new Set(books.flatMap(({ tags }) => tags))),
 	};
 }
 

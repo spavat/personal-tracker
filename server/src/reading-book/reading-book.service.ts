@@ -22,7 +22,7 @@ import type { EntityKind } from "../database/node.query.js";
 import { BadRequestError, ConflictError, NotFoundError } from "../common/errors.js";
 import { ContextTagsRepository } from "../context-tags/context-tags.repository.js";
 import { isExternalIdTaken } from "../database/node.query.js";
-import { buildInitialReading, getLongestConsecutiveStreak, median } from "./book.entity.js";
+import { buildInitialReading, getLongestConsecutiveStreak, median, toTaxonomy } from "./book.entity.js";
 import { BookRepository } from "./book.repository.js";
 import { CoverStorage } from "./cover.storage.js";
 import { buildSeriesTree, createsCycle, parentsOf, treeBookIds } from "./series.entity.js";
@@ -78,6 +78,11 @@ export class ReadingBookService {
 			throw externalIdTakenOr(error, book.externalIds);
 		}
 		return (await this.repo.findById(bookId)) ?? notFound("book");
+	}
+
+	async getTaxonomy() {
+		this.logger.log("getTaxonomy");
+		return toTaxonomy(await this.repo.findTaxonomies());
 	}
 
 	// in publication order, the roles in the order of EntityBookRoleSchema

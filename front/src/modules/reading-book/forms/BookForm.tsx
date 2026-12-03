@@ -1,19 +1,22 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type LookupWork, SaveBookResponse } from "@personal-tracker/shared/reading-book";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import type { FormData } from "./BookForm.utils";
 
+import Badge from "../../../components/display/Badge";
 import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
+import BadgeEdit from "../../../components/form/BadgeEdit";
 import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
 import { useOptionalSuspenseQuery } from "../../../hooks/use-optional-suspense-query";
 import { languageName } from "../../../utils";
-import { bookDetailsQuery, saveBook } from "../api";
+import { bookDetailsQuery, bookTaxonomyQuery, saveBook } from "../api";
 import BookLookup from "../components/BookLookup";
+import { BOOK_TYPE_LABELS } from "../utils";
 import { BookFormSchema, BookFormSchemaTransformation } from "./BookForm.utils";
 
 export default function BookForm({ bookId, returnTo }: { bookId?: string; returnTo: string }) {
@@ -35,14 +38,24 @@ export default function BookForm({ bookId, returnTo }: { bookId?: string; return
 			authors: data?.authors.map(({ entityId, creditedAs }) => ({ entityId, creditedAs: creditedAs ?? "" })) ?? [
 				{ entityId: "", creditedAs: "" },
 			],
+			type: data?.type ?? "",
+			genre: data?.genre ?? "",
+			subgenres: data?.subgenres.map((value) => ({ value })) ?? [],
+			tags: data?.tags.map((value) => ({ value })) ?? [],
 		},
 		resolver: zodResolver(BookFormSchema),
 	});
-	const [originalLanguage, country] = useWatch({ control, name: ["originalLanguage", "country"] });
+	const [originalLanguage, country, genre] = useWatch({ control, name: ["originalLanguage", "country", "genre"] });
 	const { fields, append, remove, replace } = useFieldArray({
 		control: control,
 		name: "authors",
 	});
+	const subgenres = useFieldArray({ control, name: "subgenres" });
+	const tags = useFieldArray({ control, name: "tags" });
+	// the values already used, suggested by the inputs: the subgenres of the genre typed
+	const { data: taxonomy } = useQuery(bookTaxonomyQuery());
+	const hasGenre = genre.trim() !== "";
+	const knownSubgenres = taxonomy?.genres.find((known) => known.genre === genre.trim())?.subgenres ?? [];
 	// the ISBN of the Open Library search the form was filled from: its first edition is filled from it next
 	const [lookupIsbn, setLookupIsbn] = useState<string | null>(null);
 
@@ -74,6 +87,7 @@ export default function BookForm({ bookId, returnTo }: { bookId?: string; return
 		onSuccess: (data: SaveBookResponse) => {
 			reset();
 			queryClient.invalidateQueries({ queryKey: ["reading", "books"] });
+			queryClient.invalidateQueries({ queryKey: bookTaxonomyQuery().queryKey });
 			if (bookId) {
 				closeModal();
 			} else if (lookupIsbn && data.editions[0]) {
@@ -214,6 +228,111 @@ export default function BookForm({ bookId, returnTo }: { bookId?: string; return
 									<span className="error">Code de pays à 2 lettres (fr, us, jp…)</span>
 								)}
 							</label>
+						</div>
+					</div>
+					<div className="panel">
+						<h3>Classification</h3>
+						<div className="form-grid">
+							<label className="form-field">
+								<span>Type</span>
+								<select {...register("type")}>
+									<option value="">Non renseigné</option>
+									{Object.entries(BOOK_TYPE_LABELS).map(([value, label]) => (
+										<option key={value} value={value}>
+											{label}
+										</option>
+									))}
+								</select>
+							</label>
+							<label className="form-field">
+								<span>Genre</span>
+								<input {...register("genre")} type="text" list="book-genres" autoComplete="off" />
+								<datalist id="book-genres">
+									{taxonomy?.genres.map((known) => (
+										<option key={known.genre} value={known.genre} />
+									))}
+								</datalist>
+							</label>
+							<div className="form-field full-width">
+								<span>Sous-genres</span>
+								<div>
+									{subgenres.fields.map((field, index) => (
+										<BadgeEdit
+											key={field.id}
+											icon="fa-solid fa-shapes"
+											color="white"
+											backgroundColor="steelblue"
+											className="badge-edit"
+											onClickRemove={() => subgenres.remove(index)}
+										>
+											<input
+												type="text"
+												list="book-subgenres"
+												aria-label={`Sous-genre ${index + 1}`}
+												autoComplete="off"
+												{...register(`subgenres.${index}.value` as const)}
+											/>
+										</BadgeEdit>
+									))}
+									{hasGenre ? (
+										<Badge
+											icon="fa-solid fa-plus"
+											name="Ajouter un sous-genre"
+											color="white"
+											backgroundColor="unset"
+											onClick={() => subgenres.append({ value: "" })}
+											className="badge-add"
+										/>
+									) : (
+										<span className="hint">
+											{subgenres.fields.length
+												? "Sans genre, les sous-genres ne seront pas enregistrés"
+												: "Choisir un genre pour ajouter des sous-genres"}
+										</span>
+									)}
+								</div>
+								<datalist id="book-subgenres">
+									{knownSubgenres.map((subgenre) => (
+										<option key={subgenre} value={subgenre} />
+									))}
+								</datalist>
+							</div>
+							<div className="form-field full-width">
+								<span>Tags</span>
+								<div>
+									{tags.fields.map((field, index) => (
+										<BadgeEdit
+											key={field.id}
+											icon="fa-solid fa-tag"
+											color="white"
+											backgroundColor="green"
+											className="badge-edit"
+											onClickRemove={() => tags.remove(index)}
+										>
+											<input
+												type="text"
+												list="book-tags"
+												aria-label={`Tag ${index + 1}`}
+												autoComplete="off"
+												{...register(`tags.${index}.value` as const)}
+											/>
+										</BadgeEdit>
+									))}
+									<Badge
+										icon="fa-solid fa-plus"
+										name="Ajouter un tag"
+										color="white"
+										backgroundColor="unset"
+										onClick={() => tags.append({ value: "" })}
+										className="badge-add"
+									/>
+								</div>
+								<datalist id="book-tags">
+									{taxonomy?.tags.map((tag) => (
+										<option key={tag} value={tag} />
+									))}
+								</datalist>
+							</div>
 						</div>
 					</div>
 				</div>

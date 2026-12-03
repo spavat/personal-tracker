@@ -104,6 +104,9 @@ export const BookSeriesSchema = SeriesRefSchema.extend({
 });
 export type BookSeries = z.infer<typeof BookSeriesSchema>;
 
+export const BookTypeSchema = z.enum(["fiction", "non-fiction"]);
+export type BookType = z.infer<typeof BookTypeSchema>;
+
 export const BookSchema = z.object({
 	id: z.uuidv4(),
 	book: z.string().nonempty(),
@@ -116,6 +119,10 @@ export const BookSchema = z.object({
 	editions: z.array(EditionSchema),
 	series: z.array(BookSeriesSchema),
 	externalIds: ExternalIdsSchema,
+	type: BookTypeSchema.nullable(),
+	genre: z.string().nullable(),
+	subgenres: z.array(z.string()),
+	tags: z.array(z.string()),
 });
 
 export type Book = z.infer<typeof BookSchema>;
@@ -168,8 +175,15 @@ export const ReadingParamsRequestSchema = UUIDParamsSchema;
 //
 // SAVE BOOK
 //
-// Request
-export const SaveBookRequestSchema = BookSchema.omit({
+// trimmed, the empty values and the repeats dropped (the first kept: the order matters)
+const TaxonomyValuesSchema = (item: z.ZodType<string>) =>
+	z
+		.array(item)
+		.default([])
+		.transform((values) => [...new Set(values.filter(Boolean))]);
+
+// Request: the fields without the subgenre rule (a refined schema can't be extended: the book form extends it)
+export const SaveBookFieldsSchema = BookSchema.omit({
 	id: true,
 	editions: true,
 	models: true,
@@ -182,10 +196,34 @@ export const SaveBookRequestSchema = BookSchema.omit({
 	country: z.union([CountryCodeSchema, z.literal("")]),
 	// left out = unchanged, {} = none
 	externalIds: ExternalIdsSchema.optional(),
+	type: BookTypeSchema.nullable().default(null),
+	// "" = none
+	genre: z
+		.string()
+		.trim()
+		.transform((genre) => genre || null)
+		.nullable()
+		.default(null),
+	subgenres: TaxonomyValuesSchema(z.string().trim()),
+	tags: TaxonomyValuesSchema(z.string().trim().toLowerCase()),
 });
+export const SaveBookRequestSchema = SaveBookFieldsSchema.refine(
+	({ genre, subgenres }) => genre !== null || subgenres.length === 0,
+	{ path: ["subgenres"], message: "A subgenre needs a genre" },
+);
 // Response
 export const SaveBookResponseSchema = BookSchema;
 export type SaveBookResponse = z.infer<typeof SaveBookResponseSchema>;
+
+//
+// TAXONOMY: the values the books already use, suggested by the book form
+//
+export const BookTaxonomyResponseSchema = z.object({
+	// sorted by name, each with the subgenres used under it
+	genres: z.array(z.object({ genre: z.string(), subgenres: z.array(z.string()) })),
+	tags: z.array(z.string()),
+});
+export type BookTaxonomyResponse = z.infer<typeof BookTaxonomyResponseSchema>;
 
 //
 // SAVE EDITION

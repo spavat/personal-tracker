@@ -8,6 +8,7 @@ import {
 	median,
 	toBook,
 	toEntries,
+	toTaxonomy,
 } from "./book.entity.js";
 
 describe("buildTitleMap", () => {
@@ -159,6 +160,10 @@ describe("toBook", () => {
 		originalLanguage: "en",
 		originalYear: 1965,
 		country: "us",
+		type: "fiction",
+		genre: "Science-fiction",
+		subgenres: ["Space opera", "Planet opera"],
+		tags: ["désert"],
 		externalIds: [{ source: "openLibrary", externalId: "OL893415W" }],
 		contributors: [
 			{ role: "author", creditedAs: null, entity: { id: "a1", name: "Frank Herbert" } },
@@ -184,6 +189,10 @@ describe("toBook", () => {
 			originalLanguage: "en",
 			originalYear: 1965,
 			country: "us",
+			type: "fiction",
+			genre: "Science-fiction",
+			subgenres: ["Space opera", "Planet opera"],
+			tags: ["désert"],
 			externalIds: { openLibrary: "OL893415W" },
 			models: [{ id: "m1", name: "VO", tree: [{ id: "c1", title: "I" }] }],
 			// by title
@@ -274,6 +283,27 @@ describe("toEntries", () => {
 				{ readingId: "r1", chapterId: "c2", date: "2024-06-01", tags: [] },
 			],
 			merged: 1,
+		});
+	});
+});
+
+describe("toTaxonomy", () => {
+	it("gives each genre with the subgenres used under it, and the tags, sorted", () => {
+		expect(
+			toTaxonomy([
+				{ genre: "Romance", subgenres: ["Dark Romance"], tags: ["slow burn"] },
+				{ genre: "Fantasy", subgenres: ["High Fantasy", "Dark Fantasy"], tags: ["magie", "dragon"] },
+				{ genre: "Fantasy", subgenres: ["Dark Fantasy"], tags: ["dragon"] },
+				{ genre: "Essai", subgenres: [], tags: [] },
+				{ genre: null, subgenres: [], tags: ["à trier"] },
+			]),
+		).toEqual({
+			genres: [
+				{ genre: "Essai", subgenres: [] },
+				{ genre: "Fantasy", subgenres: ["Dark Fantasy", "High Fantasy"] },
+				{ genre: "Romance", subgenres: ["Dark Romance"] },
+			],
+			tags: ["à trier", "dragon", "magie", "slow burn"],
 		});
 	});
 });

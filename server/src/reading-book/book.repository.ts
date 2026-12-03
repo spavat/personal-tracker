@@ -2,6 +2,7 @@ import type { ExternalIds } from "@personal-tracker/shared/common";
 import type {
 	BookModel,
 	BookOverview,
+	BookType,
 	BookSeries,
 	Credit,
 	EntityBookRole,
@@ -61,6 +62,10 @@ export interface BookFields {
 	originalLanguage: string;
 	originalYear: number | null;
 	country: string;
+	type: BookType | null;
+	genre: string | null;
+	subgenres: string[];
+	tags: string[];
 	// left out = unchanged
 	externalIds?: ExternalIds;
 }
@@ -169,6 +174,10 @@ export class BookRepository {
 				originalYear: readingBook.originalYear,
 				language: mainEdition.language,
 				country: readingBook.country,
+				type: readingBook.type,
+				genre: readingBook.genre,
+				subgenres: readingBook.subgenres,
+				tags: readingBook.tags,
 				pages: mainEdition.pages,
 				editionTitle: mainEdition.title,
 				mainEditionId: mainEdition.id,
@@ -283,13 +292,22 @@ export class BookRepository {
 		})) as BookOverview[];
 	}
 
+	findTaxonomies() {
+		return this.db
+			.select({ genre: readingBook.genre, subgenres: readingBook.subgenres, tags: readingBook.tags })
+			.from(readingBook);
+	}
+
 	async findById(id: string) {
 		const row = await this.db.query.readingBook.findFirst({ where: { id }, with: WITH_DETAILS });
 		return row ? toBook(row) : undefined;
 	}
 
 	// A new book comes with an empty model and an empty edition
-	insert(id: string, { book, authors, originalLanguage, originalYear, country, externalIds }: BookFields) {
+	insert(
+		id: string,
+		{ book, authors, originalLanguage, originalYear, country, externalIds, ...taxonomy }: BookFields,
+	) {
 		return this.db.transaction(async (tx) => {
 			await createNode(tx, { type: "book", label: book, id });
 			await tx.insert(readingBook).values({
@@ -298,6 +316,7 @@ export class BookRepository {
 				originalLanguage: originalLanguage || null,
 				originalYear,
 				country: country || null,
+				...taxonomy,
 			});
 			await this.replaceAuthors(tx, id, authors);
 			if (externalIds) {
@@ -312,7 +331,10 @@ export class BookRepository {
 		});
 	}
 
-	update(id: string, { book, authors, originalLanguage, originalYear, country, externalIds }: BookFields) {
+	update(
+		id: string,
+		{ book, authors, originalLanguage, originalYear, country, externalIds, ...taxonomy }: BookFields,
+	) {
 		return this.db.transaction(async (tx) => {
 			const [updated] = await tx
 				.update(readingBook)
@@ -321,6 +343,7 @@ export class BookRepository {
 					originalLanguage: originalLanguage || null,
 					originalYear,
 					country: country || null,
+					...taxonomy,
 				})
 				.where(eq(readingBook.id, id))
 				.returning({ id: readingBook.id });

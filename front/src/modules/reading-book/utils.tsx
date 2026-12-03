@@ -1,4 +1,4 @@
-import { BookOverview, BookSeries, EditionType } from "@personal-tracker/shared/reading-book";
+import { BookOverview, BookSeries, BookType, EditionType } from "@personal-tracker/shared/reading-book";
 
 import { API_BASE_URL } from "../../config";
 import { formatDate } from "../../utils";
@@ -7,6 +7,11 @@ import { FrontReading } from "./types";
 export const EDITION_TYPE_LABELS: Record<EditionType, string> = {
 	print: "Livre",
 	digital: "Numérique",
+};
+
+export const BOOK_TYPE_LABELS: Record<BookType, string> = {
+	fiction: "Fiction",
+	"non-fiction": "Non-fiction",
 };
 
 // the server gives its covers as paths on the API, other values (image URL, data URI) are used as is

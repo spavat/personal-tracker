@@ -16,6 +16,7 @@ import {
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { makeFakeMongo } from "../test-support/fake-mongo.js";
 import { buildTestApp } from "../test-support/test-app.js";
+import { BookRepository } from "./book.repository.js";
 import { ReadingBookModule } from "./reading-book.module.js";
 
 const UUID = "11111111-1111-4111-8111-111111111111";
@@ -47,6 +48,10 @@ function bookRow({
 		originalLanguage: "en",
 		originalYear: 1965,
 		country: "us",
+		type: null,
+		genre: null,
+		subgenres: [],
+		tags: [],
 		externalIds,
 		contributors: [{ role: "author", creditedAs: null, entity: { id: ENTITY_UUID, name: "Frank Herbert" } }],
 		series: [],
@@ -232,6 +237,101 @@ describe("reading-book routes", () => {
 				expect(res.statusCode).toBe(400);
 			}
 			expect(ctx.db.insert).not.toHaveBeenCalled();
+		});
+
+		it("POST /books saves the taxonomy trimmed, without empty values nor repeats, the tags lowercased", async () => {
+			await ctx.app.close();
+			ctx = await buildApp([{ id: UUID, count: 1 }]);
+			ctx.books.findFirst.mockResolvedValue(bookRow());
+			const insert = vi.spyOn(ctx.app.get(BookRepository), "insert");
+
+			const res = await ctx.app.inject({
+				method: "POST",
+				url: "/reading-book/books",
+				payload: {
+					book: "Dune",
+					authors: [{ entityId: ENTITY_UUID, creditedAs: null }],
+					originalLanguage: "en",
+					originalYear: 1965,
+					country: "us",
+					type: "fiction",
+					genre: " Science-fiction ",
+					subgenres: ["Space opera ", "", "Planet opera", "Space opera"],
+					tags: [" Désert", "désert", "  ", "Épice"],
+				},
+			});
+
+			expect(res.statusCode).toBe(201);
+			expect(insert).toHaveBeenCalledWith(
+				NEW_UUID,
+				expect.objectContaining({
+					type: "fiction",
+					genre: "Science-fiction",
+					subgenres: ["Space opera", "Planet opera"],
+					tags: ["désert", "épice"],
+				}),
+			);
+		});
+
+		it("POST /books saves a book without taxonomy, an empty genre as none", async () => {
+			await ctx.app.close();
+			ctx = await buildApp([{ id: UUID, count: 1 }]);
+			ctx.books.findFirst.mockResolvedValue(bookRow());
+			const insert = vi.spyOn(ctx.app.get(BookRepository), "insert");
+
+			const res = await ctx.app.inject({
+				method: "POST",
+				url: "/reading-book/books",
+				payload: {
+					book: "Dune",
+					authors: [{ entityId: ENTITY_UUID, creditedAs: null }],
+					originalLanguage: "en",
+					originalYear: 1965,
+					country: "us",
+					genre: "  ",
+				},
+			});
+
+			expect(res.statusCode).toBe(201);
+			expect(insert).toHaveBeenCalledWith(
+				NEW_UUID,
+				expect.objectContaining({ type: null, genre: null, subgenres: [], tags: [] }),
+			);
+		});
+
+		it("POST /books refuses subgenres without a genre", async () => {
+			const res = await ctx.app.inject({
+				method: "POST",
+				url: "/reading-book/books",
+				payload: {
+					book: "Dune",
+					authors: [{ entityId: ENTITY_UUID, creditedAs: null }],
+					originalLanguage: "en",
+					originalYear: 1965,
+					country: "us",
+					genre: "",
+					subgenres: ["Space opera"],
+				},
+			});
+
+			expect(res.statusCode).toBe(400);
+			expect(ctx.db.insert).not.toHaveBeenCalled();
+		});
+
+		it("GET /taxonomy answers the genres with their subgenres, and the tags", async () => {
+			await ctx.app.close();
+			ctx = await buildApp([
+				{ genre: "Fantasy", subgenres: ["High Fantasy"], tags: ["dragon"] },
+				{ genre: null, subgenres: [], tags: ["magie"] },
+			]);
+
+			const res = await ctx.app.inject({ method: "GET", url: "/reading-book/taxonomy" });
+
+			expect(res.statusCode).toBe(200);
+			expect(res.json()).toEqual({
+				genres: [{ genre: "Fantasy", subgenres: ["High Fantasy"] }],
+				tags: ["dragon", "magie"],
+			});
 		});
 
 		it("POST /books refuses an external id held by another book", async () => {
@@ -496,7 +596,7 @@ describe("reading-book routes", () => {
 });
 
 describe("reading-book access", () => {
-	it("opens the books, series and entity books to visitors, not the report nor the writes", async () => {
+	it("opens the books, series and entity books to visitors, not the report, the taxonomy nor the writes", async () => {
 		const { mongo } = makeFakeMongo();
 		const { db } = makeFakeDrizzle();
 		const app = await buildTestApp(ReadingBookModule, { mongoDb: mongo.db, drizzle: db, session: null });
@@ -513,7 +613,9 @@ describe("reading-book access", () => {
 				url: "/reading-book/reports?from=2024-01-01&to=2024-12-31",
 			});
 			const save = await app.inject({ method: "POST", url: "/reading-book/books", payload: {} });
+			const taxonomy = await app.inject({ method: "GET", url: "/reading-book/taxonomy" });
 			expect(report.statusCode).toBe(401);
+			expect(taxonomy.statusCode).toBe(401);
 			expect(save.statusCode).toBe(401);
 		} finally {
 			await app.close();

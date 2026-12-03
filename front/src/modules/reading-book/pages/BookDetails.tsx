@@ -2,6 +2,7 @@ import { creditName } from "@personal-tracker/shared/reading-book";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
+import TagBadge from "../../../components/display/TagBadge";
 import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { countryName, languageName } from "../../../utils";
@@ -9,6 +10,7 @@ import { bookDetailsQuery } from "../api";
 import EditionCard from "../components/EditionCard";
 import SeriesPath from "../components/SeriesPath";
 import { renderItemModel, truncateModel } from "../render-modele-fn";
+import { BOOK_TYPE_LABELS } from "../utils";
 
 export default function BookDetails({ bookId }: { bookId: string }) {
 	const navigate = useNavigate();
@@ -68,6 +70,26 @@ export default function BookDetails({ bookId }: { bookId: string }) {
 							</>
 						)}
 						Pays : {countryName(book.country)} <span className={`fi fi-${book.country}`}></span>
+						{book.type && (
+							<>
+								<br />
+								Type : {BOOK_TYPE_LABELS[book.type]}
+							</>
+						)}
+						{book.genre && (
+							<>
+								<br />
+								Genre : {book.genre}
+								{book.subgenres.length > 0 && <> › {book.subgenres.join(", ")}</>}
+							</>
+						)}
+						{book.tags.length > 0 && (
+							<div className="book-tags">
+								{book.tags.map((tag) => (
+									<TagBadge key={tag} name={tag} />
+								))}
+							</div>
+						)}
 						{book.series.map((series) => (
 							<span key={series.id}>
 								<br />

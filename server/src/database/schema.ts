@@ -504,16 +504,31 @@ export const coreEntityOrganization = core.table(
 // its editions, and readings made on an edition. See .scratch/reading-book-editions/spec.md
 export const reading = snakeCase.schema("reading");
 
-export const readingBook = reading.table("book", {
-	id: uuid()
-		.primaryKey()
-		.references(() => coreNode.id, { onDelete: "cascade" }),
-	title: text().notNull(),
-	originalLanguage: text(),
-	// year of the first publication
-	originalYear: integer(),
-	country: text(),
-});
+export const readingBookType = reading.enum("book_type", ["fiction", "non-fiction"]);
+
+// Taxonomy (.scratch/book-taxonomy/spec.md): free text, the genre → subgenre hierarchy is implied by the books
+export const readingBook = reading.table(
+	"book",
+	{
+		id: uuid()
+			.primaryKey()
+			.references(() => coreNode.id, { onDelete: "cascade" }),
+		title: text().notNull(),
+		originalLanguage: text(),
+		originalYear: integer(),
+		country: text(),
+		type: readingBookType(),
+		genre: text(),
+		subgenres: text().array().default([]).notNull(),
+		tags: text().array().default([]).notNull(),
+	},
+	(table) => [
+		check(
+			"book_subgenres_need_genre_check",
+			sql`${table.genre} is not null or cardinality(${table.subgenres}) = 0`,
+		),
+	],
+);
 
 export const readingBookContributorRole = reading.enum("book_contributor_role", ["author", "illustrator", "preface"]);
 
