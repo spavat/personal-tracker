@@ -40,6 +40,7 @@ function fakeRepo() {
 		updateReading: vi.fn().mockResolvedValue(true),
 		deleteReading: vi.fn().mockResolvedValue(true),
 		findTakenExternalId: vi.fn().mockResolvedValue(undefined),
+		findEntityPictures: vi.fn().mockResolvedValue(new Map()),
 	};
 }
 
@@ -598,14 +599,26 @@ describe("ReadingBookService.report", () => {
 			statusDistribution: [],
 			tagDistribution: [],
 			langDistribution: [],
+			readingDays: 0,
+			readBooks: [],
+			typeDistribution: [],
+			genreDistribution: [],
+			subgenreDistribution: [],
 			authorDistribution: [],
 		});
 	});
 
 	it("aggregates chapters, tags, languages, authors and the reading streak", async () => {
+		const alice = { entityId: "a", name: "Alice", creditedAs: null };
 		const books = [
 			{
-				authors: [{ entityId: "a", name: "Alice", creditedAs: null }],
+				id: "book-1",
+				book: "Summer",
+				cover: "/images/reading-book/edition/e1?v=1",
+				type: "fiction",
+				genre: "Science-fiction",
+				subgenres: ["Space opera", "Planet opera"],
+				authors: [alice],
 				readings: [
 					{
 						language: "en",
@@ -624,25 +637,99 @@ describe("ReadingBookService.report", () => {
 					},
 				],
 			},
+			{
+				id: "book-2",
+				book: "Spring",
+				cover: null,
+				type: null,
+				genre: null,
+				subgenres: [],
+				authors: [alice],
+				readings: [
+					{
+						language: "fr",
+						status: "in-progress",
+						lastReadDate: "2024-03-05",
+						readingDates: ["2024-03-05"],
+						details: [{ context: [{ date: "2024-03-05", tags: [] }] }],
+					},
+				],
+			},
 		];
-		const { service } = build(books, [{ name: "Genre", tags: ["scifi", "fantasy"] }]);
+		const { service, repo } = build(books, [{ name: "Genre", tags: ["scifi", "fantasy"] }]);
+		repo.findEntityPictures.mockResolvedValue(new Map([["a", "/images/entity/a?v=1"]]));
 
 		expect(await service.report({ from, to })).toEqual({
 			hasData: true,
 			streakInfo: { days: 2, start: "2024-06-01", end: "2024-06-02" },
-			statusDistribution: [{ name: "complete", books: 1, averageDays: 3, medianDays: 3 }],
-			tagDistribution: [
-				{ name: "Genre", chapters: 2, percent: 100 },
-				{ name: "noise", chapters: 1, percent: 50 },
+			statusDistribution: [
+				{ name: "complete", books: 1, averageDays: 3, medianDays: 3 },
+				{ name: "in-progress", books: 1, averageDays: 1, medianDays: 1 },
 			],
-			langDistribution: [{ name: "en", chapters: 2, percent: 100 }],
-			authorDistribution: [{ name: "Alice", books: 1, chapters: 2, days: 3 }],
+			tagDistribution: [
+				{ name: "Genre", chapters: 2, percent: 67 },
+				{ name: "noise", chapters: 1, percent: 33 },
+			],
+			langDistribution: [
+				{ name: "en", chapters: 2, percent: 67 },
+				{ name: "fr", chapters: 1, percent: 33 },
+			],
+			readingDays: 4,
+			// first read first
+			readBooks: [
+				{ id: "book-2", title: "Spring", cover: null, language: "fr", status: "in-progress" },
+				{
+					id: "book-1",
+					title: "Summer",
+					cover: "/images/reading-book/edition/e1?v=1",
+					language: "en",
+					status: "complete",
+				},
+			],
+			// a book counts once, "" = not classified
+			typeDistribution: [
+				{ name: "", books: 1, percent: 50 },
+				{ name: "fiction", books: 1, percent: 50 },
+			],
+			genreDistribution: [
+				{ name: "", books: 1, percent: 50 },
+				{ name: "Science-fiction", books: 1, percent: 50 },
+			],
+			subgenreDistribution: [
+				{ name: "Planet opera", books: 1, percent: 50 },
+				{ name: "Space opera", books: 1, percent: 50 },
+			],
+			authorDistribution: [
+				{
+					entityId: "a",
+					name: "Alice",
+					picture: "/images/entity/a?v=1",
+					books: 1,
+					chapters: 3,
+					days: 4,
+					// first read first
+					readBooks: [
+						{ id: "book-2", title: "Spring", cover: null, language: "fr", status: "in-progress" },
+						{
+							id: "book-1",
+							title: "Summer",
+							cover: "/images/reading-book/edition/e1?v=1",
+							language: "en",
+							status: "complete",
+						},
+					],
+				},
+			],
 		});
+		expect(repo.findEntityPictures).toHaveBeenCalledWith(["a"]);
 	});
 
 	it("reclassifies a reading completed after the period as in-progress", async () => {
 		const books = [
 			{
+				id: "book-1",
+				book: "Winter",
+				cover: null,
 				authors: [{ entityId: "b", name: "Bob", creditedAs: null }],
 				readings: [
 					{
@@ -660,6 +747,16 @@ describe("ReadingBookService.report", () => {
 		const report = await service.report({ from, to });
 		expect(report.statusDistribution).toEqual([{ name: "in-progress", books: 1, averageDays: 2, medianDays: 2 }]);
 		// status never became "complete", so the author has 0 completed books
-		expect(report.authorDistribution).toEqual([{ name: "Bob", books: 0, chapters: 1, days: 1 }]);
+		expect(report.authorDistribution).toEqual([
+			{
+				entityId: "b",
+				name: "Bob",
+				picture: null,
+				books: 0,
+				chapters: 1,
+				days: 1,
+				readBooks: [{ id: "book-1", title: "Winter", cover: null, language: "fr", status: "in-progress" }],
+			},
+		]);
 	});
 });

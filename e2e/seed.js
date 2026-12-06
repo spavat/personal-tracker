@@ -1094,6 +1094,8 @@ async function seedPostgres(conn) {
 		 VALUES ($1, 'Les Misérables (Paris)', $4), ($2, 'Les Misérables (Londres)', $4), ($3, 'Hamlet', $5)`,
 		[spectacle(1), spectacle(2), spectacle(3), work(1), work(2)],
 	);
+	// a tag already used: suggested in the spectacle form
+	await conn.query(`UPDATE show.spectacle SET tags = '{adaptation de roman}' WHERE id = $1`, [spectacle(2)]);
 	await conn.query(
 		`INSERT INTO show.place (id, name, address, country, link)
 		 VALUES ($1, 'Théâtre du Châtelet', '1 place du Châtelet, Paris', 'fr', 'https://www.chatelet.com'),

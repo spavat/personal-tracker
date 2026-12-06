@@ -272,6 +272,38 @@ test.describe("Shows - Spectacles", () => {
 		await expect(page.locator(".presentation .general a")).toHaveCount(0);
 		await expect(page.getByRole("heading", { name: "Programme" })).not.toBeVisible();
 	});
+
+	test("classify a spectacle: a type and tags, the tags already used suggested", async ({ page }) => {
+		await openSpectacle(page, spectacles.miserablesParis);
+		await page.locator(".presentation .title").getByRole("button", { name: "Modifier" }).click();
+		const dialog = page.getByRole("dialog", { name: "Modifier le spectacle" });
+
+		await dialog.getByRole("combobox", { name: "Type" }).selectOption({ label: "Comédie musicale" });
+		// the tag of the London production is suggested
+		await expect(dialog.locator("#spectacle-tags option")).toHaveAttribute("value", "adaptation de roman");
+		await dialog.getByText("Ajouter un tag").click();
+		await dialog.getByRole("combobox", { name: "Tag 1" }).fill("adaptation de roman");
+		await dialog.getByText("Ajouter un tag").click();
+		await dialog.getByRole("combobox", { name: "Tag 2" }).fill(" Revival ");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+
+		// trimmed and lowercased
+		const general = page.locator(".presentation .general");
+		await expect(general).toContainText("Type : Comédie musicale");
+		await expect(general.locator(".spectacle-tags .badge")).toHaveText(["adaptation de roman", "revival"]);
+
+		// kept in the form, and back to none
+		await page.locator(".presentation .title").getByRole("button", { name: "Modifier" }).click();
+		await expect(dialog.getByRole("combobox", { name: "Type" })).toHaveValue("musical");
+		await dialog.getByRole("combobox", { name: "Type" }).selectOption({ label: "Non renseigné" });
+		await dialog.getByRole("combobox", { name: "Tag 1" }).fill("");
+		await dialog.getByRole("combobox", { name: "Tag 2" }).fill("");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+		await expect(general).not.toContainText("Type :");
+		await expect(general.locator(".spectacle-tags")).toHaveCount(0);
+	});
 });
 
 test.describe("Shows - Spectacles - creative team", () => {

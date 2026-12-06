@@ -336,6 +336,22 @@ const ItemDistributionSchema = z.object({
 	chapters: z.number(),
 	percent: z.number(),
 });
+// a share of the books read: a book counts once ("" = not classified); a book has several subgenres,
+// so their percents add up to more than 100
+const BookDistributionSchema = z.object({
+	name: z.string(),
+	books: z.number(),
+	percent: z.number(),
+});
+// `language` and `status`: of its first reading in the period (language "" = unknown; a reading completed
+// after the period is in progress)
+const ReportBookSchema = z.object({
+	id: z.uuid(),
+	title: z.string(),
+	cover: z.string().nullable(),
+	language: z.string(),
+	status: z.enum(["complete", "abandoned", "in-progress"]),
+});
 // Request
 export const GetReportQuerystringRequestSchema = PeriodQSSchema;
 // Response
@@ -356,12 +372,25 @@ export const GetReportResponseSchema = z.object({
 	),
 	tagDistribution: z.array(ItemDistributionSchema),
 	langDistribution: z.array(ItemDistributionSchema),
+	// the distinct days with a chapter read
+	readingDays: z.number(),
+	// the books with a chapter read in the period, first read first
+	readBooks: z.array(ReportBookSchema),
+	// of these books
+	typeDistribution: z.array(BookDistributionSchema),
+	genreDistribution: z.array(BookDistributionSchema),
+	subgenreDistribution: z.array(BookDistributionSchema),
 	authorDistribution: z.array(
 		z.object({
+			entityId: z.uuid(),
 			name: z.string(),
+			picture: z.string().nullable(),
+			// finished in the period
 			books: z.number(),
 			chapters: z.number(),
 			days: z.number(),
+			// the books with a chapter read in the period, first read first
+			readBooks: z.array(ReportBookSchema),
 		}),
 	),
 });

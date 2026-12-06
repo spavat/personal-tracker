@@ -18,6 +18,7 @@ import {
 	SpectacleGroupedListResponse,
 	SearchResponse,
 	SpectacleListResponse,
+	SpectacleTagsResponse,
 	GetReportResponse,
 	SpectacleMedia,
 	SpectacleMediaKind,
@@ -85,6 +86,12 @@ export const spectacleDetailsQuery = (id: string) =>
 	queryOptions({
 		queryKey: ["shows", "spectacles", id],
 		queryFn: () => getSpectacleDetails(id),
+	});
+// the tags already used, for the spectacle form (under "shows": refreshed by a spectacle save)
+export const spectacleTagsQuery = () =>
+	queryOptions({
+		queryKey: ["shows", "spectacle-tags"],
+		queryFn: () => fetchJson<SpectacleTagsResponse>(`${API_BASE_URL}/show/tags`),
 	});
 export async function saveSpectacle(data: any) {
 	const sentData = SaveSpectacleBodyRequestSchema.parse(data);
@@ -237,3 +244,8 @@ export async function deleteMedia(owner: MediaOwner, mediaId: string) {
 export async function getReport(from: string, to: string) {
 	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/show/reports`, { from, to }));
 }
+export const yearReportQuery = (year: string) =>
+	queryOptions({
+		queryKey: ["performances", "report", year],
+		queryFn: () => getReport(`${year}-01-01`, `${year}-12-31`),
+	});

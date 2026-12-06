@@ -1,0 +1,386 @@
+@layer modules {
+	.reports {
+		.wrapped-posts {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 24px;
+		}
+
+		.wrapped-post-frame {
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 8px;
+		}
+
+		/* the post keeps its real size (1080×1350), shown at 40 % */
+		.wrapped-post-preview {
+			zoom: 0.4;
+			box-shadow: 0 0 24px rgb(0 0 0 / 50%);
+		}
+
+		.wrapped-post {
+			box-sizing: border-box;
+			overflow: hidden;
+			text-align: left;
+			font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+			color: #fdf6e3;
+		}
+
+		/* the inside of a post, any domain: its theme gives the background */
+		.post-content {
+			box-sizing: border-box;
+			width: 100%;
+			height: 100%;
+			padding: 80px 90px;
+			display: flex;
+			flex-direction: column;
+			gap: 56px;
+
+			&.theme-book {
+				background: linear-gradient(160deg, #2b1055 0%, #4a1a6b 45%, #c2410c 130%);
+			}
+			/* stage curtain red */
+			&.theme-show {
+				background: linear-gradient(160deg, #1c0a10 0%, #5b0f1d 50%, #b91c1c 130%);
+			}
+
+			header {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				.kicker {
+					white-space: nowrap;
+					font-size: 44px;
+					font-weight: 600;
+					letter-spacing: 2px;
+					text-transform: uppercase;
+					opacity: 0.85;
+				}
+				.year {
+					font-size: 64px;
+					font-weight: 800;
+					color: #fbbf24;
+				}
+			}
+
+			/* post 1: the books and the days side by side, then the shares and the rankings */
+			&.summary {
+				gap: 30px;
+			}
+			/* not .headlines: a global rule of the data page */
+			.key-figures {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 40px;
+			}
+			.key-figure {
+				display: flex;
+				flex-direction: column;
+				.big-number {
+					font-size: 130px;
+					font-weight: 800;
+					line-height: 1;
+					color: #fbbf24;
+				}
+				.big-label {
+					font-size: 44px;
+					font-weight: 700;
+				}
+				.small-label {
+					margin-top: 10px;
+					font-size: 28px;
+					opacity: 0.8;
+				}
+				&.secondary .big-number {
+					color: #fdf6e3;
+				}
+			}
+
+			h3 {
+				margin: 0 0 6px;
+				font-size: 30px;
+				text-transform: uppercase;
+				letter-spacing: 2px;
+				opacity: 0.85;
+			}
+
+			.shares {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+			.shares-bar {
+				display: flex;
+				gap: 4px;
+				height: 28px;
+				border-radius: 14px;
+				overflow: hidden;
+				> span {
+					flex-basis: 0;
+				}
+			}
+			.shares-legend {
+				display: flex;
+				flex-wrap: wrap;
+				column-gap: 32px;
+				row-gap: 6px;
+				font-size: 28px;
+				> span {
+					white-space: nowrap;
+				}
+				.dot {
+					display: inline-block;
+					width: 18px;
+					height: 18px;
+					margin-right: 10px;
+					border-radius: 50%;
+				}
+			}
+
+			.distributions {
+				margin-top: auto;
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 40px;
+			}
+			.distribution {
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+			.bar-row {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				grid-template-areas: "label value" "bar bar";
+				column-gap: 12px;
+				row-gap: 6px;
+				font-size: 26px;
+				.bar-label {
+					grid-area: label;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+				.bar-value {
+					grid-area: value;
+					white-space: nowrap;
+					text-align: right;
+					font-weight: 700;
+				}
+				.bar {
+					grid-area: bar;
+					height: 12px;
+					border-radius: 6px;
+					background: rgb(255 255 255 / 15%);
+				}
+				.bar-fill {
+					display: block;
+					height: 100%;
+					border-radius: 6px;
+					background: #fbbf24;
+				}
+			}
+
+			/* show post 1: the figures in the middle of the post */
+			&.show-summary .show-figures {
+				margin-block: auto;
+				display: flex;
+				flex-direction: column;
+				gap: 40px;
+				.big-number {
+					font-size: 130px;
+				}
+				.news {
+					margin: 16px 0 0;
+					font-size: 44px;
+					opacity: 0.8;
+				}
+			}
+
+			/* a single ranking: the whole width, its rows in 2 columns */
+			&.show-summary .distributions {
+				grid-template-columns: 1fr;
+				.distribution {
+					display: grid;
+					grid-template-columns: 1fr 1fr;
+					column-gap: 40px;
+					h3 {
+						grid-column: 1 / -1;
+					}
+				}
+			}
+
+			/* the covers (book post 3), the posters (show posts 2 and 3) */
+			.cover-grid {
+				flex: 1;
+				display: flex;
+				flex-wrap: wrap;
+				align-content: center;
+				justify-content: center;
+				/* a cover and its language badge: sized by the post, the badge follows its font size */
+				.cover-item {
+					flex: none;
+					position: relative;
+					overflow: hidden;
+					border-radius: 6px;
+				}
+				/* like a canceled performance's poster: dimmed, a corner ribbon */
+				.cover-item.abandoned .cover {
+					filter: brightness(0.5) grayscale(0.5);
+				}
+				.ribbon {
+					position: absolute;
+					right: -2.2em;
+					bottom: 1em;
+					width: 8em;
+					padding: 0.15em 0;
+					transform: rotate(-45deg);
+					font-size: 0.6em;
+					font-weight: 800;
+					text-align: center;
+					text-transform: uppercase;
+					color: white;
+					background: #c0392b;
+					box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+				}
+				.language-badge,
+				.count-badge,
+				.rank-badge {
+					position: absolute;
+					top: 0.4em;
+					right: 0.4em;
+					padding: 0.15em 0.4em;
+					border-radius: 0.3em;
+					font-size: 0.8em;
+					font-weight: 800;
+					line-height: 1.1;
+					color: #2b1055;
+					background: #fbbf24;
+					box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+				}
+				.rank-badge {
+					right: auto;
+					left: 0.4em;
+				}
+				.count-badge {
+					color: #fdf6e3;
+					background: rgb(0 0 0 / 65%);
+				}
+				.cover {
+					width: 100%;
+					height: 100%;
+					box-sizing: border-box;
+					border-radius: 6px;
+					object-fit: cover;
+					box-shadow: 0 6px 16px rgb(0 0 0 / 45%);
+					&.placeholder {
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						text-align: center;
+						line-height: 1.15;
+						overflow: hidden;
+						background: rgb(255 255 255 / 18%);
+					}
+				}
+			}
+
+			/* post 2: the authors */
+			&.authors {
+				gap: 40px;
+			}
+			ol {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+				display: flex;
+				flex-direction: column;
+				gap: 26px;
+			}
+			li {
+				display: flex;
+				align-items: center;
+				gap: 28px;
+			}
+			.rank {
+				width: 60px;
+				font-size: 64px;
+				font-weight: 800;
+				color: #fbbf24;
+				text-align: center;
+			}
+			.portrait {
+				flex: none;
+				width: 140px;
+				height: 140px;
+				border-radius: 50%;
+				object-fit: cover;
+				border: 4px solid #fbbf24;
+				&.placeholder {
+					box-sizing: border-box;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					font-size: 72px;
+					font-weight: 800;
+					background: rgb(255 255 255 / 15%);
+				}
+			}
+			.author {
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				.author-line {
+					display: flex;
+					align-items: baseline;
+					gap: 20px;
+				}
+				.name {
+					font-size: 42px;
+					font-weight: 700;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+				.count {
+					margin-left: auto;
+					white-space: nowrap;
+					font-size: 28px;
+					opacity: 0.8;
+				}
+			}
+			.covers {
+				margin-top: 8px;
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				.cover {
+					width: 72px;
+					height: 108px;
+					border-radius: 4px;
+					object-fit: cover;
+					box-shadow: 0 4px 10px rgb(0 0 0 / 40%);
+					&.placeholder {
+						box-sizing: border-box;
+						display: flex;
+						align-items: center;
+						padding: 6px;
+						font-size: 13px;
+						line-height: 1.1;
+						overflow: hidden;
+						background: rgb(255 255 255 / 20%);
+					}
+				}
+				.more {
+					font-size: 30px;
+					font-weight: 700;
+				}
+			}
+		}
+	}
+}

@@ -172,6 +172,20 @@ export const showRole = show.table(
 	(table) => [index().on(table.entityId)],
 );
 
+export const showSpectacleType = show.enum("spectacle_type", [
+	"musical",
+	"musical-show",
+	"theatre",
+	"concert",
+	"dance",
+	"cabaret",
+	"comedy",
+	"opera",
+	"circus",
+	"other",
+]);
+
+// Taxonomy (.scratch/show-taxonomy/spec.md): a fixed type, free-text tags
 export const showSpectacle = show.table(
 	"spectacle",
 	{
@@ -187,6 +201,8 @@ export const showSpectacle = show.table(
 		links: jsonb().$type<SpectacleLink[]>().default([]).notNull(),
 		// markdown
 		tracklist: text(),
+		type: showSpectacleType(),
+		tags: text().array().default([]).notNull(),
 	},
 	(table) => [index().on(table.workId)],
 );

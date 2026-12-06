@@ -149,6 +149,8 @@ export class SpectaclesService {
 			descriptionSource: spec.descriptionSource,
 			links: spec.links,
 			tracklist: spec.tracklist,
+			type: spec.type,
+			tags: spec.tags,
 			performances: (spec.performance ?? []).map((perf) => toPerformanceView({ ...perf, spectacle: spec })),
 			models: (spec.models ?? []).map(toModelView),
 			media: sortByMediaOrder(spec.mediaLinks ?? []).map(toSpectacleMedia),

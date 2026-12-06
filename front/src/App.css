@@ -469,20 +469,15 @@
 			}
 		}
 
-		textarea {
-			width: 100%;
-			height: 10lh;
-		}
-
 		.child textarea {
 			width: 100%;
 			height: 4lh;
 		}
 
-		.form select[multiple] {
+		/* .form select[multiple] {
 			height: 10lh;
 			width: 90%;
-		}
+		} */
 
 		.panel {
 			border: solid 1px #2a2a40;

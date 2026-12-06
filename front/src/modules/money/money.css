@@ -1,5 +1,10 @@
 @layer modules {
 	.money {
+		textarea[name="comment"] {
+			width: 100%;
+			height: 10lh;
+		}
+
 		.bank_accounts {
 			display: flex;
 			flex-wrap: wrap;

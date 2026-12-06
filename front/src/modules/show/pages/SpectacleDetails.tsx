@@ -4,6 +4,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 
 import DisplaySelector from "../../../components/display/DisplaySelector";
+import TagBadge from "../../../components/display/TagBadge";
 import PageTitle from "../../../components/layout/PageTitle";
 import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useDisplay } from "../../../hooks/use-display";
@@ -13,7 +14,7 @@ import Card from "../components/CardPerformance";
 import { CastingIcon } from "../components/CastingIcon";
 import CreativeTeam from "../components/CreativeTeam";
 import MediaGallery from "../components/MediaGallery";
-import { MODULE_NAME } from "../constants";
+import { MODULE_NAME, SPECTACLE_TYPE_LABELS } from "../constants";
 import { formatShowDate, mediaSrc } from "../utils";
 
 export default function SpectacleDetails({ spectacleId }: { spectacleId: string }) {
@@ -78,6 +79,18 @@ export default function SpectacleDetails({ spectacleId }: { spectacleId: string 
 					</h2>
 				</div>
 				<div className="general">
+					{(details.type || details.tags.length > 0) && (
+						<div>
+							{details.type && <div>Type : {SPECTACLE_TYPE_LABELS[details.type]}</div>}
+							{details.tags.length > 0 && (
+								<div className="spectacle-tags">
+									{details.tags.map((tag) => (
+										<TagBadge key={tag} name={tag} />
+									))}
+								</div>
+							)}
+						</div>
+					)}
 					{(details.links ?? []).length > 0 && (
 						<ul className="spectacle-links">
 							{details.links?.map((link) => (

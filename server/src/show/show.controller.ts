@@ -6,6 +6,7 @@ import {
 	GetReportQuerystringRequestSchema,
 	GetReportResponseSchema,
 	SearchResponseSchema,
+	SpectacleTagsResponseSchema,
 } from "@personal-tracker/shared/show";
 
 import { Public } from "../auth/public.decorator.js";
@@ -23,6 +24,13 @@ export class ShowController {
 		@Query({ schema: SearchQuerystringRequestSchema }) { search }: z.infer<typeof SearchQuerystringRequestSchema>,
 	) {
 		return this.service.search(search ?? "");
+	}
+
+	// the spectacle tags already used, for the spectacle form (not under /spectacles: /spectacles/:id)
+	@Get("tags")
+	@SerializeOptions({ schema: SpectacleTagsResponseSchema.element })
+	getTags() {
+		return this.service.getTags();
 	}
 
 	@Get("reports")

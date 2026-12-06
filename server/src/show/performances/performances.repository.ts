@@ -41,6 +41,8 @@ export class PerformancesRepository {
 				id: showPerformance.id,
 				spectacle: showSpectacle.name,
 				spectacleId: showSpectacle.id,
+				spectacleType: showSpectacle.type,
+				spectacleTags: showSpectacle.tags,
 				place: placeNameAt(showPerformance),
 				placeId: showPlace.id,
 				date: showPerformance.date,

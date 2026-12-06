@@ -132,6 +132,20 @@ export const SpectacleLinkSchema = z.object({
 });
 export type SpectacleLink = z.infer<typeof SpectacleLinkSchema>;
 
+export const SpectacleTypeSchema = z.enum([
+	"musical",
+	"musical-show",
+	"theatre",
+	"concert",
+	"dance",
+	"cabaret",
+	"comedy",
+	"opera",
+	"circus",
+	"other",
+]);
+export type SpectacleType = z.infer<typeof SpectacleTypeSchema>;
+
 export const SpectacleSchema = z.object({
 	id: z.uuid(),
 	name: z.string().max(100).nonempty(),
@@ -141,6 +155,8 @@ export const SpectacleSchema = z.object({
 	links: z.array(SpectacleLinkSchema).optional(),
 	// markdown
 	tracklist: z.string().nullable().optional(),
+	type: SpectacleTypeSchema.nullable(),
+	tags: z.array(z.string()),
 	models: z.array(ModelSchema).optional(),
 });
 export type Spectacle = z.infer<typeof SpectacleSchema>;
@@ -447,7 +463,21 @@ export type SpectacleDetailsResponse = z.infer<typeof SpectacleDetailsResponseSc
 // SPECTACLE: SAVE
 //
 // Request
-export const SaveSpectacleBodyRequestSchema = SpectacleSchema.omit({ id: true });
+// left out = none; tags trimmed, lowercased, without empty values nor repeats, sorted
+export const SaveSpectacleBodyRequestSchema = SpectacleSchema.omit({ id: true }).extend({
+	type: SpectacleTypeSchema.nullable().default(null),
+	tags: z
+		.array(z.string().trim().toLowerCase())
+		.default([])
+		.transform((tags) => [...new Set(tags.filter(Boolean))].toSorted((a, b) => a.localeCompare(b))),
+});
+
+//
+// SPECTACLE: TAGS
+//
+// Response: the tags already used, sorted
+export const SpectacleTagsResponseSchema = z.array(z.string());
+export type SpectacleTagsResponse = z.infer<typeof SpectacleTagsResponseSchema>;
 
 //
 // SPECTACLE: CREATIVES
@@ -465,7 +495,7 @@ export const SavePerformanceBodyRequestSchema = z
 	.object({
 		// created along with the performance
 		work: WorkSchema.omit({ id: true }).optional(),
-		spectacle: SpectacleSchema.omit({ id: true }).partial({ workId: true }).optional(),
+		spectacle: SaveSpectacleBodyRequestSchema.partial({ workId: true }).optional(),
 		place: PlaceSchema.omit({ id: true }).optional(),
 		performance: PerformanceSchema.omit({ id: true }).partial({
 			placeId: true,
@@ -585,6 +615,11 @@ export type SearchResponse = z.infer<typeof SearchResponseSchema>;
 // Request
 export const GetReportQuerystringRequestSchema = PeriodQSSchema;
 // Response
+const SpectacleDistributionSchema = z.object({
+	name: z.string(),
+	spectacles: z.number(),
+	percent: z.number(),
+});
 export const GetReportResponseSchema = z.object({
 	hasData: z.boolean(),
 	stats: z.object({
@@ -597,12 +632,16 @@ export const GetReportResponseSchema = z.object({
 				count: z.number(),
 			}),
 		),
+		// the spectacles of the period, each once per value; type "" = not classified
+		typeDistribution: z.array(SpectacleDistributionSchema),
+		tagDistribution: z.array(SpectacleDistributionSchema),
 	}),
 	periodList: z.array(
 		z.object({
 			id: z.uuid(),
 			rank: z.number(),
 			name: z.string(),
+			posterUrl: z.string().nullable(),
 			isNew: z.boolean(),
 			count: z.number(),
 		}),
@@ -613,6 +652,7 @@ export const GetReportResponseSchema = z.object({
 			rank: z.number(),
 			move: z.enum(["up", "down", ""]),
 			name: z.string(),
+			posterUrl: z.string().nullable(),
 			count: z.number(),
 			added: z.number(),
 			isNew: z.boolean(),

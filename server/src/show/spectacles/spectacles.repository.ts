@@ -92,6 +92,10 @@ export class SpectaclesRepository {
 		});
 	}
 
+	findTags() {
+		return this.db.select({ tags: showSpectacle.tags }).from(showSpectacle);
+	}
+
 	findByName(search: string) {
 		return this.db.query.showSpectacle.findMany({
 			where: {

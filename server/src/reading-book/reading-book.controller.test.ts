@@ -589,6 +589,11 @@ describe("reading-book routes", () => {
 				statusDistribution: [],
 				tagDistribution: [],
 				langDistribution: [],
+				readingDays: 0,
+				readBooks: [],
+				typeDistribution: [],
+				genreDistribution: [],
+				subgenreDistribution: [],
 				authorDistribution: [],
 			});
 		});

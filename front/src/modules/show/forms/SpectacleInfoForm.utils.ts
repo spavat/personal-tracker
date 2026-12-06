@@ -2,6 +2,7 @@ import {
 	SaveSpectacleBodyRequestSchema,
 	SpectacleDetailsResponse,
 	SpectacleSchema,
+	SpectacleTypeSchema,
 } from "@personal-tracker/shared/show";
 import z from "zod";
 
@@ -14,12 +15,19 @@ const SpectacleInfoInsideFormSchema = SaveSpectacleBodyRequestSchema.omit({ mode
 	description: z.preprocess(emptyToNull, z.string().nullable()),
 	descriptionSource: z.preprocess(emptyToNull, z.url().nullable()),
 	tracklist: z.preprocess(emptyToNull, z.string().nullable()),
+	type: z.union([SpectacleTypeSchema, z.literal("")]),
+	tags: z.array(z.object({ value: z.string() })),
 });
 
+// the api cleans the tags up (trim, lowercase, empty and repeated values dropped)
 export const SpectacleInfoFormSchema = z.object({
-	spectacle: SpectacleInfoInsideFormSchema,
+	spectacle: SpectacleInfoInsideFormSchema.transform((spectacle) => ({
+		...spectacle,
+		type: spectacle.type || null,
+		tags: spectacle.tags.map(({ value }) => value),
+	})),
 });
-export type SpectacleInfoForm = z.infer<typeof SpectacleInfoFormSchema>;
+export type SpectacleInfoForm = z.input<typeof SpectacleInfoFormSchema>;
 
 export const toSpectacleInfoForm = (data: SpectacleDetailsResponse): SpectacleInfoForm => ({
 	spectacle: {
@@ -30,5 +38,7 @@ export const toSpectacleInfoForm = (data: SpectacleDetailsResponse): SpectacleIn
 		descriptionSource: data.descriptionSource ?? "",
 		links: data.links ?? [],
 		tracklist: data.tracklist ?? "",
+		type: data.type ?? "",
+		tags: data.tags.map((value) => ({ value })),
 	},
 });

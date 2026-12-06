@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeFakeDrizzle } from "../../test-support/fake-drizzle.js";
 import { buildTestApp } from "../../test-support/test-app.js";
 import { ShowModule } from "../show.module.js";
+import { SpectaclesRepository } from "./spectacles.repository.js";
 
 const OWNER = { user: { id: "owner" }, session: { id: "session" } };
 const SPECTACLE_ID = "00000000-0000-4000-8000-000000000001";
@@ -52,6 +53,8 @@ describe("show/spectacles routes", () => {
 			name: "Tosca",
 			workId: WORK_ID,
 			links: [{ label: "Wikipédia", url: "pas une url" }],
+			type: "opera",
+			tags: ["verismo"],
 		};
 		expect(
 			(await ctx.app.inject({ method: "PUT", url: `/show/spectacles/${SPECTACLE_ID}`, payload })).statusCode,
@@ -64,6 +67,44 @@ describe("show/spectacles routes", () => {
 		expect(res.statusCode).toBe(200);
 		expect(res.json()).toEqual(payload);
 		expect(ctx.db.update).toHaveBeenCalled();
+	});
+
+	it("PUT /:id saves the tags trimmed, lowercased, without empty values nor repeats, sorted", async () => {
+		const saved = { id: SPECTACLE_ID, name: "Tosca", workId: WORK_ID, type: "opera", tags: ["puccini", "verismo"] };
+		await ctx.app.close();
+		ctx = await buildApp([saved]);
+		const save = vi.spyOn(ctx.app.get(SpectaclesRepository), "save");
+		const payload = {
+			name: "Tosca",
+			workId: WORK_ID,
+			type: "opera",
+			tags: [" Verismo", "verismo", "  ", "Puccini"],
+		};
+
+		const res = await ctx.app.inject({ method: "PUT", url: `/show/spectacles/${SPECTACLE_ID}`, payload });
+
+		expect(res.statusCode).toBe(200);
+		expect(save).toHaveBeenCalledWith(expect.objectContaining({ type: "opera", tags: ["puccini", "verismo"] }));
+	});
+
+	it("PUT /:id saves a spectacle without type nor tags as none", async () => {
+		await ctx.app.close();
+		ctx = await buildApp([{ id: SPECTACLE_ID, name: "Tosca", workId: WORK_ID, type: null, tags: [] }]);
+		const save = vi.spyOn(ctx.app.get(SpectaclesRepository), "save");
+		const payload = { name: "Tosca", workId: WORK_ID };
+
+		const res = await ctx.app.inject({ method: "PUT", url: `/show/spectacles/${SPECTACLE_ID}`, payload });
+
+		expect(res.statusCode).toBe(200);
+		expect(save).toHaveBeenCalledWith(expect.objectContaining({ type: null, tags: [] }));
+	});
+
+	it("PUT /:id refuses an unknown type (400)", async () => {
+		const payload = { name: "Tosca", workId: WORK_ID, type: "rodeo" };
+		expect(
+			(await ctx.app.inject({ method: "PUT", url: `/show/spectacles/${SPECTACLE_ID}`, payload })).statusCode,
+		).toBe(400);
+		expect(ctx.db.update).not.toHaveBeenCalled();
 	});
 
 	it("PUT /:id 404s when updating an unknown spectacle", async () => {
@@ -97,6 +138,8 @@ describe("show/spectacles routes", () => {
 			descriptionSource: null,
 			links: [],
 			tracklist: null,
+			type: "opera",
+			tags: [],
 			performance: [],
 			models: [],
 			mediaLinks: [],

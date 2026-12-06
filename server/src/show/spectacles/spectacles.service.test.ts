@@ -199,7 +199,15 @@ describe("SpectaclesService.get", () => {
 describe("SpectaclesService.save", () => {
 	it("saves through the repository", async () => {
 		const repo = fakeRepo();
-		const data = { id: SPECTACLE_ID, name: "Tosca", workId: WORK_ID, links: [], tracklist: "# Acte 1" };
+		const data = {
+			id: SPECTACLE_ID,
+			name: "Tosca",
+			workId: WORK_ID,
+			links: [],
+			tracklist: "# Acte 1",
+			type: null,
+			tags: [],
+		};
 		repo.save.mockResolvedValue(data);
 		expect(await new SpectaclesService(asRepo(repo)).save(data)).toEqual(data);
 		expect(repo.save).toHaveBeenCalledWith(data);

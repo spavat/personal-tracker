@@ -41,6 +41,7 @@ import {
 	readingSeries,
 	readingSeriesItem,
 } from "../database/schema.js";
+import { portraitUrl } from "../entities/entity.entity.js";
 import { coverUrl, toBook, toDetails, toEntries } from "./book.entity.js";
 
 interface BookListFilters {
@@ -290,6 +291,17 @@ export class BookRepository {
 					}),
 				})),
 		})) as BookOverview[];
+	}
+
+	// the portraits of these entities, by id (none: no portrait)
+	async findEntityPictures(ids: string[]) {
+		const rows = ids.length
+			? await this.db
+					.select({ id: coreEntity.id, pictureKey: coreEntity.pictureKey })
+					.from(coreEntity)
+					.where(inArray(coreEntity.id, ids))
+			: [];
+		return new Map(rows.map(({ id, pictureKey }) => [id, portraitUrl(id, pictureKey)]));
 	}
 
 	findTaxonomies() {

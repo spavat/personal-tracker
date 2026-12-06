@@ -1,8 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
 
 import { ArtistsRepository } from "./artists/artists.repository.js";
+import { optionalMediaUrl } from "./media/media.entity.js";
 import { PerformancesRepository } from "./performances/performances.repository.js";
 import { PlacesRepository } from "./places/places.repository.js";
+import { toSpectacleDistribution, toTagList } from "./spectacles/spectacle.entity.js";
 import { SpectaclesRepository } from "./spectacles/spectacles.repository.js";
 
 @Injectable()
@@ -38,6 +40,11 @@ export class ShowService {
 			}),
 			...places.map((s) => ({ ...s, type: "place" })),
 		];
+	}
+
+	async getTags() {
+		this.logger.log("getTags");
+		return toTagList(await this.spectacleRepo.findTags());
 	}
 
 	private calculateRank(items: Array<any>) {
@@ -83,6 +90,8 @@ export class ShowService {
 		const spectaclesInPeriod: Record<string, any> = {};
 		const allSpectacles: Record<string, any> = {};
 		const countryDistribution: Record<string, number> = {};
+		// the type and the tags of each spectacle of the period
+		const taxonomies: Array<{ type: string | null; tags: string[] }> = [];
 		let allSpectaclesBeforePeriod: Record<string, any> = {};
 		let foundTreshold = false;
 		for (let performance of performances) {
@@ -103,6 +112,8 @@ export class ShowService {
 					id: performance.spectacleId,
 					name: performance.spectacle,
 					date: performance.date,
+					// the poster of its first performance
+					posterUrl: optionalMediaUrl(performance.posterId),
 					count: 0,
 					added: 0,
 					move: "",
@@ -120,9 +131,12 @@ export class ShowService {
 						name: performance.spectacle,
 						count: 0,
 						date: performance.date,
+						// the poster of its first performance in the period
+						posterUrl: optionalMediaUrl(performance.posterId),
 						isNew,
 					};
 					counts.spectacles += 1;
+					taxonomies.push({ type: performance.spectacleType, tags: performance.spectacleTags ?? [] });
 					if (isNew) {
 						counts.newSpectacles += 1;
 					}
@@ -155,6 +169,9 @@ export class ShowService {
 				countryDistribution: Object.entries(countryDistribution)
 					.map(([key, count]) => ({ code: key, count }))
 					.toSorted((a, b) => b.count - a.count),
+				// "" = not classified
+				typeDistribution: toSpectacleDistribution(taxonomies.map(({ type }) => [type ?? ""])),
+				tagDistribution: toSpectacleDistribution(taxonomies.map(({ tags }) => tags)),
 			},
 			periodList: this.calculateRank(this.sortSpectacle(spectaclesInPeriod)),
 			totalList: this.takeWithTiesKept(

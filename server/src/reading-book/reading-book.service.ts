@@ -22,7 +22,13 @@ import type { EntityKind } from "../database/node.query.js";
 import { BadRequestError, ConflictError, NotFoundError } from "../common/errors.js";
 import { ContextTagsRepository } from "../context-tags/context-tags.repository.js";
 import { isExternalIdTaken } from "../database/node.query.js";
-import { buildInitialReading, getLongestConsecutiveStreak, median, toTaxonomy } from "./book.entity.js";
+import {
+	buildInitialReading,
+	getLongestConsecutiveStreak,
+	median,
+	toBookDistribution,
+	toTaxonomy,
+} from "./book.entity.js";
 import { BookRepository } from "./book.repository.js";
 import { CoverStorage } from "./cover.storage.js";
 import { buildSeriesTree, createsCycle, parentsOf, treeBookIds } from "./series.entity.js";
@@ -32,6 +38,27 @@ export type SaveBookBody = z.infer<typeof SaveBookRequestSchema>;
 // the body, with the id of the path on an update (none: created)
 type WithId<T> = T & { id?: string };
 export type SaveReadingBody = z.infer<typeof SaveReadingRequestSchema>;
+
+type ReadBook = {
+	id: string;
+	title: string;
+	cover: string | null;
+	language: string;
+	status: "complete" | "abandoned" | "in-progress";
+	firstDate: string;
+};
+// keeps the date of the book's first chapter read in the period
+function addReadBook(books: Map<string, ReadBook>, book: ReadBook) {
+	const known = books.get(book.id);
+	if (!known || book.firstDate < known.firstDate) {
+		books.set(book.id, book);
+	}
+}
+function firstReadFirst(books: Map<string, ReadBook>) {
+	return [...books.values()]
+		.toSorted((a, b) => a.firstDate.localeCompare(b.firstDate))
+		.map(({ firstDate: _firstDate, ...book }) => book);
+}
 
 function isDateBetween(dateStr: string, fromStr: string, toStr: string) {
 	return dateStr >= fromStr && dateStr <= toStr;
@@ -325,8 +352,11 @@ export class ReadingBookService {
 		const tagDistribution: Record<string, number> = {};
 		const langDistribution: Record<string, number> = {};
 		const authorDistribution: Record<string, any> = {};
+		const readBooks = new Map<string, ReadBook>();
+		// the type, genre and subgenres of each book read
+		const taxonomies = new Map<string, { type: string; genre: string; subgenres: string[] }>();
 		for (let book of books ?? []) {
-			const authors = book.authors.map(({ name }) => name);
+			const authors = book.authors.map(({ entityId }) => entityId);
 			for (let reading of book.readings) {
 				// Status distribution
 				const status =
@@ -341,9 +371,11 @@ export class ReadingBookService {
 				authors.forEach((author) => {
 					if (!authorDistribution[author]) {
 						authorDistribution[author] = {
+							name: book.authors.find(({ entityId }) => entityId === author)!.name,
 							books: 0,
 							chapters: 0,
 							differentDays: new Set(),
+							readBooks: new Map(),
 						};
 					}
 					if (status === "complete") {
@@ -382,9 +414,25 @@ export class ReadingBookService {
 						}
 						langDistribution[reading.language]++;
 
+						const readBook = {
+							id: book.id,
+							title: book.book,
+							cover: book.cover,
+							language: reading.language,
+							status,
+							firstDate: datesThisYear.toSorted()[0],
+						};
+						addReadBook(readBooks, readBook);
+						taxonomies.set(book.id, {
+							type: book.type ?? "",
+							genre: book.genre ?? "",
+							subgenres: book.subgenres,
+						});
+
 						// Group by author
 						authors.forEach((author) => {
 							authorDistribution[author].chapters++;
+							addReadBook(authorDistribution[author].readBooks, readBook);
 							datesThisYear.forEach((date) => {
 								authorDistribution[author].differentDays.add(date);
 							});
@@ -395,6 +443,7 @@ export class ReadingBookService {
 		}
 
 		const streakInfo = getLongestConsecutiveStreak(Array.from(allDates));
+		const pictures = await this.repo.findEntityPictures(Object.keys(authorDistribution));
 
 		return {
 			hasData: Array.isArray(books) && books.length > 0,
@@ -423,12 +472,20 @@ export class ReadingBookService {
 					percent: Math.round((count / totalChapters) * 100),
 				}))
 				.toSorted((a, b) => b.chapters - a.chapters),
+			readingDays: allDates.size,
+			readBooks: firstReadFirst(readBooks),
+			typeDistribution: toBookDistribution([...taxonomies.values()].map(({ type }) => [type])),
+			genreDistribution: toBookDistribution([...taxonomies.values()].map(({ genre }) => [genre])),
+			subgenreDistribution: toBookDistribution([...taxonomies.values()].map(({ subgenres }) => subgenres)),
 			authorDistribution: Object.entries(authorDistribution)
-				.map(([key, values]) => ({
-					name: key,
+				.map(([entityId, values]) => ({
+					entityId,
+					name: values.name,
+					picture: pictures.get(entityId) ?? null,
 					books: values.books,
 					chapters: values.chapters,
 					days: values.differentDays.size,
+					readBooks: firstReadFirst(values.readBooks),
 				}))
 				.toSorted((a, b) => {
 					if (b.books !== a.books) {

@@ -8,6 +8,7 @@ import {
 	median,
 	toBook,
 	toEntries,
+	toBookDistribution,
 	toTaxonomy,
 } from "./book.entity.js";
 
@@ -305,5 +306,22 @@ describe("toTaxonomy", () => {
 			],
 			tags: ["à trier", "dragon", "magie", "slow burn"],
 		});
+	});
+});
+
+describe("toBookDistribution", () => {
+	it("gives the share of the books holding each value, a book counting once per value", () => {
+		expect(toBookDistribution([["Fantasy"], ["Fantasy"], ["Romance"], [""]])).toEqual([
+			{ name: "Fantasy", books: 2, percent: 50 },
+			{ name: "", books: 1, percent: 25 },
+			{ name: "Romance", books: 1, percent: 25 },
+		]);
+	});
+
+	it("counts several values of a book (subgenres), their percents over the books", () => {
+		expect(toBookDistribution([["Epic", "Dark", "Epic"], ["Dark"], []])).toEqual([
+			{ name: "Dark", books: 2, percent: 67 },
+			{ name: "Epic", books: 1, percent: 33 },
+		]);
 	});
 });

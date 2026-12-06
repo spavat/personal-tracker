@@ -139,6 +139,17 @@ export function toTaxonomy(
 	};
 }
 
+// The share of the books holding each value (a book counts once per value), the most held first
+export function toBookDistribution(valuesByBook: string[][]) {
+	const counts = new Map<string, number>();
+	for (const values of valuesByBook) {
+		new Set(values).forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1));
+	}
+	return [...counts]
+		.map(([name, books]) => ({ name, books, percent: Math.round((books / valuesByBook.length) * 100) }))
+		.toSorted((a, b) => b.books - a.books || a.name.localeCompare(b.name));
+}
+
 // Covers are stored as personal-tracker/reading-book/edition/<editionId>.<version>.avif and served through
 // the images proxy; the version changes with each upload, so a replaced cover isn't served from the cache.
 export const COVER_URL_PREFIX = "/images/reading-book/edition/";

@@ -1,13 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Fragment } from "react/jsx-runtime";
 
-import { getReport } from "../../show/api";
+import { yearReportQuery } from "../../show/api";
 
 export default function MiniMusicalReport({ year }: { year: string }) {
-	const { data } = useSuspenseQuery({
-		queryKey: ["performances", "report", year],
-		queryFn: () => getReport(`${year}-01-01`, `${year}-12-31`),
-	});
+	const { data } = useSuspenseQuery(yearReportQuery(year));
 
 	if (!data.hasData) {
 		return <>Aucune donnée.</>;

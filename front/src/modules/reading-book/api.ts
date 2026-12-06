@@ -112,6 +112,13 @@ export async function getReport({ from, to }: { from: string; to: string }) {
 	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/reading-book/reports`, { from, to }));
 }
 
+// the report of a whole year (the reports module: its data and wrapped pages)
+export const yearReportQuery = (year: string) =>
+	queryOptions({
+		queryKey: ["reading", "report", year],
+		queryFn: () => getReport({ from: `${year}-01-01`, to: `${year}-12-31` }),
+	});
+
 export async function saveBook(data: any) {
 	const dataToSend = SaveBookRequestSchema.parse(data);
 	return saveJson<SaveBookResponse>(`${API_BASE_URL}/reading-book/books`, data.id, dataToSend);
