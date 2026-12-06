@@ -30,7 +30,7 @@ export function toLines<E extends Episode>(
 	>;
 }
 
-type LineFields = Omit<EpisodeLine, "id" | "episodeId" | "created">;
+type LineFields = Omit<EpisodeLine, "id" | "episodeId">;
 
 // The episode's part of a line (shared by its views) / the view's part, as the API saves them
 export function toEpisodeBody({
@@ -77,8 +77,8 @@ export function toEpisodeBody({
 		})),
 	};
 }
-export function toViewBody({ date, durationReal, contextTags, comment }: LineFields): SaveViewBodyRequestType {
-	return { date, ...(durationReal ? { duration: durationReal } : {}), contextTags, comment };
+export function toViewBody({ date, durationReal, contextTags, comment, created }: LineFields): SaveViewBodyRequestType {
+	return { date, ...(durationReal ? { duration: durationReal } : {}), contextTags, comment, created };
 }
 export function toCreateEpisodeBody(line: LineFields): CreateEpisodeBodyRequestType {
 	return { ...toEpisodeBody(line), view: toViewBody(line) };

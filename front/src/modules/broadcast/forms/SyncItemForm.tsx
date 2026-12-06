@@ -36,7 +36,7 @@ function toDefaultEpisode(item: SyncItem): Inputs["episode"] {
 		tags: (proposition?.tags ?? []).map((t) => ({ value: t })),
 		contextTags: (proposition?.contextTags ?? []).map((t) => ({ value: t })),
 		ignoredTags: [],
-		created: proposition?.created,
+		created: proposition?.created ?? item.origin.datetime,
 	};
 }
 

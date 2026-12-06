@@ -66,7 +66,7 @@ export type EpisodeFields = Omit<EpisodeDoc, "id" | "views" | "credits" | "cover
 };
 // An imported episode whose cover is to be downloaded
 export type CoverToImport = { episodeId: string; source: string };
-export type ViewFields = Omit<ViewDoc, "id" | "created">;
+export type ViewFields = Omit<ViewDoc, "id">;
 
 interface ProgramListFilters {
 	search: string;
@@ -191,6 +191,7 @@ function viewColumns(fields: ViewFields) {
 		duration: fields.duration ?? null,
 		contextTags: fields.contextTags ?? [],
 		comment: fields.comment || null,
+		...(fields.created ? { createdAt: fields.created } : {}),
 	};
 }
 

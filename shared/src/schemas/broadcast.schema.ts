@@ -239,7 +239,7 @@ export const SaveEpisodeBodyRequestSchema = EpisodeSchema.omit({
 });
 export type SaveEpisodeBodyRequestType = z.infer<typeof SaveEpisodeBodyRequestSchema>;
 // POST /programs/:programId/episodes/:episodeId/views, PUT …/views/:viewId
-export const SaveViewBodyRequestSchema = ViewSchema.omit({ id: true, created: true });
+export const SaveViewBodyRequestSchema = ViewSchema.omit({ id: true });
 export type SaveViewBodyRequestType = z.infer<typeof SaveViewBodyRequestSchema>;
 // POST /programs/:programId/episodes: the episode with its first view, or put on the watchlist (status planned).
 // An episode of the program with the same externalId gets the view (a relistening) or the status instead.
