@@ -45,6 +45,10 @@ export function episodeCoverUrl(episodeId: string, key: string | null) {
 	return key ? `${EPISODE_COVER_URL_PREFIX}${episodeId}?v=${key.split("/").at(-1)!.split(".")[0]}` : undefined;
 }
 
+// A program's profile or banner, served through the images proxy route
+export const programImageUrl = (programId: string, kind: "profile" | "banner") =>
+	`/images/broadcast/${programId}.${kind}`;
+
 // A program as the API answers it: `author` and `network` are the names of its credits joined with " && "
 export interface ProgramDoc {
 	id: string;

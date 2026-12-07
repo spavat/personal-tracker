@@ -463,6 +463,40 @@ export const StatsArrayResponseSchema = z.object({
 export type StatsArrayResponse = z.infer<typeof StatsArrayResponseSchema>;
 
 //
+// REPORT (a year's wrapped)
+//
+// Request
+export const ReportRequestSchema = PeriodQSSchema;
+// Response
+const TimeShareSchema = z.object({ name: z.string(), minutes: z.number(), percent: z.number() });
+export const ReportResponseSchema = z.object({
+	summary: z.object({
+		minutes: z.number(),
+		episodes: z.number(),
+		programs: z.number(),
+		newPrograms: z.number(),
+		days: z.number(),
+	}),
+	// "" = programs without a type
+	typeDistribution: z.array(TimeShareSchema),
+	// root tags ("musique:news" → "musique"), a percent of the total time each
+	tagDistribution: z.array(TimeShareSchema),
+	monthDistribution: z.array(z.object({ month: z.number(), minutes: z.number() })),
+	// by time, the most first
+	programs: z.array(
+		z.object({
+			id: z.string(),
+			name: z.string(),
+			profile: z.string().nullable(),
+			minutes: z.number(),
+			episodes: z.number(),
+			isNew: z.boolean(),
+		}),
+	),
+});
+export type ReportResponse = z.infer<typeof ReportResponseSchema>;
+
+//
 // REVIEW (episodes without any tag)
 //
 // Response

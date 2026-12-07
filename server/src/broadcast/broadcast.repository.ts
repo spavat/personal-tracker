@@ -19,6 +19,7 @@ import {
 	isNotNull,
 	isNull,
 	lte,
+	min,
 	ne,
 	notInArray,
 	or,
@@ -1082,6 +1083,18 @@ export class BroadcastRepository {
 	// Same filtering as findEpisodesInRange
 	findStatsRaw(period: Period = {}) {
 		return this.findEpisodesInRange(period);
+	}
+
+	// The date of each program's first view ever (the year report tells the new programs from it)
+	async findFirstViewDates(programIds: string[]) {
+		if (!programIds.length) return new Map<string, string>();
+		const rows = await this.db
+			.select({ programId: broadcastEpisode.programId, date: min(broadcastView.date) })
+			.from(broadcastView)
+			.innerJoin(broadcastEpisode, eq(broadcastEpisode.id, broadcastView.episodeId))
+			.where(inArray(broadcastEpisode.programId, programIds))
+			.groupBy(broadcastEpisode.programId);
+		return new Map(rows.map(({ programId, date }) => [programId, date!]));
 	}
 
 	private async isEpisodeOf(db: Tx | Drizzle, programId: string, episodeId: string) {

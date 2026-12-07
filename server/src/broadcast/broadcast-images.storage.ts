@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 
 import { fetchImageBuffer, type ImageSize, processImage } from "../storage/image.utils.js";
 import { ObjectStorage } from "../storage/object-storage.js";
-import { EPISODE_COVER_URL_PREFIX, episodeCoverKey } from "./broadcast.entity.js";
+import { EPISODE_COVER_URL_PREFIX, episodeCoverKey, programImageUrl } from "./broadcast.entity.js";
 
 const BROADCAST_IMAGE_SIZE = {
 	profile: { width: 200, height: 200 },
@@ -62,8 +62,8 @@ export class BroadcastImagesStorage {
 		if (!item.id) return item;
 		return {
 			...item,
-			...(item.profile ? { profile: `/images/broadcast/${item.id}.profile` } : {}),
-			...(item.banner ? { banner: `/images/broadcast/${item.id}.banner` } : {}),
+			...(item.profile ? { profile: programImageUrl(item.id, "profile") } : {}),
+			...(item.banner ? { banner: programImageUrl(item.id, "banner") } : {}),
 		};
 	}
 }

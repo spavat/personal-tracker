@@ -92,9 +92,62 @@ test.describe("Reports - Wrapped", () => {
 		}
 	});
 
+	test("the broadcast posts sum up the year's time, and the 3 download as 1080×1350 PNGs", async ({ page }) => {
+		// Mock Tube heard in 2025 already: not new in 2026
+		await queryDb(
+			`INSERT INTO broadcast.view (episode_id, date) VALUES ('5a00bdfc-ac2b-4129-8eb5-23a6dbd54e37', '2025-06-01')`,
+		);
+		try {
+			await page.goto("/reports/wrapped/2026");
+
+			// 2026: Tour de France 250 min, Mock Podcast 40 + 30 (watched), The Great Show 2 × 30, Mock Tube 20 + 15
+			const summary = page.locator(".broadcast-summary");
+			await expect(summary.locator(".key-figure").first()).toHaveText("7heures");
+			await expect(summary.locator(".key-figure").nth(1)).toHaveText("7épisodes");
+			await expect(summary.locator(".key-figure").nth(2)).toHaveText("4émissionsdont 3 nouvelles");
+			await expect(summary.locator(".shares-legend")).toHaveText(
+				"Télévision 60 %Podcast 17 %Sans type 14 %YouTube 8 %",
+			);
+			await expect(summary.locator(".months h3")).toHaveText("Par mois · pic en juillet");
+			await expect(summary.locator(".month-bar.busiest")).toHaveCount(1);
+			await expect(summary.locator(".bar-row")).toHaveText(["Sport60 %", "Science17 %", "Tech8 %", "Tuto4 %"]);
+
+			// no picture in the seed: their names
+			const posts = page.locator(".theme-broadcast.posters-post");
+			await expect(posts.first()).toContainText("Top émissions");
+			await expect(posts.first().locator(".cover")).toHaveText([
+				"Tour de France",
+				"Mock Podcast",
+				"The Great Show",
+				"Mock Tube",
+			]);
+			await expect(posts.first().locator(".rank-badge")).toHaveText(["#1", "#2", "#3", "#4"]);
+			await expect(posts.first().locator(".count-badge")).toHaveText(["4 h", "1 h", "1 h", "35 min"]);
+			await expect(posts.nth(1)).toContainText("Découvertes");
+			await expect(posts.nth(1).locator(".cover")).toHaveText([
+				"Tour de France",
+				"Mock Podcast",
+				"The Great Show",
+			]);
+
+			const broadcastPosts = page.locator(".wrapped-posts").filter({ has: page.locator(".theme-broadcast") });
+			for (const [index, frame] of (await broadcastPosts.locator(".wrapped-post-frame").all()).entries()) {
+				const downloading = page.waitForEvent("download");
+				await frame.getByRole("button", { name: "Télécharger" }).click();
+				const download = await downloading;
+				expect(download.suggestedFilename()).toBe(`wrapped-2026-emissions-${index + 1}.png`);
+				const path = test.info().outputPath(download.suggestedFilename());
+				await download.saveAs(path);
+				expect(await pngSize(path)).toEqual({ width: 1080, height: 1350 });
+			}
+		} finally {
+			await resetDb();
+		}
+	});
+
 	test("the button at the bottom downloads every post of the page", async ({ page }) => {
 		await page.goto("/reports/wrapped/2026");
-		await expect(page.locator(".wrapped-post")).toHaveCount(6);
+		await expect(page.locator(".wrapped-post")).toHaveCount(9);
 
 		const names: string[] = [];
 		page.on("download", (download) => names.push(download.suggestedFilename()));
@@ -109,13 +162,17 @@ test.describe("Reports - Wrapped", () => {
 				"wrapped-2026-spectacles-1.png",
 				"wrapped-2026-spectacles-2.png",
 				"wrapped-2026-spectacles-3.png",
+				"wrapped-2026-emissions-1.png",
+				"wrapped-2026-emissions-2.png",
+				"wrapped-2026-emissions-3.png",
 			]);
 		await expect(page.getByRole("button", { name: "Télécharger tous les posts" })).toBeEnabled();
 	});
 
-	test("a year without reading or show says so", async ({ page }) => {
+	test("a year without reading, show or broadcast says so", async ({ page }) => {
 		await page.goto("/reports/wrapped/2010");
 		await expect(page.getByText("Aucune lecture en 2010.")).toBeVisible();
 		await expect(page.getByText("Aucun spectacle en 2010.")).toBeVisible();
+		await expect(page.getByText("Aucune émission en 2010.")).toBeVisible();
 	});
 });

@@ -140,6 +140,7 @@ describe("BroadcastModule controllers", () => {
 			"/broadcast/review",
 			"/broadcast/sync",
 			"/broadcast/credit-labels",
+			"/broadcast/stats/report?from=2024-01-01&to=2024-12-31",
 		]) {
 			expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(401);
 		}

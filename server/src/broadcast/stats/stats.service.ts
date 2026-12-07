@@ -3,7 +3,7 @@ import type { z } from "zod";
 
 import { Injectable, Logger } from "@nestjs/common";
 
-import { getEpisodeTags, sortByDuration, viewDuration, viewsOf } from "../broadcast.entity.js";
+import { getEpisodeTags, programImageUrl, sortByDuration, viewDuration, viewsOf } from "../broadcast.entity.js";
 import { BroadcastRepository } from "../broadcast.repository.js";
 
 export type StatsQuery = z.infer<typeof StatsRequestSchema>;
@@ -54,6 +54,63 @@ export class StatsService {
 			tags: Object.values(byTag)
 				.map((tag) => ({ ...tag, details: Object.values(tag.details).toSorted(sortByDuration) }))
 				.toSorted(sortByDuration),
+		};
+	}
+
+	// A year's wrapped: the time over the period's views, by type, root tag, month and program
+	async report({ from, to }: StatsQuery) {
+		this.logger.log("report");
+		const programs = await this.repo.findStatsRaw({ from, to });
+		const firstViews = await this.repo.findFirstViewDates(programs.map(({ id }) => id));
+
+		const byType = new Map<string, number>();
+		const byTag = new Map<string, number>();
+		const byMonth = Array.from({ length: 12 }, () => 0);
+		const days = new Set<string>();
+		let minutes = 0;
+		let episodes = 0;
+		const byProgram = programs.map((program) => {
+			let programMinutes = 0;
+			const views = viewsOf(program.episodes);
+			for (const { episode, view } of views) {
+				const duration = viewDuration(episode, view);
+				programMinutes += duration;
+				days.add(view.date);
+				byMonth[Number(view.date.slice(5, 7)) - 1] += duration;
+				// "musique:news" and "musique:talk" on one view count once for "musique"
+				for (const root of new Set(getEpisodeTags(program.tags, episode).map((tag) => tag.split(":")[0]))) {
+					byTag.set(root, (byTag.get(root) ?? 0) + duration);
+				}
+			}
+			minutes += programMinutes;
+			episodes += views.length;
+			byType.set(program.type ?? "", (byType.get(program.type ?? "") ?? 0) + programMinutes);
+			return {
+				id: program.id,
+				name: program.shortName || program.name,
+				profile: program.profile ? programImageUrl(program.id, "profile") : null,
+				minutes: programMinutes,
+				episodes: views.length,
+				isNew: (firstViews.get(program.id) ?? from) >= from,
+			};
+		});
+
+		const toShares = (times: Map<string, number>) =>
+			[...times]
+				.map(([name, time]) => ({ name, minutes: time, percent: Math.round((time / (minutes || 1)) * 100) }))
+				.toSorted((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name));
+		return {
+			summary: {
+				minutes,
+				episodes,
+				programs: programs.length,
+				newPrograms: byProgram.filter(({ isNew }) => isNew).length,
+				days: days.size,
+			},
+			typeDistribution: toShares(byType),
+			tagDistribution: toShares(byTag),
+			monthDistribution: byMonth.map((time, index) => ({ month: index + 1, minutes: time })),
+			programs: byProgram.toSorted((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name)),
 		};
 	}
 

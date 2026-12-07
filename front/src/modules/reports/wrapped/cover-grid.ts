@@ -7,14 +7,14 @@ export const GAP = 16;
 // a book cover or a show poster: 2:3
 export const COVER_RATIO = 1.5;
 
-// the fewest columns that fit all the covers in the grid: the biggest covers
-export function coverWidth(count: number) {
+// the fewest columns that fit all the covers in the grid: the biggest covers (ratio = height / width)
+export function coverWidth(count: number, ratio = COVER_RATIO) {
 	for (let columns = 1; columns <= count; columns++) {
 		const width = (GRID_WIDTH - (columns - 1) * GAP) / columns;
 		const rows = Math.ceil(count / columns);
-		if (rows * width * COVER_RATIO + (rows - 1) * GAP <= GRID_HEIGHT) {
+		if (rows * width * ratio + (rows - 1) * GAP <= GRID_HEIGHT) {
 			return Math.floor(width);
 		}
 	}
-	return Math.floor(Math.min(GRID_WIDTH, GRID_HEIGHT / COVER_RATIO));
+	return Math.floor(Math.min(GRID_WIDTH, GRID_HEIGHT / ratio));
 }

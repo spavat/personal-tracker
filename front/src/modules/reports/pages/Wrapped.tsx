@@ -6,6 +6,7 @@ import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import PageTitle from "../../../components/layout/PageTitle";
 import { WidgetBoundary } from "../../../components/status/WidgetBoundary";
 import BookWrapped from "../wrapped/BookWrapped";
+import BroadcastWrapped from "../wrapped/BroadcastWrapped";
 import ShowWrapped from "../wrapped/ShowWrapped";
 import { downloadPost } from "../wrapped/WrappedPost.utils";
 
@@ -53,6 +54,11 @@ export default function Wrapped({ year }: { year: string }) {
 				<h2>Spectacles</h2>
 				<WidgetBoundary>
 					<ShowWrapped year={year} />
+				</WidgetBoundary>
+
+				<h2>Émissions</h2>
+				<WidgetBoundary>
+					<BroadcastWrapped year={year} />
 				</WidgetBoundary>
 			</div>
 

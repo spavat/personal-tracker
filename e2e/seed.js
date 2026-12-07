@@ -1652,8 +1652,16 @@ async function resetDb() {
 			const { rows } = await conn.query(
 				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'reading', 'broadcast')",
 			);
-			// One statement for every table, so foreign keys between them don't get in the way
-			await conn.query(`TRUNCATE ${rows.map((r) => r.name).join(", ")}`);
+			// One statement for every table, so foreign keys between them don't get in the way.
+			// A request of the still-open page can deadlock with it (40P01): Postgres cancels one side, retry.
+			for (let attempt = 1; ; attempt++) {
+				try {
+					await conn.query(`TRUNCATE ${rows.map((r) => r.name).join(", ")}`);
+					break;
+				} catch (error) {
+					if (error.code !== "40P01" || attempt === 3) throw error;
+				}
+			}
 			await seedPostgres(conn);
 			await conn.end();
 		})(),

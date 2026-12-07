@@ -45,6 +45,10 @@
 			&.theme-show {
 				background: linear-gradient(160deg, #1c0a10 0%, #5b0f1d 50%, #b91c1c 130%);
 			}
+			/* night radio blue */
+			&.theme-broadcast {
+				background: linear-gradient(160deg, #04131f 0%, #0b3a53 50%, #0e7490 130%);
+			}
 
 			header {
 				display: flex;
@@ -200,8 +204,69 @@
 				}
 			}
 
+			/* broadcast post 1: the hours on their own line, the episodes and the programs below */
+			&.broadcast-summary {
+				gap: 28px;
+				.broadcast-figures {
+					display: flex;
+					flex-direction: column;
+					gap: 16px;
+					> .key-figure .big-number {
+						font-size: 140px;
+					}
+					.secondary .big-number {
+						font-size: 100px;
+					}
+				}
+				.distributions {
+					margin-top: 0;
+				}
+			}
+			.months {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+			.month-bars {
+				display: flex;
+				gap: 14px;
+				height: 120px;
+				.month {
+					flex: 1;
+					display: flex;
+					flex-direction: column;
+					gap: 8px;
+				}
+				.month-track {
+					flex: 1;
+					display: flex;
+					align-items: flex-end;
+				}
+				.month-bar {
+					width: 100%;
+					min-height: 4px;
+					border-radius: 6px 6px 0 0;
+					background: rgb(255 255 255 / 30%);
+					&.busiest {
+						background: #fbbf24;
+					}
+				}
+				.month-label {
+					font-size: 24px;
+					text-align: center;
+					opacity: 0.8;
+				}
+			}
+			.more-programs {
+				margin: 0;
+				font-size: 36px;
+				font-weight: 700;
+				text-align: center;
+			}
+
 			/* a single ranking: the whole width, its rows in 2 columns */
-			&.show-summary .distributions {
+			&.show-summary .distributions,
+			&.broadcast-summary .distributions {
 				grid-template-columns: 1fr;
 				.distribution {
 					display: grid;
@@ -257,6 +322,7 @@
 					font-size: 0.8em;
 					font-weight: 800;
 					line-height: 1.1;
+					white-space: nowrap;
 					color: #2b1055;
 					background: #fbbf24;
 					box-shadow: 0 2px 6px rgb(0 0 0 / 40%);

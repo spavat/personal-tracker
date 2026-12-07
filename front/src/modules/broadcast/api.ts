@@ -1,5 +1,6 @@
 import {
 	EntityBroadcastResponse,
+	ReportResponse,
 	Program,
 	ProgramSummaryItem,
 	ExtractedData,
@@ -119,6 +120,16 @@ export const broadcastStats: YearQueryConfig<StatsArrayResponse> = {
 	queryKey: ["programs", "stats"],
 	queryFn: getStatsYear,
 };
+
+// the report of a whole year (the reports module's wrapped)
+export const yearReportQuery = (year: string) =>
+	queryOptions({
+		queryKey: ["programs", "report", year],
+		queryFn: () =>
+			fetchJson<ReportResponse>(
+				withQuery(`${API_BASE_URL}/broadcast/stats/report`, { from: `${year}-01-01`, to: `${year}-12-31` }),
+			),
+	});
 
 // Episodes without any tag (key under ["programs"]: refreshed on every save)
 async function getReview() {
