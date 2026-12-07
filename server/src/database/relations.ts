@@ -351,4 +351,91 @@ export const relations = defineRelations(schema, (r) => ({
 			to: r.broadcastEpisode.id,
 		}),
 	},
+	comicWork: {
+		contributors: r.many.comicWorkContributor({
+			from: r.comicWork.id,
+			to: r.comicWorkContributor.workId,
+		}),
+		publisher: r.one.coreEntity({
+			from: r.comicWork.publisherId,
+			to: r.coreEntity.id,
+		}),
+		editions: r.many.comicEdition({
+			from: r.comicWork.id,
+			to: r.comicEdition.workId,
+		}),
+		// the series the work is directly in
+		series: r.many.comicSeriesItem({
+			from: r.comicWork.id,
+			to: r.comicSeriesItem.workId,
+		}),
+	},
+	comicWorkContributor: {
+		work: r.one.comicWork({
+			from: r.comicWorkContributor.workId,
+			to: r.comicWork.id,
+		}),
+		entity: r.one.coreEntity({
+			from: r.comicWorkContributor.entityId,
+			to: r.coreEntity.id,
+		}),
+	},
+	comicEdition: {
+		work: r.one.comicWork({
+			from: r.comicEdition.workId,
+			to: r.comicWork.id,
+		}),
+		contributors: r.many.comicEditionContributor({
+			from: r.comicEdition.id,
+			to: r.comicEditionContributor.editionId,
+		}),
+		publisher: r.one.coreEntity({
+			from: r.comicEdition.publisherId,
+			to: r.coreEntity.id,
+		}),
+		readings: r.many.comicReading({
+			from: r.comicEdition.id,
+			to: r.comicReading.editionId,
+		}),
+	},
+	comicEditionContributor: {
+		edition: r.one.comicEdition({
+			from: r.comicEditionContributor.editionId,
+			to: r.comicEdition.id,
+		}),
+		entity: r.one.coreEntity({
+			from: r.comicEditionContributor.entityId,
+			to: r.coreEntity.id,
+		}),
+	},
+	comicReading: {
+		edition: r.one.comicEdition({
+			from: r.comicReading.editionId,
+			to: r.comicEdition.id,
+		}),
+	},
+	comicSeries: {
+		items: r.many.comicSeriesItem({
+			from: r.comicSeries.id,
+			to: r.comicSeriesItem.seriesId,
+		}),
+		parentItems: r.many.comicSeriesItem({
+			from: r.comicSeries.id,
+			to: r.comicSeriesItem.childSeriesId,
+		}),
+	},
+	comicSeriesItem: {
+		series: r.one.comicSeries({
+			from: r.comicSeriesItem.seriesId,
+			to: r.comicSeries.id,
+		}),
+		work: r.one.comicWork({
+			from: r.comicSeriesItem.workId,
+			to: r.comicWork.id,
+		}),
+		childSeries: r.one.comicSeries({
+			from: r.comicSeriesItem.childSeriesId,
+			to: r.comicSeries.id,
+		}),
+	},
 }));

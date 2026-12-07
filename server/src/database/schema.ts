@@ -400,6 +400,8 @@ export const coreNodeType = core.enum("node_type", [
 	"show_work",
 	"show_spectacle",
 	"show_place",
+	"comic_work",
+	"comic_series",
 ]);
 
 export const coreNode = core.table("node", {
@@ -857,4 +859,152 @@ export const broadcastView = broadcast.table(
 			.notNull(),
 	},
 	(table) => [index().on(table.episodeId), index().on(table.date)],
+);
+
+// Comic (manga, US comics, bandes dessinées, webtoons): a work has editions (language, publisher, format…), and each
+// reading is one unit (volume, chapter, issue, episode) read on a day on an edition. See .scratch/comic/spec.md
+export const comic = snakeCase.schema("comic");
+
+export const comicKind = comic.enum("kind", ["manga", "comic", "bd", "webtoon"]);
+// the manga readership: only a manga has one
+export const comicDemographic = comic.enum("demographic", ["shonen", "seinen", "shojo", "josei", "kodomo"]);
+export const comicStatus = comic.enum("status", ["in-progress", "complete", "abandoned"]);
+
+export const comicWork = comic.table(
+	"work",
+	{
+		id: uuid()
+			.primaryKey()
+			.references(() => coreNode.id, { onDelete: "cascade" }),
+		kind: comicKind().notNull(),
+		title: text().notNull(),
+		// another known title (the English one of a manga…)
+		altTitle: text(),
+		demographic: comicDemographic(),
+		genres: text().array().default([]).notNull(),
+		status: comicStatus().notNull(),
+		// the original publisher (Shūeisha, Marvel, Dupuis): an organization entity
+		publisherId: uuid().references(() => coreEntity.id),
+		links: jsonb().$type<{ name: string; url: string }[]>().default([]).notNull(),
+	},
+	(table) => [
+		index().on(table.publisherId),
+		check("work_demographic_manga_check", sql`${table.demographic} is null or ${table.kind} = 'manga'`),
+	],
+);
+
+export const comicWorkContributorRole = comic.enum("work_contributor_role", ["author", "writer", "artist", "colorist"]);
+
+export const comicWorkContributor = comic.table(
+	"work_contributor",
+	{
+		workId: uuid()
+			.notNull()
+			.references(() => comicWork.id, { onDelete: "cascade" }),
+		entityId: uuid()
+			.notNull()
+			.references(() => coreEntity.id),
+		role: comicWorkContributorRole().notNull(),
+		// name printed on this work when it differs from the entity's (pseudonym…)
+		creditedAs: text(),
+		order: integer().default(0).notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.workId, table.entityId, table.role] }), index().on(table.entityId)],
+);
+
+export const comicEditionFormat = comic.enum("edition_format", ["print", "digital", "scan"]);
+
+export const comicEdition = comic.table(
+	"edition",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		workId: uuid()
+			.notNull()
+			.references(() => comicWork.id, { onDelete: "cascade" }),
+		// localized title, falls back to the work's
+		title: text(),
+		// "Perfect Edition", "Édition originale"
+		name: text(),
+		language: text().notNull(),
+		// the publisher read (Glénat, Panini Comics): an organization entity
+		publisherId: uuid().references(() => coreEntity.id),
+		format: comicEditionFormat(),
+		// MangaPlus, Izneo, Webtoon…
+		platform: text(),
+		createdAt: timestamp().defaultNow().notNull(),
+	},
+	(table) => [index().on(table.workId), index().on(table.publisherId)],
+);
+
+export const comicEditionContributorRole = comic.enum("edition_contributor_role", ["translator"]);
+
+export const comicEditionContributor = comic.table(
+	"edition_contributor",
+	{
+		editionId: uuid()
+			.notNull()
+			.references(() => comicEdition.id, { onDelete: "cascade" }),
+		entityId: uuid()
+			.notNull()
+			.references(() => coreEntity.id),
+		role: comicEditionContributorRole().notNull(),
+		creditedAs: text(),
+		order: integer().default(0).notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.editionId, table.entityId, table.role] }), index().on(table.entityId)],
+);
+
+export const comicReadingUnit = comic.enum("reading_unit", ["volume", "chapter", "issue", "episode"]);
+
+// One unit read on a day
+export const comicReading = comic.table(
+	"reading",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		editionId: uuid()
+			.notNull()
+			.references(() => comicEdition.id, { onDelete: "cascade" }),
+		unit: comicReadingUnit().notNull(),
+		// "01", "1180", "One-shot"
+		number: text().notNull(),
+		title: text(),
+		date: date().notNull(),
+		tags: text().array().default([]).notNull(),
+		createdAt: localTimestamp()
+			.default(sql`now()`)
+			.notNull(),
+	},
+	(table) => [index().on(table.editionId), index().on(table.date)],
+);
+
+export const comicSeries = comic.table("series", {
+	id: uuid()
+		.primaryKey()
+		.references(() => coreNode.id, { onDelete: "cascade" }),
+	title: text().notNull(),
+});
+
+// What a series holds, in order: works and sub-series (as book.series_item)
+export const comicSeriesItem = comic.table(
+	"series_item",
+	{
+		seriesId: uuid()
+			.notNull()
+			.references(() => comicSeries.id, { onDelete: "cascade" }),
+		// order within this level, rewritten 1..n on save
+		position: integer().notNull(),
+		// the only displayed value of this level: "2", "Colored"…
+		positionLabel: text(),
+		workId: uuid().references(() => comicWork.id, { onDelete: "cascade" }),
+		childSeriesId: uuid().references((): AnyPgColumn => comicSeries.id, { onDelete: "cascade" }),
+	},
+	(table) => [
+		primaryKey({ columns: [table.seriesId, table.position] }),
+		unique("series_item_series_id_work_id_key").on(table.seriesId, table.workId),
+		unique("series_item_series_id_child_series_id_key").on(table.seriesId, table.childSeriesId),
+		index().on(table.workId),
+		index().on(table.childSeriesId),
+		// a work or a sub-series
+		check("series_item_one_kind_check", sql`num_nonnulls(${table.workId}, ${table.childSeriesId}) = 1`),
+	],
 );
