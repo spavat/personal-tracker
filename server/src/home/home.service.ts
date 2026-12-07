@@ -1,16 +1,16 @@
+import type { BookOverview } from "@personal-tracker/shared/book";
 import type { Program } from "@personal-tracker/shared/broadcast";
 import type { GameWithOverview } from "@personal-tracker/shared/game";
-import type { BookOverview } from "@personal-tracker/shared/reading-book";
 import type { MangaOverview } from "@personal-tracker/shared/reading-manga";
 
 import { Injectable, Logger } from "@nestjs/common";
 
+import { BookRepository } from "../book/book.repository.js";
 import { BroadcastImagesStorage } from "../broadcast/broadcast-images.storage.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
 import { GameImagesStorage } from "../game/game-images.storage.js";
 import { GameRepository } from "../game/game.repository.js";
 import { MusicRepository } from "../music/music.repository.js";
-import { BookRepository } from "../reading-book/book.repository.js";
 import { ReadingMangaRepository } from "../reading-manga/reading-manga.repository.js";
 import { toPerformanceView } from "../show/performances/performance.entity.js";
 import { PerformancesRepository } from "../show/performances/performances.repository.js";
@@ -85,7 +85,7 @@ export class HomeService {
 			})),
 			broadcast: (programs ?? []).map((program) => this.broadcastImages.resolveImages(program as Program)),
 			"reading-manga": (mangas ?? []).filter((manga) => manga.lastReadingDate) as MangaOverview[],
-			"reading-book": (books ?? []).filter((book) => book.lastReadDate) as BookOverview[],
+			book: (books ?? []).filter((book) => book.lastReadDate) as BookOverview[],
 		};
 	}
 }

@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { readStoredValue } from "../../../hooks/stored-value";
+import { entityBooksQuery } from "../../../modules/book/api";
 import { entityBroadcastQuery } from "../../../modules/broadcast/api";
 import { entityDetailsQuery } from "../../../modules/entities/api";
 import { GROUP_BY_SPECTACLE_KEY } from "../../../modules/entities/constants";
 import EntityDetails from "../../../modules/entities/pages/EntityDetails";
-import { entityBooksQuery } from "../../../modules/reading-book/api";
 import { artistDetailsQuery } from "../../../modules/show/api";
 
 export const Route = createFileRoute("/entities/$entityId/_details")({

@@ -23,7 +23,7 @@ type EntityFormData = {
 	urls: { value: string }[];
 };
 
-// The fields of the show artist and reading-book author forms, and the kind: another kind moves the entity to it
+// The fields of the show artist and book author forms, and the kind: another kind moves the entity to it
 // (its credits are kept, the fields specific to its former kind are lost)
 export default function EntityModalForm({ entityId, returnTo }: { entityId: string; returnTo: string }) {
 	const navigate = useNavigate();

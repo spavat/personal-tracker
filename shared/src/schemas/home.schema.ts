@@ -1,8 +1,8 @@
 import * as z from "zod";
 
+import type { BookOverview } from "./book.schema";
 import type { Program } from "./broadcast.schema";
 import type { Game, GameWithOverview } from "./game.schema";
-import type { BookOverview } from "./reading-book.schema";
 import type { MangaOverview } from "./reading-manga.schema";
 import type { PerformanceView } from "./show.schema";
 
@@ -27,6 +27,6 @@ export const GetLatestResponseSchema = z.object({
 	// the programs of the latest episodes, each with only those episodes
 	broadcast: z.array(z.custom<Program>()),
 	"reading-manga": z.array(z.custom<MangaOverview>()),
-	"reading-book": z.array(z.custom<BookOverview>()),
+	book: z.array(z.custom<BookOverview>()),
 });
 export type GetLatestResponse = z.infer<typeof GetLatestResponseSchema>;

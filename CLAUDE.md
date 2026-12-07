@@ -80,7 +80,7 @@ This project is an npm workspaces monorepo splitted into 4 packages:
 - shared: Mostly zod schemas (and typescript type) which can be used by both front & server.
 - e2e: Playwright end-to-end tests.
 
-The app is organised by domain (broadcast, calendar, context-tags, game, lifespan, money, music, reading-book, reading-manga, show, sport); each domain has a matching folder in `server/src/`, `front/src/modules/`, `front/src/routes/` and a `shared/src/schemas/<domain>.schema.ts`.
+The app is organised by domain (book, broadcast, calendar, context-tags, game, lifespan, money, music, reading-manga, show, sport); each domain has a matching folder in `server/src/`, `front/src/modules/`, `front/src/routes/` and a `shared/src/schemas/<domain>.schema.ts`.
 
 ## Commands
 
@@ -109,7 +109,7 @@ Backend of the application. Query the databases (mongoDB and PostgreSQL).
 - Validation with the shared zod schemas: `@Body({ schema })`, `@Query({ schema })`, `@Param({ schema })`; responses with `@SerializeOptions({ schema })` (an array route takes `Schema.element`: arrays are checked item by item).
 - Background jobs: `@Cron()` methods (`@nestjs/schedule`), e.g. `src/game/sync/game-sync.job.ts` (daily 04:00 store playtime sync, `GAME_SYNC_SCHEDULER=off` disables it). The job only decides when to run; the logic stays in the domain.
 - Two databases side by side. The domains move one by one from MongoDB to PostgreSQL (connected domains project, `.scratch/connected-domains/spec.md`), so the lists below may be out of date: check which token (`DRIZZLE` or `MONGO_DB`) the domain's repositories inject.
-    - PostgreSQL through Drizzle (`DRIZZLE` token, schema in `src/database/schema.ts`, relations in `src/database/relations.ts`): currently `money`, `show`, `reading-book`, `broadcast` (except its sync state) and the core entities (`entities/`).
+    - PostgreSQL through Drizzle (`DRIZZLE` token, schema in `src/database/schema.ts`, relations in `src/database/relations.ts`): currently `money`, `show`, `book`, `broadcast` (except its sync state) and the core entities (`entities/`).
     - MongoDB (`MONGO_DB` token, native driver, no ORM): all other domains, and `broadcast/sync/`.
     - Files (GPX, thumbnails, images) are stored in S3-compatible Garage (`src/storage/`, `ObjectStorage`).
 - Env: validated by `src/config/env.schema.ts` (zod) at startup; read through `ConfigService<Env, true>`.

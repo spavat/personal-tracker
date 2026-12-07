@@ -50,10 +50,7 @@ export default defineConfig({
 				import.meta.dirname,
 				"../shared/src/schemas/music.schema.ts",
 			),
-			"@personal-tracker/shared/reading-book": path.resolve(
-				import.meta.dirname,
-				"../shared/src/schemas/reading-book.schema.ts",
-			),
+			"@personal-tracker/shared/book": path.resolve(import.meta.dirname, "../shared/src/schemas/book.schema.ts"),
 			"@personal-tracker/shared/reading-manga": path.resolve(
 				import.meta.dirname,
 				"../shared/src/schemas/reading-manga.schema.ts",

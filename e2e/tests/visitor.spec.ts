@@ -193,7 +193,7 @@ test.describe("anonymous visitor", () => {
 					[publicEpisode, privateEpisode, alice.id],
 				);
 
-				await page.goto(`/reading-book/book/${alice.id}`);
+				await page.goto(`/book/book/${alice.id}`);
 				await expect(page.locator(".node-links li")).toHaveCount(1);
 				await expect(page.locator(".node-links li")).toContainText("sujet");
 				expect((await request.get(`${API}/nodes/${privateEpisode}/links`)).status()).toBe(404);
@@ -314,20 +314,20 @@ test.describe("anonymous visitor", () => {
 		test("history and list without add buttons", async ({ page }) => {
 			await page.goto("/");
 			await page.getByRole("link", { name: "Livre" }).click();
-			await expect(page).toHaveURL(/\/reading-book\/history\/\d{4}$/);
+			await expect(page).toHaveURL(/\/book\/history\/\d{4}$/);
 
-			await page.goto("/reading-book/history/2026");
+			await page.goto("/book/history/2026");
 			await expect(page.getByRole("link", { name: alice.book })).toBeVisible();
 			await expect(page.getByRole("button", { name: "Ajouter un livre" })).toHaveCount(0);
 
-			await page.goto("/reading-book/list");
+			await page.goto("/book/list");
 			await expect(page.getByRole("link", { name: alice.book })).toBeVisible();
 			await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
 			await expect(page.getByRole("button", { name: "Ajouter un livre" })).toHaveCount(0);
 		});
 
 		test("details without edit buttons", async ({ page }) => {
-			await page.goto(`/reading-book/book/${alice.id}`);
+			await page.goto(`/book/book/${alice.id}`);
 			await expect(page.getByRole("heading", { name: alice.book })).toBeVisible();
 			await expect(page.getByText("Statut : complete")).toBeVisible();
 			await expect(page.getByTitle("Modifier")).toHaveCount(0);
@@ -337,12 +337,12 @@ test.describe("anonymous visitor", () => {
 
 		test.describe("in-progress reading", () => {
 			test.beforeEach(() =>
-				queryDb("UPDATE reading.reading SET status = 'in-progress' WHERE id = $1", [ALICE_READING_ID]),
+				queryDb("UPDATE book.reading SET status = 'in-progress' WHERE id = $1", [ALICE_READING_ID]),
 			);
 			test.afterEach(resetDb);
 
 			test("is shown read only", async ({ page }) => {
-				await page.goto(`/reading-book/book/${alice.id}`);
+				await page.goto(`/book/book/${alice.id}`);
 				await expect(page.getByText("Statut : in-progress")).toBeVisible();
 				await expect(page.getByText("I: Down the Rabbit-Hole : 05/02/2026")).toBeVisible();
 				await expect(page.getByRole("combobox")).toHaveCount(0);
@@ -358,29 +358,29 @@ test.describe("anonymous visitor", () => {
 				await queryDb("INSERT INTO core.node (id, type, label) VALUES ($1, 'book_series', 'Wonderland')", [
 					SERIES_ID,
 				]);
-				await queryDb("INSERT INTO reading.series (id, title) VALUES ($1, 'Wonderland')", [SERIES_ID]);
+				await queryDb("INSERT INTO book.series (id, title) VALUES ($1, 'Wonderland')", [SERIES_ID]);
 				await queryDb(
-					"INSERT INTO reading.series_item (series_id, position, position_label, book_id) VALUES ($1, 1, '1', $2)",
+					"INSERT INTO book.series_item (series_id, position, position_label, book_id) VALUES ($1, 1, '1', $2)",
 					[SERIES_ID, alice.id],
 				);
 			});
 			test.afterEach(resetDb);
 
 			test("series list and page without owner buttons", async ({ page }) => {
-				await page.goto("/reading-book/history/2026");
+				await page.goto("/book/history/2026");
 				await page.locator(".menu").getByRole("link", { name: "Séries" }).click();
-				await expect(page).toHaveURL("/reading-book/series");
+				await expect(page).toHaveURL("/book/series");
 				await expect(page.getByTitle("Ajouter une série")).toHaveCount(0);
 
 				await page.getByRole("link", { name: "Wonderland", exact: true }).click();
-				await expect(page).toHaveURL(`/reading-book/series/${SERIES_ID}`);
+				await expect(page).toHaveURL(`/book/series/${SERIES_ID}`);
 				await expect(page.getByRole("link", { name: alice.book })).toBeVisible();
 				await expect(page.getByTitle("Modifier")).toHaveCount(0);
 				await expect(page.getByTitle("Supprimer")).toHaveCount(0);
 			});
 
 			test("an author's entity page without owner buttons", async ({ page }) => {
-				await page.goto(`/reading-book/book/${alice.id}`);
+				await page.goto(`/book/book/${alice.id}`);
 				await page.locator(".details .general").getByRole("link", { name: "Lewis Carroll" }).click();
 				await expect(page).toHaveURL(/\/entities\/[0-9a-f-]{36}$/);
 				await expect(page.getByRole("link", { name: alice.book })).toBeVisible();
@@ -389,14 +389,14 @@ test.describe("anonymous visitor", () => {
 		});
 
 		for (const url of [
-			"/reading-book/list/add",
-			"/reading-book/history/2026/add",
-			`/reading-book/book/${alice.id}/edit`,
-			`/reading-book/book/${alice.id}/model/add`,
-			"/reading-book/series/add",
-			`/reading-book/series/${ALICE_READING_ID}/edit`,
-			`/reading-book/series/${ALICE_READING_ID}/delete`,
-			`/reading-book/book/${alice.id}/reading/${ALICE_READING_ID}/delete`,
+			"/book/list/add",
+			"/book/history/2026/add",
+			`/book/book/${alice.id}/edit`,
+			`/book/book/${alice.id}/model/add`,
+			"/book/series/add",
+			`/book/series/${ALICE_READING_ID}/edit`,
+			`/book/series/${ALICE_READING_ID}/delete`,
+			`/book/book/${alice.id}/reading/${ALICE_READING_ID}/delete`,
 		]) {
 			test(`is sent back home from ${url}`, async ({ page }) => {
 				await page.goto(url);
@@ -405,34 +405,30 @@ test.describe("anonymous visitor", () => {
 		}
 
 		test("reads the public endpoints but cannot write", async ({ request }) => {
-			expect((await request.get(`${API}/reading-book/books`)).status()).toBe(200);
-			expect((await request.get(`${API}/reading-book/books/${alice.id}`)).status()).toBe(200);
-			expect((await request.get(`${API}/reading-book/entities/${artists.alice.id}`)).status()).toBe(200);
-			expect((await request.get(`${API}/reading-book/series`)).status()).toBe(200);
-			expect(
-				(await request.post(`${API}/reading-book/series`, { data: { title: "Intrus", books: [] } })).status(),
-			).toBe(401);
-			expect((await request.delete(`${API}/reading-book/series/${ALICE_READING_ID}`)).status()).toBe(401);
+			expect((await request.get(`${API}/book/books`)).status()).toBe(200);
+			expect((await request.get(`${API}/book/books/${alice.id}`)).status()).toBe(200);
+			expect((await request.get(`${API}/book/entities/${artists.alice.id}`)).status()).toBe(200);
+			expect((await request.get(`${API}/book/series`)).status()).toBe(200);
+			expect((await request.post(`${API}/book/series`, { data: { title: "Intrus", books: [] } })).status()).toBe(
+				401,
+			);
+			expect((await request.delete(`${API}/book/series/${ALICE_READING_ID}`)).status()).toBe(401);
 			// the entities are only listed for the forms
 			expect((await request.get(`${API}/entities?kind=person`)).status()).toBe(401);
-			expect((await request.get(`${API}/reading-book/reports?from=2026-01-01&to=2026-12-31`)).status()).toBe(401);
-			expect((await request.post(`${API}/reading-book/books`, { data: { book: "Intrus" } })).status()).toBe(401);
+			expect((await request.get(`${API}/book/reports?from=2026-01-01&to=2026-12-31`)).status()).toBe(401);
+			expect((await request.post(`${API}/book/books`, { data: { book: "Intrus" } })).status()).toBe(401);
 			// any uuid as edition: the login is checked before the edition is looked for
-			const editionUrl = `${API}/reading-book/books/${alice.id}/editions/${ALICE_READING_ID}`;
+			const editionUrl = `${API}/book/books/${alice.id}/editions/${ALICE_READING_ID}`;
 			expect((await request.post(`${editionUrl}/readings`)).status()).toBe(401);
-			expect((await request.post(`${API}/reading-book/books/${alice.id}/editions`, { data: {} })).status()).toBe(
-				401,
-			);
+			expect((await request.post(`${API}/book/books/${alice.id}/editions`, { data: {} })).status()).toBe(401);
 			expect((await request.delete(editionUrl)).status()).toBe(401);
-			expect((await request.post(`${API}/reading-book/books/${alice.id}/models`, { data: {} })).status()).toBe(
+			expect((await request.post(`${API}/book/books/${alice.id}/models`, { data: {} })).status()).toBe(401);
+			expect((await request.delete(`${API}/book/books/${alice.id}/models/${ALICE_READING_ID}`)).status()).toBe(
 				401,
 			);
-			expect(
-				(await request.delete(`${API}/reading-book/books/${alice.id}/models/${ALICE_READING_ID}`)).status(),
-			).toBe(401);
-			expect(
-				(await request.delete(`${API}/reading-book/books/${alice.id}/readings/${ALICE_READING_ID}`)).status(),
-			).toBe(401);
+			expect((await request.delete(`${API}/book/books/${alice.id}/readings/${ALICE_READING_ID}`)).status()).toBe(
+				401,
+			);
 		});
 	});
 

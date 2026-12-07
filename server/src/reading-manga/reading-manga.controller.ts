@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, SerializeOptions } from "@nestjs/common";
-import { DeleteReadingParamsRequestSchema } from "@personal-tracker/shared/reading-book";
+import { DeleteReadingParamsRequestSchema } from "@personal-tracker/shared/book";
 import {
 	MangaDetailsParamsSchema,
 	MangaListRequestSchema,

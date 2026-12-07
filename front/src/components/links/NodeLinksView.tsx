@@ -26,7 +26,7 @@ function NodeName({ node }: { node: NodeRef }) {
 			);
 		case "book_edition":
 			return parentId ? (
-				<Link to="/reading-book/book/$bookId" params={{ bookId: parentId }}>
+				<Link to="/book/book/$bookId" params={{ bookId: parentId }}>
 					{label}
 				</Link>
 			) : (
@@ -40,13 +40,13 @@ function NodeName({ node }: { node: NodeRef }) {
 			);
 		case "book":
 			return (
-				<Link to="/reading-book/book/$bookId" params={{ bookId: id }}>
+				<Link to="/book/book/$bookId" params={{ bookId: id }}>
 					{label}
 				</Link>
 			);
 		case "book_series":
 			return (
-				<Link to="/reading-book/series/$seriesId" params={{ seriesId: id }}>
+				<Link to="/book/series/$seriesId" params={{ seriesId: id }}>
 					{label}
 				</Link>
 			);

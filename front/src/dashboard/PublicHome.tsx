@@ -1,13 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { WidgetBoundary } from "../components/status/WidgetBoundary";
-import CardProgram from "../modules/broadcast/components/CardProgram";
+import CardBook from "../modules/book/components/CardBook";
 import "../modules/game/module.css";
+import CardProgram from "../modules/broadcast/components/CardProgram";
 import CardGame from "../modules/game/components/CardGame";
-import { latestQuery } from "../modules/home/api";
 import "../modules/broadcast/module.css";
-import CardBook from "../modules/reading-book/components/CardBook";
-import "../modules/reading-book/module.css";
+import { latestQuery } from "../modules/home/api";
+import "../modules/book/module.css";
 import CardManga from "../modules/reading-manga/components/CardManga";
 import "../modules/reading-manga/module.css";
 import { mergeReadings } from "../modules/reading-manga/utils";
@@ -73,10 +73,10 @@ function Latest() {
 				</div>
 			</section>
 
-			<section className="reading-book">
+			<section className="book">
 				<h2>Derniers livres</h2>
 				<div className="grid">
-					{data["reading-book"].map((book) => (
+					{data["book"].map((book) => (
 						<CardBook key={book.id} book={book} />
 					))}
 				</div>

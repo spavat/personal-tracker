@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { ScheduleModule } from "@nestjs/schedule";
 
 import { AuthModule } from "./auth/auth.module.js";
+import { BookModule } from "./book/book.module.js";
 import { BroadcastModule } from "./broadcast/broadcast.module.js";
 import { CalendarModule } from "./calendar/calendar.module.js";
 import { CommonModule } from "./common/common.module.js";
@@ -19,7 +20,6 @@ import { LifespanModule } from "./lifespan/lifespan.module.js";
 import { LinksModule } from "./links/links.module.js";
 import { MoneyModule } from "./money/money.module.js";
 import { MusicModule } from "./music/music.module.js";
-import { ReadingBookModule } from "./reading-book/reading-book.module.js";
 import { ReadingMangaModule } from "./reading-manga/reading-manga.module.js";
 import { ShowModule } from "./show/show.module.js";
 import { SportModule } from "./sport/sport.module.js";
@@ -41,7 +41,7 @@ import { SportModule } from "./sport/sport.module.js";
 		SportModule,
 		BroadcastModule,
 		GameModule,
-		ReadingBookModule,
+		BookModule,
 		ShowModule,
 		EntitiesModule,
 		DirectoryModule,

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { BookRepository } from "../book/book.repository.js";
 import type { BroadcastRepository } from "../broadcast/broadcast.repository.js";
 import type { GameRepository } from "../game/game.repository.js";
 import type { MusicRepository } from "../music/music.repository.js";
-import type { BookRepository } from "../reading-book/book.repository.js";
 import type { ReadingMangaRepository } from "../reading-manga/reading-manga.repository.js";
 import type { PerformancesRepository } from "../show/performances/performances.repository.js";
 

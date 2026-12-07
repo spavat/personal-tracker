@@ -5,7 +5,7 @@ import { expect, pickEntity, queryDb, resetDb, SEED, test } from "../../fixtures
 const { mockPodcast, mockTube } = SEED.broadcast;
 // "Podcast épisode 1" of Mock Podcast (its view has the same id)
 const PODCAST_EPISODE_1 = "85bd54c7-6d92-464a-9523-c7c67016b8b5";
-// a seeded book (reading-book), a link target
+// a seeded book (book), a link target
 const BOOK = SEED.book.alice.book;
 const countEpisode = async (id: string) =>
 	(await queryDb("SELECT count(*)::int AS n FROM broadcast.episode WHERE id = $1", [id]))[0].n;
@@ -350,7 +350,7 @@ test.describe("Broadcast - Program details", () => {
 
 		// the book leads to its page, which lists the episode linking to it (with its program)
 		await links.getByRole("link", { name: BOOK }).click();
-		await expect(page).toHaveURL(`/reading-book/book/${SEED.book.alice.id}`);
+		await expect(page).toHaveURL(`/book/book/${SEED.book.alice.id}`);
 		await expect(page.locator(".node-links li")).toHaveText([
 			`Podcast épisode 0 (${mockPodcast.name})  sujet · 12:30`,
 		]);

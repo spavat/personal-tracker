@@ -10,7 +10,7 @@ const { MONGO_SERVER_URL, testDb, testPostgresUrl, workerIndex } = require("./db
 const SHOW_FUTURE_YEAR = new Date().getFullYear() + 1;
 
 // Books in the former Mongo shape (one edition and one model per book), written to the reading schema
-const READING_BOOKS = [
+const BOOKS = [
 	{
 		id: "18aff3b3-d93d-478b-969f-aa6bc521d6a4",
 		book: "Alice’s Adventures in Wonderland",
@@ -716,12 +716,12 @@ const READING_BOOKS = [
 ];
 
 /** @param {import("pg").Client} conn */
-async function seedReadingBooks(conn) {
+async function seedBooks(conn) {
 	const authorIds = new Map();
-	for (const book of READING_BOOKS) {
+	for (const book of BOOKS) {
 		await conn.query(`INSERT INTO core.node (id, type, label) VALUES ($1, 'book', $2)`, [book.id, book.book]);
 		// the seeded books are read in their original language
-		await conn.query(`INSERT INTO reading.book (id, title, original_language, country) VALUES ($1, $2, $3, $4)`, [
+		await conn.query(`INSERT INTO book.book (id, title, original_language, country) VALUES ($1, $2, $3, $4)`, [
 			book.id,
 			book.book,
 			book.language,
@@ -737,13 +737,13 @@ async function seedReadingBooks(conn) {
 				authorIds.set(name, id);
 			}
 			await conn.query(
-				`INSERT INTO reading.book_contributor (book_id, entity_id, role, "order") VALUES ($1, $2, 'author', $3)`,
+				`INSERT INTO book.book_contributor (book_id, entity_id, role, "order") VALUES ($1, $2, 'author', $3)`,
 				[book.id, authorIds.get(name), order],
 			);
 		}
 		const {
 			rows: [model],
-		} = await conn.query(`INSERT INTO reading.model (book_id, name, tree) VALUES ($1, 'Modèle', $2) RETURNING id`, [
+		} = await conn.query(`INSERT INTO book.model (book_id, name, tree) VALUES ($1, 'Modèle', $2) RETURNING id`, [
 			book.id,
 			JSON.stringify(book.model),
 		]);
@@ -754,11 +754,11 @@ async function seedReadingBooks(conn) {
 			book.book,
 		]);
 		await conn.query(
-			`INSERT INTO reading.edition (id, book_id, language, pages, model_id) VALUES ($1, $2, $3, $4, $5)`,
+			`INSERT INTO book.edition (id, book_id, language, pages, model_id) VALUES ($1, $2, $3, $4, $5)`,
 			[edition.id, book.id, book.language, book.pages, model.id],
 		);
 		for (const reading of book.readings) {
-			await conn.query(`INSERT INTO reading.reading (id, edition_id, status) VALUES ($1, $2, $3)`, [
+			await conn.query(`INSERT INTO book.reading (id, edition_id, status) VALUES ($1, $2, $3)`, [
 				reading.id,
 				edition.id,
 				reading.status,
@@ -766,7 +766,7 @@ async function seedReadingBooks(conn) {
 			for (const detail of reading.details) {
 				for (const { date, tags } of detail.context) {
 					await conn.query(
-						`INSERT INTO reading.entry (reading_id, chapter_id, date, tags) VALUES ($1, $2, $3, $4)`,
+						`INSERT INTO book.entry (reading_id, chapter_id, date, tags) VALUES ($1, $2, $3, $4)`,
 						[reading.id, detail.id, date, tags],
 					);
 				}
@@ -1149,7 +1149,7 @@ async function seedPostgres(conn) {
 		[model(1), artist(1)],
 	);
 
-	await seedReadingBooks(conn);
+	await seedBooks(conn);
 	await seedBroadcast(conn);
 
 	// Explicit ids don't move identity sequences (unlike MySQL AUTO_INCREMENT): restart them after the seed
@@ -1650,7 +1650,7 @@ async function resetDb() {
 			const conn = new Client({ connectionString: testPostgresUrl(workerIndex()) });
 			await conn.connect();
 			const { rows } = await conn.query(
-				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'reading', 'broadcast')",
+				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'book', 'broadcast')",
 			);
 			// One statement for every table, so foreign keys between them don't get in the way.
 			// A request of the still-open page can deadlock with it (40P01): Postgres cancels one side, retry.

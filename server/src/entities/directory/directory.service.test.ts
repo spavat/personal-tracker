@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { BookRepository } from "../../book/book.repository.js";
 import type { BroadcastRepository } from "../../broadcast/broadcast.repository.js";
-import type { BookRepository } from "../../reading-book/book.repository.js";
 import type { ArtistsRepository } from "../../show/artists/artists.repository.js";
 import type { EntitiesRepository, EntityFields } from "../entities.repository.js";
 import type { PortraitStorage } from "../portrait.storage.js";

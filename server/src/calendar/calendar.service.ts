@@ -1,11 +1,11 @@
 import { Injectable, Logger } from "@nestjs/common";
 
+import { buildTitleMap } from "../book/book.entity.js";
+import { BookRepository } from "../book/book.repository.js";
 import { viewDuration, viewsOf } from "../broadcast/broadcast.entity.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
 import { GameRepository } from "../game/game.repository.js";
 import { MusicRepository } from "../music/music.repository.js";
-import { buildTitleMap } from "../reading-book/book.entity.js";
-import { BookRepository } from "../reading-book/book.repository.js";
 import { ReadingMangaRepository } from "../reading-manga/reading-manga.repository.js";
 import { PerformancesRepository } from "../show/performances/performances.repository.js";
 
@@ -93,14 +93,14 @@ export class CalendarService {
 						if (!byDate[context.date]) {
 							byDate[context.date] = {};
 						}
-						if (!byDate[context.date]["reading-book"]) {
-							byDate[context.date]["reading-book"] = {
+						if (!byDate[context.date]["book"]) {
+							byDate[context.date]["book"] = {
 								chapters: 0,
 								books: new Set(),
 							};
 						}
-						byDate[context.date]["reading-book"].books.add(book.id);
-						byDate[context.date]["reading-book"].chapters += 1;
+						byDate[context.date]["book"].books.add(book.id);
+						byDate[context.date]["book"].chapters += 1;
 					}
 				}
 			}
@@ -165,10 +165,10 @@ export class CalendarService {
 						programs: data.broadcast?.programs.size ?? 0,
 					},
 				}),
-				...(data["reading-book"] && {
-					"reading-book": {
-						books: data["reading-book"]?.books.size ?? 0,
-						chapters: data["reading-book"]?.chapters ?? 0,
+				...(data["book"] && {
+					book: {
+						books: data["book"]?.books.size ?? 0,
+						chapters: data["book"]?.chapters ?? 0,
 					},
 				}),
 				...(data["reading-manga"] && {
@@ -302,7 +302,7 @@ export class CalendarService {
 		return {
 			...(musicItems.length > 0 && { music: musicItems }),
 			...(broadcastItems.length > 0 && { broadcast: broadcastItems }),
-			...(bookItems.length > 0 && { "reading-book": bookItems }),
+			...(bookItems.length > 0 && { book: bookItems }),
 			...(mangaItems.length > 0 && { "reading-manga": mangaItems }),
 			...(gameItems.length > 0 && { game: gameItems }),
 			...(showItems.length > 0 && { show: showItems }),

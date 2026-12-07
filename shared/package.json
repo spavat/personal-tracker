@@ -70,10 +70,10 @@
 			"import": "./dist/schemas/music.schema.js",
 			"require": "./dist/schemas/music.schema.js"
 		},
-		"./reading-book": {
-			"types": "./dist/schemas/reading-book.schema.d.ts",
-			"import": "./dist/schemas/reading-book.schema.js",
-			"require": "./dist/schemas/reading-book.schema.js"
+		"./book": {
+			"types": "./dist/schemas/book.schema.d.ts",
+			"import": "./dist/schemas/book.schema.js",
+			"require": "./dist/schemas/book.schema.js"
 		},
 		"./reading-manga": {
 			"types": "./dist/schemas/reading-manga.schema.d.ts",

@@ -8,11 +8,11 @@ import * as z from "zod";
 import type { GameImageField } from "../game/game-images.storage.js";
 
 import { Public } from "../auth/public.decorator.js";
+import { BookRepository } from "../book/book.repository.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
 import { NotFoundError } from "../common/errors.js";
 import { EntitiesRepository } from "../entities/entities.repository.js";
 import { GameRepository } from "../game/game.repository.js";
-import { BookRepository } from "../reading-book/book.repository.js";
 import { MediaRepository } from "../show/media/media.repository.js";
 import { SportRepository } from "../sport/sport.repository.js";
 import { ObjectStorage } from "../storage/object-storage.js";
@@ -61,7 +61,7 @@ export class ImagesController {
 		return this.serve((await this.broadcast.findEpisodeCover(id))?.coverKey, response, CACHE_A_DAY);
 	}
 
-	@Get("reading-book/edition/:id")
+	@Get("book/edition/:id")
 	@Public()
 	async cover(
 		@Param({ schema: IdParams }) { id }: { id: string },

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
 
+import { BookRepository } from "../book/book.repository.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
-import { BookRepository } from "../reading-book/book.repository.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { makeCursor, makeFakeMongo } from "../test-support/fake-mongo.js";
 import { buildTestApp } from "../test-support/test-app.js";
@@ -45,7 +45,7 @@ describe("home routes", () => {
 			music: [],
 			broadcast: [],
 			"reading-manga": [],
-			"reading-book": [],
+			book: [],
 		});
 	});
 
@@ -179,6 +179,6 @@ describe("home routes", () => {
 		const res = await ctx.app.inject({ method: "GET", url: "/home/latest" });
 		expect(res.json().game.map((game: { id: string }) => game.id)).toEqual(["g1"]);
 		expect(res.json()["reading-manga"]).toEqual([]);
-		expect(res.json()["reading-book"].map((book: { id: string }) => book.id)).toEqual(["b1"]);
+		expect(res.json()["book"].map((book: { id: string }) => book.id)).toEqual(["b1"]);
 	});
 });

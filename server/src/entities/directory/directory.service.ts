@@ -4,16 +4,16 @@ import { Injectable, Logger } from "@nestjs/common";
 
 import type { EntityFields } from "../entities.repository.js";
 
+import { BookRepository } from "../../book/book.repository.js";
 import { BroadcastRepository } from "../../broadcast/broadcast.repository.js";
 import { NotFoundError } from "../../common/errors.js";
-import { BookRepository } from "../../reading-book/book.repository.js";
 import { ArtistsRepository } from "../../show/artists/artists.repository.js";
 import { EntitiesRepository } from "../entities.repository.js";
 import { PortraitStorage } from "../portrait.storage.js";
 import { hasCredits, sortDirectory, toDirectoryItems } from "./directory.entity.js";
 
 // The directory: every entity with its credits counted across the modules. Each module page (show artist,
-// reading-book author, broadcast credits) gives the credits themselves.
+// book author, broadcast credits) gives the credits themselves.
 @Injectable()
 export class DirectoryService {
 	private readonly logger = new Logger(DirectoryService.name);

@@ -15,7 +15,7 @@ npm workspaces monorepo:
 
 Storage:
 
-- **PostgreSQL**: `money`, `show` and `reading-book` domains, plus auth.
+- **PostgreSQL**: `money`, `show` and `book` domains, plus auth.
 - **MongoDB**: every other domain.
 - **S3 Storage**: files such as GPX tracks, thumbnails and images.
 

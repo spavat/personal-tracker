@@ -6,7 +6,7 @@ import "../../App.css";
 import "./module.css";
 // the details page shows the sections of these modules, under their own class
 import "../broadcast/module.css";
-import "../reading-book/module.css";
+import "../book/module.css";
 import "../show/module.css";
 import Submenu from "../../components/layout/Submenu";
 import SearchModal from "../../components/modal/SearchModal";

@@ -1,6 +1,6 @@
-import type { GetReportResponse } from "@personal-tracker/shared/reading-book";
+import type { GetReportResponse } from "@personal-tracker/shared/book";
 
-import { coverSrc } from "../../reading-book/utils";
+import { coverSrc } from "../../book/utils";
 import WrappedPost from "./WrappedPost";
 
 const MAX_AUTHORS = 5;

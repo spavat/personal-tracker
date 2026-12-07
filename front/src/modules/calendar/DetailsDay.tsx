@@ -4,7 +4,7 @@ import { Fragment } from "react/jsx-runtime";
 
 import Modal from "../../components/modal/Modal";
 import { formatLocalizedDate, getDurationString } from "../../utils";
-import { getReadingIcons } from "../reading-book/utils";
+import { getReadingIcons } from "../book/utils";
 import { getMangaPrefixName, mergeReadings } from "../reading-manga/utils";
 import { dailyCalendarQuery } from "./api";
 
@@ -68,10 +68,10 @@ export default function DetailsDay({ date, returnTo }: DayProps) {
 							</div>
 						)}
 
-						{data["reading-book"] && (
+						{data["book"] && (
 							<div className="panel">
 								<h3>Livre</h3>
-								{data["reading-book"].map((item) => (
+								{data["book"].map((item) => (
 									<div key={item.id}>
 										<h4>{item.name}</h4>
 										{item.readings.map((reading) => (

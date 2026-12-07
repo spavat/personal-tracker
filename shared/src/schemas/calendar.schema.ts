@@ -20,7 +20,7 @@ export const MonthlyCalendarItemSchema = z.object({
 			programs: z.number(),
 		})
 		.optional(),
-	"reading-book": z
+	book: z
 		.object({
 			books: z.number(),
 			chapters: z.number(),
@@ -122,7 +122,7 @@ export const DailyShowSchema = z.object({
 export const DailyItemSchema = z.object({
 	music: z.array(DailyMusicSchema).optional(),
 	broadcast: z.array(DailyBroadcastSchema).optional(),
-	"reading-book": z.array(DailyBookSchema).optional(),
+	book: z.array(DailyBookSchema).optional(),
 	"reading-manga": z.array(DailyMangaSchema).optional(),
 	game: z.array(DailyGameSchema).optional(),
 	show: z.array(DailyShowSchema).optional(),

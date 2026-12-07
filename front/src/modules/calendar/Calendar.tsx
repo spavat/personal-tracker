@@ -83,9 +83,9 @@ export default function Calendar({ period }: { period: string }) {
 			}
 
 			// reading
-			if (dayData?.["reading-book"]) {
-				const nbBooks = dayData["reading-book"].books;
-				const nbChapters = dayData["reading-book"].chapters;
+			if (dayData?.["book"]) {
+				const nbBooks = dayData["book"].books;
+				const nbChapters = dayData["book"].chapters;
 				content.push(`📚 ${nbChapters} chap. (${nbBooks} livre${nbBooks > 1 ? "s" : ""} 🕮)`);
 			}
 

@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import { getBooks } from "../modules/reading-book/api";
-import { getLongestConsecutiveStreak } from "../modules/reading-book/utils";
+import { getBooks } from "../modules/book/api";
+import { getLongestConsecutiveStreak } from "../modules/book/utils";
 import { formatFullDate } from "../utils";
 
 export default function MiniReadingDashboard({ year }: { year: string }) {

@@ -1,4 +1,4 @@
-import type { ReadingModelItem } from "@personal-tracker/shared/reading-book";
+import type { ReadingModelItem } from "@personal-tracker/shared/book";
 import type { SpectacleLink } from "@personal-tracker/shared/show";
 
 import { sql } from "drizzle-orm";
@@ -516,14 +516,14 @@ export const coreEntityOrganization = core.table(
 	entitySubtypeConstraints("entity_organization", "organization"),
 );
 
-// Reading-book: a book has editions (language, translators, cover…), models (tables of contents) shared by
+// Book: a book has editions (language, translators, cover…), models (tables of contents) shared by
 // its editions, and readings made on an edition. See .scratch/reading-book-editions/spec.md
-export const reading = snakeCase.schema("reading");
+export const book = snakeCase.schema("book");
 
-export const readingBookType = reading.enum("book_type", ["fiction", "non-fiction"]);
+export const bookBookType = book.enum("book_type", ["fiction", "non-fiction"]);
 
 // Taxonomy (.scratch/book-taxonomy/spec.md): free text, the genre → subgenre hierarchy is implied by the books
-export const readingBook = reading.table(
+export const bookBook = book.table(
 	"book",
 	{
 		id: uuid()
@@ -533,7 +533,7 @@ export const readingBook = reading.table(
 		originalLanguage: text(),
 		originalYear: integer(),
 		country: text(),
-		type: readingBookType(),
+		type: bookBookType(),
 		genre: text(),
 		subgenres: text().array().default([]).notNull(),
 		tags: text().array().default([]).notNull(),
@@ -546,18 +546,18 @@ export const readingBook = reading.table(
 	],
 );
 
-export const readingBookContributorRole = reading.enum("book_contributor_role", ["author", "illustrator", "preface"]);
+export const bookBookContributorRole = book.enum("book_contributor_role", ["author", "illustrator", "preface"]);
 
-export const readingBookContributor = reading.table(
+export const bookBookContributor = book.table(
 	"book_contributor",
 	{
 		bookId: uuid()
 			.notNull()
-			.references(() => readingBook.id, { onDelete: "cascade" }),
+			.references(() => bookBook.id, { onDelete: "cascade" }),
 		entityId: uuid()
 			.notNull()
 			.references(() => coreEntity.id),
-		role: readingBookContributorRole().notNull(),
+		role: bookBookContributorRole().notNull(),
 		// name printed on this book when it differs from the entity's (pseudonym…)
 		creditedAs: text(),
 		order: integer().default(0).notNull(),
@@ -565,22 +565,22 @@ export const readingBookContributor = reading.table(
 	(table) => [primaryKey({ columns: [table.bookId, table.entityId, table.role] }), index().on(table.entityId)],
 );
 
-export const readingModel = reading.table(
+export const bookModel = book.table(
 	"model",
 	{
 		id: uuid().primaryKey().defaultRandom(),
 		bookId: uuid()
 			.notNull()
-			.references(() => readingBook.id, { onDelete: "cascade" }),
+			.references(() => bookBook.id, { onDelete: "cascade" }),
 		name: text().notNull(),
 		tree: jsonb().$type<ReadingModelItem[]>().default([]).notNull(),
 	},
 	(table) => [index().on(table.bookId)],
 );
 
-export const readingEditionType = reading.enum("edition_type", ["print", "digital"]);
+export const bookEditionType = book.enum("edition_type", ["print", "digital"]);
 
-export const readingEdition = reading.table(
+export const bookEdition = book.table(
 	"edition",
 	{
 		id: uuid()
@@ -588,7 +588,7 @@ export const readingEdition = reading.table(
 			.references(() => coreNode.id, { onDelete: "cascade" }),
 		bookId: uuid()
 			.notNull()
-			.references(() => readingBook.id, { onDelete: "cascade" }),
+			.references(() => bookBook.id, { onDelete: "cascade" }),
 		// localized title, falls back to the book's
 		title: text(),
 		// an organization entity
@@ -597,56 +597,56 @@ export const readingEdition = reading.table(
 		collection: text(),
 		language: text(),
 		pages: integer(),
-		type: readingEditionType(),
+		type: bookEditionType(),
 		isbn: text(),
 		year: integer(),
 		coverKey: text(),
-		modelId: uuid().references(() => readingModel.id),
+		modelId: uuid().references(() => bookModel.id),
 		// the first edition is the book's main one until a reading is made
 		createdAt: timestamp().defaultNow().notNull(),
 	},
 	(table) => [index().on(table.bookId), index().on(table.publisherId), index().on(table.modelId)],
 );
 
-export const readingEditionContributorRole = reading.enum("edition_contributor_role", ["translator"]);
+export const bookEditionContributorRole = book.enum("edition_contributor_role", ["translator"]);
 
-export const readingEditionContributor = reading.table(
+export const bookEditionContributor = book.table(
 	"edition_contributor",
 	{
 		editionId: uuid()
 			.notNull()
-			.references(() => readingEdition.id, { onDelete: "cascade" }),
+			.references(() => bookEdition.id, { onDelete: "cascade" }),
 		entityId: uuid()
 			.notNull()
 			.references(() => coreEntity.id),
-		role: readingEditionContributorRole().notNull(),
+		role: bookEditionContributorRole().notNull(),
 		creditedAs: text(),
 		order: integer().default(0).notNull(),
 	},
 	(table) => [primaryKey({ columns: [table.editionId, table.entityId, table.role] }), index().on(table.entityId)],
 );
 
-export const readingStatus = reading.enum("status", ["in-progress", "complete", "abandoned"]);
+export const bookStatus = book.enum("status", ["in-progress", "complete", "abandoned"]);
 
-export const readingReading = reading.table(
+export const bookReading = book.table(
 	"reading",
 	{
 		id: uuid().primaryKey().defaultRandom(),
 		editionId: uuid()
 			.notNull()
-			.references(() => readingEdition.id, { onDelete: "cascade" }),
-		status: readingStatus().default("in-progress").notNull(),
+			.references(() => bookEdition.id, { onDelete: "cascade" }),
+		status: bookStatus().default("in-progress").notNull(),
 	},
 	(table) => [index().on(table.editionId)],
 );
 
 // One row per chapter read on a given day (chapter_id = an item id of the edition's model tree)
-export const readingEntry = reading.table(
+export const bookEntry = book.table(
 	"entry",
 	{
 		readingId: uuid()
 			.notNull()
-			.references(() => readingReading.id, { onDelete: "cascade" }),
+			.references(() => bookReading.id, { onDelete: "cascade" }),
 		chapterId: uuid().notNull(),
 		date: date().notNull(),
 		tags: text().array().default([]).notNull(),
@@ -654,7 +654,7 @@ export const readingEntry = reading.table(
 	(table) => [primaryKey({ columns: [table.readingId, table.chapterId, table.date] }), index().on(table.date)],
 );
 
-export const readingSeries = reading.table("series", {
+export const bookSeries = book.table("series", {
 	id: uuid()
 		.primaryKey()
 		.references(() => coreNode.id, { onDelete: "cascade" }),
@@ -663,18 +663,18 @@ export const readingSeries = reading.table("series", {
 
 // What a series holds, in order: books and sub-series (a series of its own, possibly in several parents).
 // The reading order over the whole tree ("#n") is computed, not stored.
-export const readingSeriesItem = reading.table(
+export const bookSeriesItem = book.table(
 	"series_item",
 	{
 		seriesId: uuid()
 			.notNull()
-			.references(() => readingSeries.id, { onDelete: "cascade" }),
+			.references(() => bookSeries.id, { onDelete: "cascade" }),
 		// order within this level, rewritten 1..n on save
 		position: integer().notNull(),
 		// the only displayed value of this level: "2", "interlude"…
 		positionLabel: text(),
-		bookId: uuid().references(() => readingBook.id, { onDelete: "cascade" }),
-		childSeriesId: uuid().references((): AnyPgColumn => readingSeries.id, { onDelete: "cascade" }),
+		bookId: uuid().references(() => bookBook.id, { onDelete: "cascade" }),
+		childSeriesId: uuid().references((): AnyPgColumn => bookSeries.id, { onDelete: "cascade" }),
 	},
 	(table) => [
 		primaryKey({ columns: [table.seriesId, table.position] }),

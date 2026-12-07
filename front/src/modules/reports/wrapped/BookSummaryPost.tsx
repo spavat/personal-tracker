@@ -1,7 +1,7 @@
-import type { GetReportResponse } from "@personal-tracker/shared/reading-book";
+import type { GetReportResponse } from "@personal-tracker/shared/book";
 
 import { languageName } from "../../../utils";
-import { BOOK_TYPE_LABELS } from "../../reading-book/utils";
+import { BOOK_TYPE_LABELS } from "../../book/utils";
 import Ranking from "./Ranking";
 import SharesBar from "./SharesBar";
 import { OTHER_COLOR, SEGMENT_COLORS, toSegments } from "./SharesBar.utils";

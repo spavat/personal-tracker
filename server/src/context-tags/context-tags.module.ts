@@ -9,7 +9,7 @@ import { ContextTagsService } from "./context-tags.service.js";
 	imports: [DatabaseModule],
 	controllers: [ContextTagsController],
 	providers: [ContextTagsService, ContextTagsRepository],
-	// read by the reading-book report (tag groups)
+	// read by the book report (tag groups)
 	exports: [ContextTagsRepository],
 })
 export class ContextTagsModule {}

@@ -181,108 +181,108 @@ export const relations = defineRelations(schema, (r) => ({
 			to: r.showMedia.id,
 		}),
 	},
-	readingBook: {
-		contributors: r.many.readingBookContributor({
-			from: r.readingBook.id,
-			to: r.readingBookContributor.bookId,
+	bookBook: {
+		contributors: r.many.bookBookContributor({
+			from: r.bookBook.id,
+			to: r.bookBookContributor.bookId,
 		}),
-		editions: r.many.readingEdition({
-			from: r.readingBook.id,
-			to: r.readingEdition.bookId,
+		editions: r.many.bookEdition({
+			from: r.bookBook.id,
+			to: r.bookEdition.bookId,
 		}),
-		models: r.many.readingModel({
-			from: r.readingBook.id,
-			to: r.readingModel.bookId,
+		models: r.many.bookModel({
+			from: r.bookBook.id,
+			to: r.bookModel.bookId,
 		}),
 		externalIds: r.many.coreExternalId({
-			from: r.readingBook.id,
+			from: r.bookBook.id,
 			to: r.coreExternalId.nodeId,
 		}),
 		// the series the book is directly in
-		series: r.many.readingSeriesItem({
-			from: r.readingBook.id,
-			to: r.readingSeriesItem.bookId,
+		series: r.many.bookSeriesItem({
+			from: r.bookBook.id,
+			to: r.bookSeriesItem.bookId,
 		}),
 	},
-	readingBookContributor: {
-		book: r.one.readingBook({
-			from: r.readingBookContributor.bookId,
-			to: r.readingBook.id,
+	bookBookContributor: {
+		book: r.one.bookBook({
+			from: r.bookBookContributor.bookId,
+			to: r.bookBook.id,
 		}),
 		entity: r.one.coreEntity({
-			from: r.readingBookContributor.entityId,
+			from: r.bookBookContributor.entityId,
 			to: r.coreEntity.id,
 		}),
 	},
-	readingEdition: {
-		book: r.one.readingBook({
-			from: r.readingEdition.bookId,
-			to: r.readingBook.id,
+	bookEdition: {
+		book: r.one.bookBook({
+			from: r.bookEdition.bookId,
+			to: r.bookBook.id,
 		}),
-		contributors: r.many.readingEditionContributor({
-			from: r.readingEdition.id,
-			to: r.readingEditionContributor.editionId,
+		contributors: r.many.bookEditionContributor({
+			from: r.bookEdition.id,
+			to: r.bookEditionContributor.editionId,
 		}),
 		publisher: r.one.coreEntity({
-			from: r.readingEdition.publisherId,
+			from: r.bookEdition.publisherId,
 			to: r.coreEntity.id,
 		}),
-		model: r.one.readingModel({
-			from: r.readingEdition.modelId,
-			to: r.readingModel.id,
+		model: r.one.bookModel({
+			from: r.bookEdition.modelId,
+			to: r.bookModel.id,
 		}),
-		readings: r.many.readingReading({
-			from: r.readingEdition.id,
-			to: r.readingReading.editionId,
+		readings: r.many.bookReading({
+			from: r.bookEdition.id,
+			to: r.bookReading.editionId,
 		}),
 		externalIds: r.many.coreExternalId({
-			from: r.readingEdition.id,
+			from: r.bookEdition.id,
 			to: r.coreExternalId.nodeId,
 		}),
 	},
-	readingEditionContributor: {
-		edition: r.one.readingEdition({
-			from: r.readingEditionContributor.editionId,
-			to: r.readingEdition.id,
+	bookEditionContributor: {
+		edition: r.one.bookEdition({
+			from: r.bookEditionContributor.editionId,
+			to: r.bookEdition.id,
 		}),
 		entity: r.one.coreEntity({
-			from: r.readingEditionContributor.entityId,
+			from: r.bookEditionContributor.entityId,
 			to: r.coreEntity.id,
 		}),
 	},
-	readingReading: {
-		edition: r.one.readingEdition({
-			from: r.readingReading.editionId,
-			to: r.readingEdition.id,
+	bookReading: {
+		edition: r.one.bookEdition({
+			from: r.bookReading.editionId,
+			to: r.bookEdition.id,
 		}),
-		entries: r.many.readingEntry({
-			from: r.readingReading.id,
-			to: r.readingEntry.readingId,
+		entries: r.many.bookEntry({
+			from: r.bookReading.id,
+			to: r.bookEntry.readingId,
 		}),
 	},
-	readingSeries: {
-		items: r.many.readingSeriesItem({
-			from: r.readingSeries.id,
-			to: r.readingSeriesItem.seriesId,
+	bookSeries: {
+		items: r.many.bookSeriesItem({
+			from: r.bookSeries.id,
+			to: r.bookSeriesItem.seriesId,
 		}),
 		// the items where it is a sub-series: its parents
-		parentItems: r.many.readingSeriesItem({
-			from: r.readingSeries.id,
-			to: r.readingSeriesItem.childSeriesId,
+		parentItems: r.many.bookSeriesItem({
+			from: r.bookSeries.id,
+			to: r.bookSeriesItem.childSeriesId,
 		}),
 	},
-	readingSeriesItem: {
-		series: r.one.readingSeries({
-			from: r.readingSeriesItem.seriesId,
-			to: r.readingSeries.id,
+	bookSeriesItem: {
+		series: r.one.bookSeries({
+			from: r.bookSeriesItem.seriesId,
+			to: r.bookSeries.id,
 		}),
-		book: r.one.readingBook({
-			from: r.readingSeriesItem.bookId,
-			to: r.readingBook.id,
+		book: r.one.bookBook({
+			from: r.bookSeriesItem.bookId,
+			to: r.bookBook.id,
 		}),
-		childSeries: r.one.readingSeries({
-			from: r.readingSeriesItem.childSeriesId,
-			to: r.readingSeries.id,
+		childSeries: r.one.bookSeries({
+			from: r.bookSeriesItem.childSeriesId,
+			to: r.bookSeries.id,
 		}),
 	},
 	broadcastProgram: {

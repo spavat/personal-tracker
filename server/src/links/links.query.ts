@@ -1,6 +1,6 @@
 import { type AnyColumn, type SQL, sql } from "drizzle-orm";
 
-import { broadcastEpisode, broadcastProgram, readingBook, readingEdition } from "../database/schema.js";
+import { broadcastEpisode, broadcastProgram, bookBook, bookEdition } from "../database/schema.js";
 
 // The node types are generic, but two things depend on the row a node stands for. They are read here, in SQL, so a
 // link list stays one query.
@@ -14,9 +14,9 @@ export function nodeSubtitle(id: AnyColumn, type: AnyColumn) {
 			where ${broadcastEpisode.id} = ${id}
 		)
 		when 'book_edition' then (
-			select ${readingBook.title} from ${readingEdition}
-			join ${readingBook} on ${readingBook.id} = ${readingEdition.bookId}
-			where ${readingEdition.id} = ${id}
+			select ${bookBook.title} from ${bookEdition}
+			join ${bookBook} on ${bookBook.id} = ${bookEdition.bookId}
+			where ${bookEdition.id} = ${id}
 		)
 	end`;
 }
@@ -25,7 +25,7 @@ export function nodeSubtitle(id: AnyColumn, type: AnyColumn) {
 export function nodeParentId(id: AnyColumn, type: AnyColumn) {
 	return sql<string | null>`case ${type}
 		when 'episode' then (select ${broadcastEpisode.programId} from ${broadcastEpisode} where ${broadcastEpisode.id} = ${id})
-		when 'book_edition' then (select ${readingEdition.bookId} from ${readingEdition} where ${readingEdition.id} = ${id})
+		when 'book_edition' then (select ${bookEdition.bookId} from ${bookEdition} where ${bookEdition.id} = ${id})
 	end`;
 }
 

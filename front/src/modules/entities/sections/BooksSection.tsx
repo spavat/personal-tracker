@@ -1,9 +1,9 @@
-import type { EntityBookRole } from "@personal-tracker/shared/reading-book";
+import type { EntityBookRole } from "@personal-tracker/shared/book";
 
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import { entityBooksQuery } from "../../reading-book/api";
-import AuthorBooks from "../../reading-book/components/AuthorBooks";
+import { entityBooksQuery } from "../../book/api";
+import AuthorBooks from "../../book/components/AuthorBooks";
 
 const ROLE_LABELS: Record<EntityBookRole, string> = {
 	author: "Auteur·ice",
@@ -19,7 +19,7 @@ export default function BooksSection({ entityId }: { entityId: string }) {
 	const { data: roles } = useSuspenseQuery(entityBooksQuery(entityId));
 
 	return (
-		<section className="reading-book">
+		<section className="book">
 			<h2>📖 Livres</h2>
 			{roles.map(({ role, books }, index) => (
 				<div key={role}>

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import { yearReportQuery } from "../../reading-book/api";
+import { yearReportQuery } from "../../book/api";
 import BookAuthorsPost from "./BookAuthorsPost";
 import BookCoversPost from "./BookCoversPost";
 import BookSummaryPost from "./BookSummaryPost";

@@ -181,17 +181,17 @@ test.describe("Entities - Répertoire", () => {
 
 		// Bob translates the edition of Alice's book, Mock Radio publishes it
 		await queryDb(
-			`INSERT INTO reading.edition_contributor (edition_id, entity_id, role)
-			 SELECT id, $2, 'translator' FROM reading.edition WHERE book_id = $1`,
+			`INSERT INTO book.edition_contributor (edition_id, entity_id, role)
+			 SELECT id, $2, 'translator' FROM book.edition WHERE book_id = $1`,
 			[alice.id, artists.bob.id],
 		);
-		await queryDb(`UPDATE reading.edition SET publisher_id = $2 WHERE book_id = $1`, [alice.id, mockRadio]);
+		await queryDb(`UPDATE book.edition SET publisher_id = $2 WHERE book_id = $1`, [alice.id, mockRadio]);
 		await page.goto(`/entities/${mockRadio}`);
 		await expect(page.getByRole("heading", { name: "Éditeur" })).toBeVisible();
-		await expect(page.locator("section.reading-book").getByRole("link", { name: alice.book })).toBeVisible();
+		await expect(page.locator("section.book").getByRole("link", { name: alice.book })).toBeVisible();
 		await page.goto(`/entities/${artists.bob.id}`);
 		await expect(page.getByRole("heading", { name: "Traduction" })).toBeVisible();
-		await expect(page.locator("section.reading-book").getByRole("link", { name: alice.book })).toBeVisible();
+		await expect(page.locator("section.book").getByRole("link", { name: alice.book })).toBeVisible();
 
 		// Alice plays Fantine in a cast model
 		await page.goto(`/entities/${artists.alice.id}`);
@@ -381,7 +381,7 @@ test.describe("Entities - links and portrait", () => {
 	test.afterEach(resetDb);
 
 	test("an author in the book list links to their entity page", async ({ page }) => {
-		await page.goto("/reading-book/list");
+		await page.goto("/book/list");
 		const row = page.locator("table.books tbody tr").filter({ hasText: alice.book });
 		await row.getByRole("link", { name: "Lewis Carroll" }).click();
 		await expect(page).toHaveURL(/\/entities\/[0-9a-f-]{36}$/);
@@ -389,7 +389,7 @@ test.describe("Entities - links and portrait", () => {
 	});
 
 	test("an author credited under another name on the book page links to their entity page", async ({ page }) => {
-		await page.goto(`/reading-book/book/${alice.id}`);
+		await page.goto(`/book/book/${alice.id}`);
 		await page.getByRole("heading", { name: alice.book }).getByRole("button", { name: "Modifier" }).click();
 		const dialog = page.getByRole("dialog", { name: "Modifier le livre" });
 		await dialog.getByRole("textbox", { name: "Auteur·ice 1 crédité·e comme" }).fill("L. Carroll");
