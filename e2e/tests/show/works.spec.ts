@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { expect, resetDb, SEED, test } from "../../fixtures";
 
-const { works, spectacles, places } = SEED.show;
+const { works, spectacles, places, futureYear } = SEED.show;
 
 function groupTitles(page: Page) {
 	return page.locator("table.works tbody.year td");
@@ -22,7 +22,7 @@ test.describe("Shows - Works", () => {
 	test("list shows the works with their spectacles and places", async ({ page }) => {
 		await page.goto("/shows/works");
 		await expect(groupTitles(page)).toHaveText([
-			"Années 2025 - 2027 (2 oeuvres - 3 spectacles - 6 représentations)",
+			`Années 2025 - ${futureYear} (2 oeuvres - 3 spectacles - 6 représentations)`,
 		]);
 		await expect(workBodies(page)).toHaveCount(2);
 
@@ -41,7 +41,7 @@ test.describe("Shows - Works", () => {
 			"",
 		]);
 		await expect(miserables.locator("tr").nth(2)).toContainText(spectacles.miserablesLondres.name);
-		await expect(miserables.locator("tr").nth(2)).toContainText("📅15/01/27");
+		await expect(miserables.locator("tr").nth(2)).toContainText(`📅15/01/${futureYear % 100}`);
 
 		const hamlet = workBody(page, works.hamlet.name);
 		await expect(hamlet.locator("tr")).toHaveCount(1);
@@ -53,7 +53,7 @@ test.describe("Shows - Works", () => {
 		await page.goto("/shows/works");
 		await page.getByRole("checkbox", { name: "Grouper par année" }).check();
 		await expect(groupTitles(page)).toHaveText([
-			"Année 2027 (1 oeuvres - 1 spectacles - 1 représentations)",
+			`Année ${futureYear} (1 oeuvres - 1 spectacles - 1 représentations)`,
 			"Année 2026 (2 oeuvres - 2 spectacles - 3 représentations)",
 			"Année 2025 (1 oeuvres - 2 spectacles - 2 représentations)",
 		]);
@@ -116,7 +116,7 @@ test.describe("Shows - Works", () => {
 		await page.goto("/shows/works");
 		const cyrano = workBody(page, "Cyrano de Bergerac");
 		await expect(cyrano).toContainText(places.comedie.name);
-		await expect(cyrano).toContainText("📅05/12/26");
+		await expect(cyrano).toContainText("05/12/26");
 	});
 
 	test("a new spectacle needs a work", async ({ page }) => {

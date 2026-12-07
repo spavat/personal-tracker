@@ -2,7 +2,7 @@ import { test as base, expect, type Locator } from "@playwright/test";
 import path from "path";
 
 import { frontPort } from "../db-config";
-import { OWNER } from "../seed";
+import { OWNER, SHOW_FUTURE_YEAR } from "../seed";
 
 // 1x1 transparent PNG
 const EMPTY_TILE = Buffer.from(
@@ -178,8 +178,10 @@ export const SEED = {
 			bob: { id: "56000000-0000-4000-8000-000000000002", name: "Bob Smith" },
 			claire: { id: "56000000-0000-4000-8000-000000000003", name: "Claire Dubois" },
 		},
+		// year of the future performance: next year
+		futureYear: SHOW_FUTURE_YEAR,
 		// 1: 2025-03-20 Paris (cast), 2: 2025-11-08 Londres (cast), 3: 2026-02-14 Hamlet, 4: 2026-02-21 Paris canceled,
-		// 5: 2026-04-10 Paris (cast), 6: 2026-09-05 Hamlet (no cast), 7: 2027-01-15 Londres (future)
+		// 5: 2026-04-10 Paris (cast), 6: 2026-09-05 Hamlet (no cast), 7: <futureYear>-01-15 Londres (future)
 		performances: {
 			paris2025: "54000000-0000-4000-8000-000000000001",
 			londres2025: "54000000-0000-4000-8000-000000000002",

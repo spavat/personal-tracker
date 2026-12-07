@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 
 import { expect, resetDb, SEED, test } from "../../fixtures";
 
-const { spectacles, places, artists } = SEED.show;
+const { spectacles, places, artists, futureYear } = SEED.show;
 
 function spectacleRows(page: Page) {
 	// Group title rows have a single cell
@@ -64,7 +64,7 @@ test.describe("Shows - Spectacles", () => {
 
 	test("list shows all the spectacles", async ({ page }) => {
 		await page.goto("/shows/spectacles");
-		await expect(groupTitles(page)).toHaveText(["Années 2025 - 2027 (3 spectacles - 6 représentations)"]);
+		await expect(groupTitles(page)).toHaveText([`Années 2025 - ${futureYear} (3 spectacles - 6 représentations)`]);
 		await expect(spectacleRows(page).locator("td:nth-child(2)")).toHaveText([
 			spectacles.miserablesParis.name,
 			spectacles.miserablesLondres.name,
@@ -78,14 +78,14 @@ test.describe("Shows - Spectacles", () => {
 			places.chatelet.name,
 		]);
 		await expect(paris.locator("td").nth(4).locator(".canceled")).toHaveText("21/02/26 ");
-		await expect(spectacleRows(page).nth(1).locator("td").nth(4)).toContainText("📅15/01/27");
+		await expect(spectacleRows(page).nth(1).locator("td").nth(4)).toContainText(`📅15/01/${futureYear % 100}`);
 	});
 
 	test("group the list by year", async ({ page }) => {
 		await page.goto("/shows/spectacles");
 		await page.getByRole("checkbox", { name: "Grouper par année" }).check();
 		await expect(groupTitles(page)).toHaveText([
-			"Année 2027 (1 spectacles - 1 représentations)",
+			`Année ${futureYear} (1 spectacles - 1 représentations)`,
 			"Année 2026 (2 spectacles - 3 représentations)",
 			"Année 2025 (2 spectacles - 2 représentations)",
 		]);

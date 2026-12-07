@@ -6,6 +6,9 @@ const { MongoClient } = require("mongodb");
 
 const { MONGO_SERVER_URL, testDb, testPostgresUrl, workerIndex } = require("./db-config");
 
+// Year of the future show performance (15 January): next year, so it stays in the future
+const SHOW_FUTURE_YEAR = new Date().getFullYear() + 1;
+
 // Books in the former Mongo shape (one edition and one model per book), written to the reading schema
 const READING_BOOKS = [
 	{
@@ -1117,10 +1120,11 @@ async function seedPostgres(conn) {
 		 ($4, '2026-02-21 20:00:00', $8, $11, true, 'A12', 'tbd', 'na'),
 		 ($5, '2026-04-10 20:30:00', $8, $11, false, 'C3', 'complete', 'performance'),
 		 ($6, '2026-09-05 15:00:00', $10, $13, false, 'F1', 'tbd', 'na'),
-		 ($7, '2027-01-15 20:00:00', $9, $12, false, 'E5', 'tbd', 'na')`,
+		 ($7, $14, $9, $12, false, 'E5', 'tbd', 'na')`,
 		[1, 2, 3, 4, 5, 6, 7]
 			.map(performance)
-			.concat([place(1), place(2), place(3), spectacle(1), spectacle(2), spectacle(3)]),
+			.concat([place(1), place(2), place(3), spectacle(1), spectacle(2), spectacle(3)])
+			.concat([`${SHOW_FUTURE_YEAR}-01-15 20:00:00`]),
 	);
 	await conn.query(
 		`INSERT INTO core.entity (id, kind, name)
@@ -1708,4 +1712,4 @@ async function updateMongo(collection, filter, update) {
 	}
 }
 
-module.exports = { OWNER, seedOwner, seedPostgres, seedMongo, resetDb, queryDb, updateMongo };
+module.exports = { OWNER, SHOW_FUTURE_YEAR, seedOwner, seedPostgres, seedMongo, resetDb, queryDb, updateMongo };

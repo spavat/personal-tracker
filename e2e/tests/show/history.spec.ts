@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { expect, resetDb, SEED, test } from "../../fixtures";
 
-const { spectacles, places } = SEED.show;
+const { spectacles, places, futureYear } = SEED.show;
 
 const currentYear = new Date().getFullYear();
 
@@ -41,8 +41,11 @@ test.describe("Shows - History", () => {
 		await expect(performanceRows(page).last()).toContainText(places.chatelet.formerName);
 
 		await page.getByRole("button", { name: "Go to next" }).click();
+		await expect(page).toHaveURL("/shows/history/2026");
+
+		await page.goto(`/shows/history/${futureYear - 1}`);
 		await page.getByRole("button", { name: "Go to next" }).click();
-		await expect(page).toHaveURL("/shows/history/2027");
+		await expect(page).toHaveURL(`/shows/history/${futureYear}`);
 		await expect(performanceRows(page)).toHaveCount(1);
 		await expect(performanceRows(page).first()).toContainText(spectacles.miserablesLondres.name);
 	});
