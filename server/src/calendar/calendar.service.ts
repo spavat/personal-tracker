@@ -4,9 +4,9 @@ import { buildTitleMap } from "../book/book.entity.js";
 import { BookRepository } from "../book/book.repository.js";
 import { viewDuration, viewsOf } from "../broadcast/broadcast.entity.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
+import { ComicRepository } from "../comic/comic.repository.js";
 import { GameRepository } from "../game/game.repository.js";
 import { MusicRepository } from "../music/music.repository.js";
-import { ReadingMangaRepository } from "../reading-manga/reading-manga.repository.js";
 import { PerformancesRepository } from "../show/performances/performances.repository.js";
 
 function getMonthBounds(yyyyMm: string) {
@@ -30,13 +30,13 @@ export class CalendarService {
 		private readonly musicRepo: MusicRepository,
 		private readonly broadcastRepo: BroadcastRepository,
 		private readonly bookRepo: BookRepository,
-		private readonly mangaRepo: ReadingMangaRepository,
+		private readonly comicRepo: ComicRepository,
 		private readonly performanceRepo: PerformancesRepository,
 		private readonly gameRepo: GameRepository,
 	) {}
 
 	private async buildCalendar({ from, to }: { from: string; to: string }) {
-		const [programs, listenings, books, mangas, performances, games] = await Promise.all([
+		const [programs, listenings, books, comics, performances, games] = await Promise.all([
 			this.broadcastRepo.findEpisodesInRange({ from, to }),
 			this.musicRepo.findAll({ from, to }),
 			this.bookRepo.findAll({
@@ -44,7 +44,7 @@ export class CalendarService {
 				to,
 				withReadingsDetails: true,
 			}),
-			this.mangaRepo.findAll({
+			this.comicRepo.findAll({
 				from,
 				to,
 				withReadings: true,
@@ -106,25 +106,17 @@ export class CalendarService {
 			}
 		}
 
-		// Manga
-		for (let manga of mangas ?? []) {
-			for (let reading of manga.readings ?? []) {
+		// Comic
+		for (let work of comics) {
+			for (let reading of work.readings ?? []) {
 				if (!byDate[reading.date]) {
 					byDate[reading.date] = {};
 				}
-				if (!byDate[reading.date]["reading-manga"]) {
-					byDate[reading.date]["reading-manga"] = {
-						chapters: 0,
-						volumes: 0,
-						mangas: new Set(),
-					};
+				if (!byDate[reading.date].comic) {
+					byDate[reading.date].comic = { works: new Set(), volume: 0, chapter: 0, issue: 0, episode: 0 };
 				}
-				byDate[reading.date]["reading-manga"].mangas.add(manga.id);
-				if (reading.type === "volume") {
-					byDate[reading.date]["reading-manga"].volumes += 1;
-				} else if (reading.type === "chapter") {
-					byDate[reading.date]["reading-manga"].chapters += 1;
-				}
+				byDate[reading.date].comic.works.add(work.id);
+				byDate[reading.date].comic[reading.unit] += 1;
 			}
 		}
 
@@ -171,11 +163,13 @@ export class CalendarService {
 						chapters: data["book"]?.chapters ?? 0,
 					},
 				}),
-				...(data["reading-manga"] && {
-					"reading-manga": {
-						mangas: data["reading-manga"]?.mangas.size ?? 0,
-						chapters: data["reading-manga"]?.chapters ?? 0,
-						volumes: data["reading-manga"]?.volumes ?? 0,
+				...(data.comic && {
+					comic: {
+						works: data.comic.works.size,
+						volumes: data.comic.volume,
+						chapters: data.comic.chapter,
+						issues: data.comic.issue,
+						episodes: data.comic.episode,
 					},
 				}),
 				...(data.game && {
@@ -203,7 +197,7 @@ export class CalendarService {
 
 	async daily(date: string) {
 		this.logger.log("daily");
-		const [programs, listenings, books, mangas, performances, games] = await Promise.all([
+		const [programs, listenings, books, comics, performances, games] = await Promise.all([
 			this.broadcastRepo.findEpisodesInRange({ from: date, to: date }),
 			this.musicRepo.findAll({ from: date, to: date }),
 			this.bookRepo.findAll({
@@ -211,7 +205,7 @@ export class CalendarService {
 				to: date,
 				withReadingsDetails: true,
 			}),
-			this.mangaRepo.findAll({
+			this.comicRepo.findAll({
 				from: date,
 				to: date,
 				withReadings: true,
@@ -266,19 +260,12 @@ export class CalendarService {
 					}),
 				};
 			}) ?? [];
-		const mangaItems =
-			mangas?.map((manga) => ({
-				id: manga.id,
-				name: manga.title,
-				readings: manga.readings?.map((reading: any) => {
-					return {
-						id: reading.id,
-						name: reading.name,
-						type: reading.type,
-						created: reading.created,
-					};
-				}),
-			})) ?? [];
+		const comicItems = comics.map((work) => ({
+			id: work.id,
+			name: work.title,
+			kind: work.kind,
+			readings: (work.readings ?? []).map(({ id, number, unit, created }) => ({ id, number, unit, created })),
+		}));
 		const gameItems =
 			games?.flatMap((game) => ({
 				id: game.id,
@@ -303,7 +290,7 @@ export class CalendarService {
 			...(musicItems.length > 0 && { music: musicItems }),
 			...(broadcastItems.length > 0 && { broadcast: broadcastItems }),
 			...(bookItems.length > 0 && { book: bookItems }),
-			...(mangaItems.length > 0 && { "reading-manga": mangaItems }),
+			...(comicItems.length > 0 && { comic: comicItems }),
 			...(gameItems.length > 0 && { game: gameItems }),
 			...(showItems.length > 0 && { show: showItems }),
 		};

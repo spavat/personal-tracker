@@ -6,14 +6,13 @@ import type { EntityFields } from "../entities.repository.js";
 
 import { BookRepository } from "../../book/book.repository.js";
 import { BroadcastRepository } from "../../broadcast/broadcast.repository.js";
+import { ComicRepository } from "../../comic/comic.repository.js";
 import { NotFoundError } from "../../common/errors.js";
 import { ArtistsRepository } from "../../show/artists/artists.repository.js";
 import { EntitiesRepository } from "../entities.repository.js";
 import { PortraitStorage } from "../portrait.storage.js";
 import { hasCredits, sortDirectory, toDirectoryItems } from "./directory.entity.js";
 
-// The directory: every entity with its credits counted across the modules. Each module page (show artist,
-// book author, broadcast credits) gives the credits themselves.
 @Injectable()
 export class DirectoryService {
 	private readonly logger = new Logger(DirectoryService.name);
@@ -23,6 +22,7 @@ export class DirectoryService {
 		private readonly artists: ArtistsRepository,
 		private readonly books: BookRepository,
 		private readonly broadcast: BroadcastRepository,
+		private readonly comics: ComicRepository,
 		private readonly portraits: PortraitStorage,
 	) {}
 
@@ -63,6 +63,7 @@ export class DirectoryService {
 			await this.artists.moveEntityCredits(tx, removeId, keepId);
 			await this.books.moveEntityCredits(tx, removeId, keepId);
 			await this.broadcast.moveEntityCredits(tx, removeId, keepId);
+			await this.comics.moveEntityCredits(tx, removeId, keepId);
 			await this.entities.absorb(tx, keep, remove);
 		});
 		// the main entity kept its own portrait: the secondary's is left over
@@ -83,11 +84,12 @@ export class DirectoryService {
 
 	// entityId: the entities are only this one (the credits are then only read for it)
 	private async withCounts(entities: EntityFields[], entityId?: string) {
-		const [show, books, { programs, episodes }] = await Promise.all([
+		const [show, books, comics, { programs, episodes }] = await Promise.all([
 			this.artists.countEntityCredits(entityId),
 			this.books.findEntityBookIds(entityId),
+			this.comics.findEntityWorkIds(entityId),
 			this.broadcast.findEntityCreditIds(entityId),
 		]);
-		return toDirectoryItems(entities, { show, books, programs, episodes });
+		return toDirectoryItems(entities, { show, books, comics, programs, episodes });
 	}
 }

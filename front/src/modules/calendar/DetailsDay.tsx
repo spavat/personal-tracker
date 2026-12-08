@@ -5,7 +5,7 @@ import { Fragment } from "react/jsx-runtime";
 import Modal from "../../components/modal/Modal";
 import { formatLocalizedDate, getDurationString } from "../../utils";
 import { getReadingIcons } from "../book/utils";
-import { getMangaPrefixName, mergeReadings } from "../reading-manga/utils";
+import { mergeReadings, readingName } from "../comic/utils";
 import { dailyCalendarQuery } from "./api";
 
 export interface DayProps {
@@ -85,22 +85,18 @@ export default function DetailsDay({ date, returnTo }: DayProps) {
 							</div>
 						)}
 
-						{data["reading-manga"] && (
+						{data.comic && (
 							<div className="panel">
-								<h3>Manga</h3>
-								{data["reading-manga"].map((item) => {
-									const readings = mergeReadings(item.readings as any, { sort: "asc" });
-									return (
-										<Fragment key={item.id}>
-											{readings.map((reading) => (
-												<p key={reading.id}>
-													{item.name} - {getMangaPrefixName(reading)}
-													{reading.name}
-												</p>
-											))}
-										</Fragment>
-									);
-								})}
+								<h3>BD & Manga</h3>
+								{data.comic.map((item) => (
+									<Fragment key={item.id}>
+										{mergeReadings(item.readings, { sort: "asc" }).map((reading) => (
+											<p key={reading.id}>
+												{item.name} - {readingName(reading)}
+											</p>
+										))}
+									</Fragment>
+								))}
 							</div>
 						)}
 

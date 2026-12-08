@@ -2,7 +2,7 @@ import { Game } from "@personal-tracker/shared/game";
 import { Link } from "@tanstack/react-router";
 
 import { API_BASE_URL } from "../../../config";
-import { getStatusIcon } from "../../reading-manga/search-fn";
+import { getStatusIcon } from "../../comic/search-fn";
 import { formatPlayDate, formatPlayDay } from "../origins";
 import { formatPlayDuration } from "../time.utils";
 import PlayDate from "./PlayDate";

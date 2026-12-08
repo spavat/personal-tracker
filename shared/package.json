@@ -75,10 +75,10 @@
 			"import": "./dist/schemas/book.schema.js",
 			"require": "./dist/schemas/book.schema.js"
 		},
-		"./reading-manga": {
-			"types": "./dist/schemas/reading-manga.schema.d.ts",
-			"import": "./dist/schemas/reading-manga.schema.js",
-			"require": "./dist/schemas/reading-manga.schema.js"
+		"./comic": {
+			"types": "./dist/schemas/comic.schema.d.ts",
+			"import": "./dist/schemas/comic.schema.js",
+			"require": "./dist/schemas/comic.schema.js"
 		},
 		"./show": {
 			"types": "./dist/schemas/show.schema.d.ts",

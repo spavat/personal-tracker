@@ -3,6 +3,13 @@ import type { EntityDirectoryItem } from "@personal-tracker/shared/entity";
 const CREDIT_COUNTS = [
 	{ field: "books", icon: "fa-book", one: "livre", many: "livres", count: (e: EntityDirectoryItem) => e.book.books },
 	{
+		field: "comics",
+		icon: "fa-book-open",
+		one: "BD / manga",
+		many: "BD / mangas",
+		count: (e: EntityDirectoryItem) => e.comic.works,
+	},
+	{
 		field: "spectacles",
 		icon: "fa-masks-theater",
 		one: "spectacle",
@@ -52,6 +59,17 @@ export const ROLE_FILTER_GROUPS: Array<{ label: string; roles: RoleFilter[] }> =
 			{ value: "preface", label: "Préface", test: (e) => e.book.preface > 0 },
 			{ value: "translator", label: "Traduction", test: (e) => e.book.translator > 0 },
 			{ value: "publisher", label: "Éditeur", test: (e) => e.book.publisher > 0 },
+		],
+	},
+	{
+		label: "BD & Manga",
+		roles: [
+			{ value: "comic-author", label: "Auteur·ice", test: (e) => e.comic.author > 0 },
+			{ value: "comic-writer", label: "Scénario", test: (e) => e.comic.writer > 0 },
+			{ value: "comic-artist", label: "Dessin", test: (e) => e.comic.artist > 0 },
+			{ value: "comic-colorist", label: "Couleurs", test: (e) => e.comic.colorist > 0 },
+			{ value: "comic-translator", label: "Traduction", test: (e) => e.comic.translator > 0 },
+			{ value: "comic-publisher", label: "Éditeur", test: (e) => e.comic.publisher > 0 },
 		],
 	},
 	{

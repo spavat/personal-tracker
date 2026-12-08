@@ -20,6 +20,7 @@ import { randomUUID } from "node:crypto";
 import type { EntityKind } from "../database/node.query.js";
 
 import { BadRequestError, ConflictError, NotFoundError } from "../common/errors.js";
+import { buildSeriesTree, createsCycle, parentsOf, treeMemberIds } from "../common/series.entity.js";
 import { ContextTagsRepository } from "../context-tags/context-tags.repository.js";
 import { isExternalIdTaken } from "../database/node.query.js";
 import {
@@ -31,7 +32,6 @@ import {
 } from "./book.entity.js";
 import { BookRepository } from "./book.repository.js";
 import { CoverStorage } from "./cover.storage.js";
-import { buildSeriesTree, createsCycle, parentsOf, treeBookIds } from "./series.entity.js";
 
 export type BookListQuery = z.infer<typeof BookListRequestSchema>;
 export type SaveBookBody = z.infer<typeof SaveBookRequestSchema>;
@@ -140,7 +140,7 @@ export class BookService {
 		return series.map(({ id, title }) => ({
 			id,
 			title,
-			nbBooks: treeBookIds(id, items).length,
+			nbBooks: treeMemberIds(id, items).length,
 			parents: parentsOf(id, items, seriesById),
 		}));
 	}
@@ -153,12 +153,18 @@ export class BookService {
 		}
 		const [allSeries, items] = await Promise.all([this.repo.findAllSeries(), this.repo.findAllSeriesItems()]);
 		const seriesById = new Map(allSeries.map((item) => [item.id, item]));
-		const bookIds = treeBookIds(id, items);
+		const bookIds = treeMemberIds(id, items);
 		const books = bookIds.length ? await this.repo.findAll({ withReadingsDetails: false, bookIds }) : [];
 		return {
 			...series,
 			parents: parentsOf(id, items, seriesById),
-			items: buildSeriesTree(id, items, seriesById, new Map(books.map((book) => [book.id, book]))),
+			items: buildSeriesTree(
+				id,
+				items,
+				seriesById,
+				new Map(books.map((book) => [book.id, book])),
+				(book, positionLabel, readingOrder) => ({ kind: "book" as const, positionLabel, readingOrder, book }),
+			),
 		};
 	}
 

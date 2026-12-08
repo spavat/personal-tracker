@@ -1,12 +1,12 @@
 import { creditName } from "@personal-tracker/shared/book";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
+import SeriesPath from "../../../components/series/SeriesPath";
 import { PendingContent } from "../../../components/status/PendingContent";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useSortTable } from "../../../hooks/use-sort-table";
 import { formatDate, languageName } from "../../../utils";
 import { bookListSort } from "../api";
-import SeriesPath from "../components/SeriesPath";
 
 export default function BookList() {
 	const navigate = useNavigate();
@@ -46,7 +46,7 @@ export default function BookList() {
 										</Link>
 										{book.series.map((series) => (
 											<div key={series.id} className="smalltext">
-												<SeriesPath series={series} />
+												<SeriesPath series={series} to="/book/series/$seriesId" />
 											</div>
 										))}
 									</td>

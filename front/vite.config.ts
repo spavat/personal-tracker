@@ -51,9 +51,9 @@ export default defineConfig({
 				"../shared/src/schemas/music.schema.ts",
 			),
 			"@personal-tracker/shared/book": path.resolve(import.meta.dirname, "../shared/src/schemas/book.schema.ts"),
-			"@personal-tracker/shared/reading-manga": path.resolve(
+			"@personal-tracker/shared/comic": path.resolve(
 				import.meta.dirname,
-				"../shared/src/schemas/reading-manga.schema.ts",
+				"../shared/src/schemas/comic.schema.ts",
 			),
 			"@personal-tracker/shared/show": path.resolve(import.meta.dirname, "../shared/src/schemas/show.schema.ts"),
 			"@personal-tracker/shared/sport": path.resolve(

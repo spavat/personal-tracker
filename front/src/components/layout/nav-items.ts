@@ -25,7 +25,7 @@ export const navSections: NavSection[] = [
 			{ path: "/shows", title: "Spectacle", icon: "🎭" },
 			{ path: "/music", title: "Musique", icon: "🎶" },
 			{ path: "/book", title: "Livre", icon: "📖" },
-			{ path: "/reading-manga", title: "Manga", icon: "📚" },
+			{ path: "/comic", title: "BD & Manga", icon: "📚" },
 			{ path: "/broadcast", title: "Émissions", icon: "🎙️" },
 			{ path: "/game", title: "Jeux", icon: "🎮" },
 			{ path: "/entities", title: "Répertoire", icon: "📇" },

@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
+import SiteLink from "../../../components/display/SiteLink";
 import PageTitle from "../../../components/layout/PageTitle";
 import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useIsOwner } from "../../../hooks/use-is-owner";
@@ -9,8 +10,8 @@ import EntityPortrait from "../components/EntityPortrait";
 import { KIND_LABELS, MODULE_NAME } from "../constants";
 import BooksSection from "../sections/BooksSection";
 import BroadcastSection from "../sections/BroadcastSection";
+import ComicSection from "../sections/ComicSection";
 import ShowSection from "../sections/ShowSection";
-import { siteOf } from "../urls";
 import { creditCounts } from "../utils";
 
 // An entity and its credits in every module, one section per module crediting it
@@ -59,14 +60,9 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 					</span>
 					{entity.urls.length > 0 && (
 						<div className="entity-urls">
-							{entity.urls.map((url) => {
-								const { label, icon } = siteOf(url);
-								return (
-									<a key={url} href={url} target="_blank" rel="noreferrer" title={url}>
-										<i className={icon}></i> {label}
-									</a>
-								);
-							})}
+							{entity.urls.map((url) => (
+								<SiteLink key={url} url={url} />
+							))}
 						</div>
 					)}
 					{creditCounts(entity).map(({ field, icon, count, label }) => (
@@ -79,6 +75,7 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 
 			{entity.show.spectacles > 0 && <ShowSection entityId={entityId} />}
 			{entity.book.books > 0 && <BooksSection entityId={entityId} />}
+			{entity.comic.works > 0 && <ComicSection entityId={entityId} />}
 			{entity.program.programs + entity.episode.episodes > 0 && <BroadcastSection entityId={entityId} />}
 			<NodeLinksView nodeId={entityId} />
 

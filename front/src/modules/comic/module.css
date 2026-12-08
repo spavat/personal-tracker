@@ -1,0 +1,126 @@
+@layer modules {
+	.comic {
+		--complete-color: #608a32;
+		--abandoned-color: #df8416;
+
+		/* as many cards per row as the width holds */
+		.grid {
+			grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+		}
+
+		.details {
+			display: flex;
+			flex-direction: column;
+			text-align: left;
+		}
+		.complete-color {
+			color: var(--complete-color);
+		}
+
+		.abandoned-color {
+			color: var(--abandoned-color);
+		}
+
+		.badge {
+			color: white;
+			background-color: #555;
+			&.kind-manga {
+				background-color: #b03a48;
+			}
+			&.kind-comic {
+				background-color: #2d5fa8;
+			}
+			&.kind-bd {
+				background-color: #8a6d1f;
+			}
+			&.kind-webtoon {
+				background-color: #3a8a6e;
+			}
+		}
+
+		.cover {
+			width: 160px;
+			aspect-ratio: 2 / 3;
+			object-fit: cover;
+			border-radius: 4px;
+			flex-shrink: 0;
+		}
+		.presentation .general {
+			gap: 16px;
+		}
+		@media (min-width: 769px) {
+			/* the cover and the general block take the room of the empty description */
+			.presentation .general {
+				grid-column: 1 / span 3;
+			}
+		}
+		.card-cover {
+			float: left;
+			width: 48px;
+			aspect-ratio: 2 / 3;
+			object-fit: cover;
+			border-radius: 3px;
+			margin: 0 12px 4px 0;
+		}
+		/* a cover's preview left of the drop zone that replaces it */
+		.cover-input {
+			display: flex;
+			gap: 12px;
+			align-items: center;
+			margin-bottom: 8px;
+			.image-drop-zone {
+				flex: 1;
+				margin-bottom: 0;
+			}
+		}
+		.cover-preview {
+			max-width: 150px;
+			max-height: 225px;
+			object-fit: contain;
+		}
+
+		.card_item {
+			&:has(.complete) {
+				border: 2px solid var(--complete-color);
+				background: linear-gradient(
+					var(--gradient-degrees),
+					var(--complete-color) 50px,
+					var(--secondary-background) 0
+				);
+			}
+
+			&:has(.abandoned) {
+				border: 2px solid var(--abandoned-color);
+				background: linear-gradient(
+					var(--gradient-degrees),
+					var(--abandoned-color) 50px,
+					var(--secondary-background) 0
+				);
+			}
+		}
+
+		.list.works tr {
+			--degrees: 115deg;
+			--width: 30%;
+			--based-percent: 50%;
+
+			/* the status gradient only: the row keeps its background color (alternate rows, hover) */
+			&:has(.complete) {
+				background-image: linear-gradient(
+					var(--degrees),
+					color-mix(in srgb, var(--complete-color) var(--based-percent), black),
+					var(--complete-color) var(--width),
+					transparent 0%
+				);
+			}
+			&:has(.abandoned) {
+				background-image: linear-gradient(
+					var(--degrees),
+					color-mix(in srgb, var(--abandoned-color) var(--based-percent), black),
+					var(--abandoned-color) var(--width),
+					transparent 0%
+				);
+			}
+		}
+	}
+}

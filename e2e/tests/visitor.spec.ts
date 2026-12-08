@@ -7,7 +7,8 @@ const { mockPodcast, mockTube } = SEED.broadcast;
 const { discovery, genres: musicGenres } = SEED.music;
 const { alice } = SEED.book;
 const ALICE_READING_ID = "0883b913-75f8-4cf2-83b2-a9b832a9311e";
-const { onePiece } = SEED.manga;
+const { onePiece } = SEED.comic;
+const ONE_PIECE_EDITION_ID = "7a6473b8-0000-4000-8000-000000000001";
 const ONE_PIECE_READING_ID = "3b899ee1-bbc4-4472-b92a-3a58a7ada5f2";
 const { hollow } = SEED.game;
 const HOLLOW_PLAY_ID = "f9593ea1-994b-474d-b6e4-06c3a6c1ae1e";
@@ -20,7 +21,7 @@ test.describe("anonymous visitor", () => {
 		await expect(page.getByRole("link", { name: "Spectacle" })).toBeVisible();
 		await expect(page.getByRole("link", { name: "Musique" })).toBeVisible();
 		await expect(page.getByRole("link", { name: "Livre" })).toBeVisible();
-		await expect(page.getByRole("link", { name: "Manga" })).toBeVisible();
+		await expect(page.getByRole("link", { name: "BD & Manga" })).toBeVisible();
 		await expect(page.getByRole("link", { name: "Jeux" })).toBeVisible();
 		await expect(page.getByRole("link", { name: "Argent" })).toHaveCount(0);
 		await expect(page.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
@@ -432,45 +433,102 @@ test.describe("anonymous visitor", () => {
 		});
 	});
 
-	test.describe("reading manga (read only)", () => {
+	test.describe("comic (read only)", () => {
 		test("history and list without add or edit buttons", async ({ page }) => {
 			await page.goto("/");
-			await page.getByRole("link", { name: "Manga" }).click();
-			await expect(page).toHaveURL(/\/reading-manga\/history\/\d{4}$/);
+			await page.getByRole("link", { name: "BD & Manga" }).click();
+			await expect(page).toHaveURL(/\/comic\/history\/\d{4}$/);
 
-			await page.goto("/reading-manga/history/2026");
+			await page.goto("/comic/history/2026");
 			await expect(page.getByRole("link", { name: onePiece.title })).toBeVisible();
-			await expect(page.getByRole("button", { name: "Ajouter un manga" })).toHaveCount(0);
+			await expect(page.getByRole("button", { name: "Ajouter une œuvre" })).toHaveCount(0);
 
-			await page.goto("/reading-manga/list");
+			await page.goto("/comic/list");
 			await expect(page.getByRole("link", { name: onePiece.title })).toBeVisible();
 			await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
-			await expect(page.getByRole("button", { name: "Ajouter un manga" })).toHaveCount(0);
+			await expect(page.getByRole("button", { name: "Ajouter une œuvre" })).toHaveCount(0);
 			await expect(page.getByTitle("Modifier")).toHaveCount(0);
 		});
 
 		test("details without add, edit or delete buttons", async ({ page }) => {
-			await page.goto(`/reading-manga/manga/${onePiece.id}`);
+			await page.goto(`/comic/work/${onePiece.id}`);
 			await expect(page.getByRole("heading", { name: onePiece.title })).toBeVisible();
 			await expect(page.locator("table.readings tbody tr").first()).toBeVisible();
 			await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
-			await expect(page.getByTitle("Modifier le manga")).toHaveCount(0);
-			await expect(page.getByTitle("Ajouter le suivant")).toHaveCount(0);
-			await expect(page.getByTitle("Modifier la lecture")).toHaveCount(0);
-			await expect(page.getByTitle("Supprimer la lecture")).toHaveCount(0);
-			await expect(page.getByRole("button", { name: "Ajouter une lecture" })).toHaveCount(0);
+			for (const title of [
+				"Modifier l'œuvre",
+				"Ajouter une édition",
+				"Modifier l'édition",
+				"Supprimer l'édition",
+				"Ajouter le suivant",
+				"Modifier la lecture",
+				"Supprimer la lecture",
+				"Ajouter une lecture",
+			]) {
+				await expect(page.getByTitle(title)).toHaveCount(0);
+			}
 			await page.keyboard.press("Control+Shift+N");
-			await expect(page).toHaveURL(`/reading-manga/manga/${onePiece.id}`);
+			await expect(page).toHaveURL(`/comic/work/${onePiece.id}`);
+		});
+
+		test.describe("series", () => {
+			const SERIES_ID = "8c2e7b63-1d4f-4a6f-8e9b-3a5d2f8c0b12";
+			test.beforeEach(async () => {
+				await queryDb("INSERT INTO core.node (id, type, label) VALUES ($1, 'comic_series', 'Mangas')", [
+					SERIES_ID,
+				]);
+				await queryDb("INSERT INTO comic.series (id, title) VALUES ($1, 'Mangas')", [SERIES_ID]);
+				await queryDb(
+					"INSERT INTO comic.series_item (series_id, position, position_label, work_id) VALUES ($1, 1, '1', $2)",
+					[SERIES_ID, onePiece.id],
+				);
+			});
+			test.afterEach(resetDb);
+
+			test("series list and page without owner buttons", async ({ page }) => {
+				await page.goto("/comic/list");
+				await page.locator(".menu").getByRole("link", { name: "Séries" }).click();
+				await expect(page).toHaveURL("/comic/series");
+				await expect(page.getByTitle("Ajouter une série")).toHaveCount(0);
+
+				await page.getByRole("link", { name: "Mangas", exact: true }).click();
+				await expect(page).toHaveURL(`/comic/series/${SERIES_ID}`);
+				await expect(page.getByRole("link", { name: onePiece.title })).toBeVisible();
+				await expect(page.getByTitle("Modifier")).toHaveCount(0);
+				await expect(page.getByTitle("Supprimer")).toHaveCount(0);
+			});
+
+			for (const url of [
+				"/comic/series/add",
+				`/comic/series/${SERIES_ID}/edit`,
+				`/comic/series/${SERIES_ID}/delete`,
+			]) {
+				test(`is sent back home from ${url}`, async ({ page }) => {
+					await page.goto(url);
+					await expect(page).toHaveURL("/");
+				});
+			}
+
+			test("reads the series endpoints but cannot write", async ({ request }) => {
+				const series = `${API}/comic/series`;
+				expect((await request.get(series)).status()).toBe(200);
+				expect((await request.get(`${series}/${SERIES_ID}`)).status()).toBe(200);
+				expect((await request.post(series, { data: { title: "Intrus", items: [] } })).status()).toBe(401);
+				expect((await request.delete(`${series}/${SERIES_ID}`)).status()).toBe(401);
+			});
 		});
 
 		for (const url of [
-			"/reading-manga/list/add",
-			`/reading-manga/list/${onePiece.id}/edit`,
-			"/reading-manga/history/2026/add",
-			`/reading-manga/manga/${onePiece.id}/edit`,
-			`/reading-manga/manga/${onePiece.id}/reading/add`,
-			`/reading-manga/manga/${onePiece.id}/reading/${ONE_PIECE_READING_ID}/edit`,
-			`/reading-manga/manga/${onePiece.id}/reading/${ONE_PIECE_READING_ID}/delete`,
+			"/comic/list/add",
+			`/comic/list/${onePiece.id}/edit`,
+			"/comic/history/2026/add",
+			`/comic/work/${onePiece.id}/edit`,
+			`/comic/work/${onePiece.id}/edition/add`,
+			`/comic/work/${onePiece.id}/edition/${ONE_PIECE_EDITION_ID}/edit`,
+			`/comic/work/${onePiece.id}/edition/${ONE_PIECE_EDITION_ID}/delete`,
+			`/comic/work/${onePiece.id}/reading/add`,
+			`/comic/work/${onePiece.id}/reading/${ONE_PIECE_READING_ID}/edit`,
+			`/comic/work/${onePiece.id}/reading/${ONE_PIECE_READING_ID}/delete`,
 		]) {
 			test(`is sent back home from ${url}`, async ({ page }) => {
 				await page.goto(url);
@@ -479,16 +537,16 @@ test.describe("anonymous visitor", () => {
 		}
 
 		test("reads the public endpoints but cannot write", async ({ request }) => {
-			expect((await request.get(`${API}/reading-manga/mangas`)).status()).toBe(200);
-			expect((await request.get(`${API}/reading-manga/mangas/${onePiece.id}`)).status()).toBe(200);
-			expect((await request.post(`${API}/reading-manga/mangas`, { data: { title: "Intrus" } })).status()).toBe(
+			const works = `${API}/comic/works`;
+			expect((await request.get(works)).status()).toBe(200);
+			expect((await request.get(`${works}/${onePiece.id}`)).status()).toBe(200);
+			expect((await request.post(works, { data: { work: { title: "Intrus" } } })).status()).toBe(401);
+			expect((await request.delete(`${works}/${onePiece.id}/editions/${ONE_PIECE_EDITION_ID}`)).status()).toBe(
 				401,
 			);
-			expect(
-				(
-					await request.delete(`${API}/reading-manga/mangas/${onePiece.id}/readings/${ONE_PIECE_READING_ID}`)
-				).status(),
-			).toBe(401);
+			expect((await request.delete(`${works}/${onePiece.id}/readings/${ONE_PIECE_READING_ID}`)).status()).toBe(
+				401,
+			);
 		});
 	});
 

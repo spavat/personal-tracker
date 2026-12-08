@@ -22,7 +22,6 @@ const RESOURCES: Record<string, string> = {
 	lifespan_category: "Catégorie",
 	link: "Lien",
 	listening: "Écoute",
-	manga: "Manga",
 	media: "Média",
 	model: "Modèle",
 	node: "Élément",

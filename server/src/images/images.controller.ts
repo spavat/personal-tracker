@@ -10,6 +10,7 @@ import type { GameImageField } from "../game/game-images.storage.js";
 import { Public } from "../auth/public.decorator.js";
 import { BookRepository } from "../book/book.repository.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
+import { ComicRepository } from "../comic/comic.repository.js";
 import { NotFoundError } from "../common/errors.js";
 import { EntitiesRepository } from "../entities/entities.repository.js";
 import { GameRepository } from "../game/game.repository.js";
@@ -32,6 +33,7 @@ export class ImagesController {
 		private readonly storage: ObjectStorage,
 		private readonly broadcast: BroadcastRepository,
 		private readonly books: BookRepository,
+		private readonly comics: ComicRepository,
 		private readonly entities: EntitiesRepository,
 		private readonly sport: SportRepository,
 		private readonly games: GameRepository,
@@ -68,6 +70,15 @@ export class ImagesController {
 		@Res({ passthrough: true }) response: ServerResponse,
 	) {
 		return this.serve(await this.books.findCoverKey(id), response, CACHE_A_DAY);
+	}
+
+	@Get("comic/work/:id")
+	@Public()
+	async workCover(
+		@Param({ schema: IdParams }) { id }: { id: string },
+		@Res({ passthrough: true }) response: ServerResponse,
+	) {
+		return this.serve(await this.comics.findCoverKey(id), response, CACHE_A_DAY);
 	}
 
 	@Get("entity/:id")

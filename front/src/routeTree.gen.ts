@@ -13,6 +13,7 @@ import { Route as HomeRouteImport } from './routes/_home'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as BroadcastRouteImport } from './routes/broadcast'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as ComicRouteImport } from './routes/comic'
 import { Route as ContextTagsRouteImport } from './routes/context-tags'
 import { Route as EntitiesRouteImport } from './routes/entities'
 import { Route as GameRouteImport } from './routes/game'
@@ -20,7 +21,6 @@ import { Route as LifespanRouteImport } from './routes/lifespan'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MoneyRouteImport } from './routes/money'
 import { Route as MusicRouteImport } from './routes/music'
-import { Route as ReadingMangaRouteImport } from './routes/reading-manga'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ShowsRouteImport } from './routes/shows'
 import { Route as SportRouteImport } from './routes/sport'
@@ -30,6 +30,7 @@ import { Route as BookIndexRouteImport } from './routes/book/index'
 import { Route as BroadcastIndexRouteImport } from './routes/broadcast/index'
 import { Route as CalendarIndexRouteImport } from './routes/calendar/index'
 import { Route as CalendarPeriodRouteImport } from './routes/calendar/$period'
+import { Route as ComicIndexRouteImport } from './routes/comic/index'
 import { Route as ContextTagsListRouteImport } from './routes/context-tags/_list'
 import { Route as EntitiesIndexRouteImport } from './routes/entities/index'
 import { Route as GameIndexRouteImport } from './routes/game/index'
@@ -37,7 +38,6 @@ import { Route as LifespanIndexRouteImport } from './routes/lifespan/index'
 import { Route as MoneyIndexRouteImport } from './routes/money/index'
 import { Route as MoneyAnalyticsRouteImport } from './routes/money/analytics'
 import { Route as MusicIndexRouteImport } from './routes/music/index'
-import { Route as ReadingMangaIndexRouteImport } from './routes/reading-manga/index'
 import { Route as ReportsIndexRouteImport } from './routes/reports/index'
 import { Route as ShowsIndexRouteImport } from './routes/shows/index'
 import { Route as SportIndexRouteImport } from './routes/sport/index'
@@ -57,6 +57,12 @@ import { Route as BroadcastStatsYearRouteImport } from './routes/broadcast/stats
 import { Route as BroadcastSyncIndexRouteImport } from './routes/broadcast/sync/index'
 import { Route as BroadcastWatchlistIndexRouteImport } from './routes/broadcast/watchlist/index'
 import { Route as CalendarPeriodDateRouteImport } from './routes/calendar/$period.$date'
+import { Route as ComicHistoryIndexRouteImport } from './routes/comic/history/index'
+import { Route as ComicHistoryYearRouteImport } from './routes/comic/history/$year'
+import { Route as ComicListListRouteImport } from './routes/comic/list/_list'
+import { Route as ComicSeriesSeriesIdRouteImport } from './routes/comic/series/$seriesId'
+import { Route as ComicSeriesListRouteImport } from './routes/comic/series/_list'
+import { Route as ComicWorkWorkIdRouteImport } from './routes/comic/work/$workId'
 import { Route as ContextTagsListIndexRouteImport } from './routes/context-tags/_list.index'
 import { Route as ContextTagsListAddRouteImport } from './routes/context-tags/_list.add'
 import { Route as EntitiesEntityIdDetailsRouteImport } from './routes/entities/$entityId/_details'
@@ -85,10 +91,6 @@ import { Route as MusicListIndexRouteImport } from './routes/music/list/index'
 import { Route as MusicListPeriodRouteImport } from './routes/music/list/$period'
 import { Route as MusicStatsIndexRouteImport } from './routes/music/stats/index'
 import { Route as MusicStatsYearRouteImport } from './routes/music/stats/$year'
-import { Route as ReadingMangaHistoryIndexRouteImport } from './routes/reading-manga/history/index'
-import { Route as ReadingMangaHistoryYearRouteImport } from './routes/reading-manga/history/$year'
-import { Route as ReadingMangaListListRouteImport } from './routes/reading-manga/list/_list'
-import { Route as ReadingMangaMangaMangaIdRouteImport } from './routes/reading-manga/manga/$mangaId'
 import { Route as ReportsDataIndexRouteImport } from './routes/reports/data/index'
 import { Route as ReportsDataYearRouteImport } from './routes/reports/data/$year'
 import { Route as ReportsWrappedIndexRouteImport } from './routes/reports/wrapped/index'
@@ -120,6 +122,12 @@ import { Route as BroadcastHistoryPeriodAddRouteImport } from './routes/broadcas
 import { Route as BroadcastListListIndexRouteImport } from './routes/broadcast/list/_list.index'
 import { Route as BroadcastListListAddRouteImport } from './routes/broadcast/list/_list.add'
 import { Route as BroadcastReviewReviewIndexRouteImport } from './routes/broadcast/review/_review.index'
+import { Route as ComicHistoryYearAddRouteImport } from './routes/comic/history/$year.add'
+import { Route as ComicListListAddRouteImport } from './routes/comic/list/_list.add'
+import { Route as ComicSeriesSeriesIdDeleteRouteImport } from './routes/comic/series/$seriesId.delete'
+import { Route as ComicSeriesSeriesIdEditRouteImport } from './routes/comic/series/$seriesId.edit'
+import { Route as ComicSeriesListAddRouteImport } from './routes/comic/series/_list.add'
+import { Route as ComicWorkWorkIdEditRouteImport } from './routes/comic/work/$workId.edit'
 import { Route as ContextTagsListDeleteIdRouteImport } from './routes/context-tags/_list.delete.$id'
 import { Route as ContextTagsListEditIdRouteImport } from './routes/context-tags/_list.edit.$id'
 import { Route as EntitiesEntityIdDetailsIndexRouteImport } from './routes/entities/$entityId/_details.index'
@@ -141,9 +149,6 @@ import { Route as MusicGenresListAddRouteImport } from './routes/music/genres/_l
 import { Route as MusicHistoryPeriodAddRouteImport } from './routes/music/history/$period.add'
 import { Route as MusicListPeriodAddRouteImport } from './routes/music/list/$period.add'
 import { Route as MusicStatsYearAddRouteImport } from './routes/music/stats/$year.add'
-import { Route as ReadingMangaHistoryYearAddRouteImport } from './routes/reading-manga/history/$year.add'
-import { Route as ReadingMangaListListAddRouteImport } from './routes/reading-manga/list/_list.add'
-import { Route as ReadingMangaMangaMangaIdEditRouteImport } from './routes/reading-manga/manga/$mangaId.edit'
 import { Route as ShowsHistoryYearAddRouteImport } from './routes/shows/history/$year.add'
 import { Route as ShowsPerformancesPerformanceIdCastingRouteImport } from './routes/shows/performances/$performanceId.casting'
 import { Route as ShowsPerformancesPerformanceIdDeleteRouteImport } from './routes/shows/performances/$performanceId.delete'
@@ -165,6 +170,9 @@ import { Route as BookBookBookIdModelAddRouteImport } from './routes/book/book/$
 import { Route as BookListListBookIdEditRouteImport } from './routes/book/list/_list.$bookId.edit'
 import { Route as BroadcastProgramIdDetailsEpisodeEpisodeIdRouteImport } from './routes/broadcast/$programId/_details.episode.$episodeId'
 import { Route as BroadcastListListEditProgramIdRouteImport } from './routes/broadcast/list/_list.edit.$programId'
+import { Route as ComicListListWorkIdEditRouteImport } from './routes/comic/list/_list.$workId.edit'
+import { Route as ComicWorkWorkIdEditionAddRouteImport } from './routes/comic/work/$workId.edition.add'
+import { Route as ComicWorkWorkIdReadingAddRouteImport } from './routes/comic/work/$workId.reading.add'
 import { Route as GameDetailsDetailsGameIdEditRouteImport } from './routes/game/details/_details.$gameId.edit'
 import { Route as GameIntegrationsIntegrationsImportStoreRouteImport } from './routes/game/integrations/_integrations.import.$store'
 import { Route as GameListListGameIdEditRouteImport } from './routes/game/list/_list.$gameId.edit'
@@ -184,8 +192,6 @@ import { Route as MusicGenresListDeleteIdRouteImport } from './routes/music/genr
 import { Route as MusicGenresListEditIdRouteImport } from './routes/music/genres/_list.edit.$id'
 import { Route as MusicListPeriodListeningIdDeleteRouteImport } from './routes/music/list/$period.$listeningId.delete'
 import { Route as MusicListPeriodListeningIdEditRouteImport } from './routes/music/list/$period.$listeningId.edit'
-import { Route as ReadingMangaListListMangaIdEditRouteImport } from './routes/reading-manga/list/_list.$mangaId.edit'
-import { Route as ReadingMangaMangaMangaIdReadingAddRouteImport } from './routes/reading-manga/manga/$mangaId.reading.add'
 import { Route as ShowsPlacesPlaceIdDetailsIndexRouteImport } from './routes/shows/places/$placeId/_details.index'
 import { Route as ShowsPlacesPlaceIdDetailsEditRouteImport } from './routes/shows/places/$placeId/_details.edit'
 import { Route as ShowsPlacesListDeletePlaceIdRouteImport } from './routes/shows/places/_list.delete.$placeId'
@@ -205,6 +211,10 @@ import { Route as BookBookBookIdModelModelIdEditRouteImport } from './routes/boo
 import { Route as BookBookBookIdReadingReadingIdDeleteRouteImport } from './routes/book/book/$bookId.reading.$readingId.delete'
 import { Route as BroadcastProgramIdDetailsViewViewIdDeleteRouteImport } from './routes/broadcast/$programId/_details.view.$viewId.delete'
 import { Route as BroadcastProgramIdDetailsViewViewIdEditRouteImport } from './routes/broadcast/$programId/_details.view.$viewId.edit'
+import { Route as ComicWorkWorkIdEditionEditionIdDeleteRouteImport } from './routes/comic/work/$workId.edition.$editionId.delete'
+import { Route as ComicWorkWorkIdEditionEditionIdEditRouteImport } from './routes/comic/work/$workId.edition.$editionId.edit'
+import { Route as ComicWorkWorkIdReadingReadingIdDeleteRouteImport } from './routes/comic/work/$workId.reading.$readingId.delete'
+import { Route as ComicWorkWorkIdReadingReadingIdEditRouteImport } from './routes/comic/work/$workId.reading.$readingId.edit'
 import { Route as GameDetailsDetailsGameIdPlayAddRouteImport } from './routes/game/details/_details.$gameId.play.add'
 import { Route as LifespanListListObjectIdEventAddRouteImport } from './routes/lifespan/list/_list.$objectId.event.add'
 import { Route as MoneyAccountsTreeAccountAccountIdDeleteRouteImport } from './routes/money/accounts/_tree.account.$accountId.delete'
@@ -216,8 +226,6 @@ import { Route as MoneyAccountsTreePaymentTypePaymentTypeIdEditRouteImport } fro
 import { Route as MoneyTransactionsPeriodTransactionTransactionIdDeleteRouteImport } from './routes/money/transactions/$period.transaction.$transactionId.delete'
 import { Route as MoneyTransactionsPeriodTransactionTransactionIdEditRouteImport } from './routes/money/transactions/$period.transaction.$transactionId.edit'
 import { Route as MoneyTransactionsSearchTransactionTransactionIdEditRouteImport } from './routes/money/transactions/search.transaction.$transactionId.edit'
-import { Route as ReadingMangaMangaMangaIdReadingReadingIdDeleteRouteImport } from './routes/reading-manga/manga/$mangaId.reading.$readingId.delete'
-import { Route as ReadingMangaMangaMangaIdReadingReadingIdEditRouteImport } from './routes/reading-manga/manga/$mangaId.reading.$readingId.edit'
 import { Route as ShowsSpectaclesSpectacleIdDetailsDeleteModelModelIdRouteImport } from './routes/shows/spectacles/$spectacleId/_details.deleteModel.$modelId'
 import { Route as ShowsSpectaclesSpectacleIdDetailsEditModelModelIdRouteImport } from './routes/shows/spectacles/$spectacleId/_details.editModel.$modelId'
 import { Route as BroadcastReviewReviewViewProgramIdViewIdEditRouteImport } from './routes/broadcast/review/_review.view.$programId.$viewId.edit'
@@ -243,6 +251,11 @@ const BroadcastRoute = BroadcastRouteImport.update({
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComicRoute = ComicRouteImport.update({
+  id: '/comic',
+  path: '/comic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContextTagsRoute = ContextTagsRouteImport.update({
@@ -278,11 +291,6 @@ const MoneyRoute = MoneyRouteImport.update({
 const MusicRoute = MusicRouteImport.update({
   id: '/music',
   path: '/music',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReadingMangaRoute = ReadingMangaRouteImport.update({
-  id: '/reading-manga',
-  path: '/reading-manga',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -330,6 +338,11 @@ const CalendarPeriodRoute = CalendarPeriodRouteImport.update({
   path: '/$period',
   getParentRoute: () => CalendarRoute,
 } as any)
+const ComicIndexRoute = ComicIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ComicRoute,
+} as any)
 const ContextTagsListRoute = ContextTagsListRouteImport.update({
   id: '/_list',
   getParentRoute: () => ContextTagsRoute,
@@ -363,11 +376,6 @@ const MusicIndexRoute = MusicIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => MusicRoute,
-} as any)
-const ReadingMangaIndexRoute = ReadingMangaIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ReadingMangaRoute,
 } as any)
 const ReportsIndexRoute = ReportsIndexRouteImport.update({
   id: '/',
@@ -464,6 +472,36 @@ const CalendarPeriodDateRoute = CalendarPeriodDateRouteImport.update({
   id: '/$date',
   path: '/$date',
   getParentRoute: () => CalendarPeriodRoute,
+} as any)
+const ComicHistoryIndexRoute = ComicHistoryIndexRouteImport.update({
+  id: '/history/',
+  path: '/history/',
+  getParentRoute: () => ComicRoute,
+} as any)
+const ComicHistoryYearRoute = ComicHistoryYearRouteImport.update({
+  id: '/history/$year',
+  path: '/history/$year',
+  getParentRoute: () => ComicRoute,
+} as any)
+const ComicListListRoute = ComicListListRouteImport.update({
+  id: '/list/_list',
+  path: '/list',
+  getParentRoute: () => ComicRoute,
+} as any)
+const ComicSeriesSeriesIdRoute = ComicSeriesSeriesIdRouteImport.update({
+  id: '/series/$seriesId',
+  path: '/series/$seriesId',
+  getParentRoute: () => ComicRoute,
+} as any)
+const ComicSeriesListRoute = ComicSeriesListRouteImport.update({
+  id: '/series/_list',
+  path: '/series',
+  getParentRoute: () => ComicRoute,
+} as any)
+const ComicWorkWorkIdRoute = ComicWorkWorkIdRouteImport.update({
+  id: '/work/$workId',
+  path: '/work/$workId',
+  getParentRoute: () => ComicRoute,
 } as any)
 const ContextTagsListIndexRoute = ContextTagsListIndexRouteImport.update({
   id: '/',
@@ -608,28 +646,6 @@ const MusicStatsYearRoute = MusicStatsYearRouteImport.update({
   path: '/stats/$year',
   getParentRoute: () => MusicRoute,
 } as any)
-const ReadingMangaHistoryIndexRoute =
-  ReadingMangaHistoryIndexRouteImport.update({
-    id: '/history/',
-    path: '/history/',
-    getParentRoute: () => ReadingMangaRoute,
-  } as any)
-const ReadingMangaHistoryYearRoute = ReadingMangaHistoryYearRouteImport.update({
-  id: '/history/$year',
-  path: '/history/$year',
-  getParentRoute: () => ReadingMangaRoute,
-} as any)
-const ReadingMangaListListRoute = ReadingMangaListListRouteImport.update({
-  id: '/list/_list',
-  path: '/list',
-  getParentRoute: () => ReadingMangaRoute,
-} as any)
-const ReadingMangaMangaMangaIdRoute =
-  ReadingMangaMangaMangaIdRouteImport.update({
-    id: '/manga/$mangaId',
-    path: '/manga/$mangaId',
-    getParentRoute: () => ReadingMangaRoute,
-  } as any)
 const ReportsDataIndexRoute = ReportsDataIndexRouteImport.update({
   id: '/data/',
   path: '/data/',
@@ -794,6 +810,37 @@ const BroadcastReviewReviewIndexRoute =
     path: '/',
     getParentRoute: () => BroadcastReviewReviewRoute,
   } as any)
+const ComicHistoryYearAddRoute = ComicHistoryYearAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => ComicHistoryYearRoute,
+} as any)
+const ComicListListAddRoute = ComicListListAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => ComicListListRoute,
+} as any)
+const ComicSeriesSeriesIdDeleteRoute =
+  ComicSeriesSeriesIdDeleteRouteImport.update({
+    id: '/delete',
+    path: '/delete',
+    getParentRoute: () => ComicSeriesSeriesIdRoute,
+  } as any)
+const ComicSeriesSeriesIdEditRoute = ComicSeriesSeriesIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => ComicSeriesSeriesIdRoute,
+} as any)
+const ComicSeriesListAddRoute = ComicSeriesListAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => ComicSeriesListRoute,
+} as any)
+const ComicWorkWorkIdEditRoute = ComicWorkWorkIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => ComicWorkWorkIdRoute,
+} as any)
 const ContextTagsListDeleteIdRoute = ContextTagsListDeleteIdRouteImport.update({
   id: '/delete/$id',
   path: '/delete/$id',
@@ -906,23 +953,6 @@ const MusicStatsYearAddRoute = MusicStatsYearAddRouteImport.update({
   path: '/add',
   getParentRoute: () => MusicStatsYearRoute,
 } as any)
-const ReadingMangaHistoryYearAddRoute =
-  ReadingMangaHistoryYearAddRouteImport.update({
-    id: '/add',
-    path: '/add',
-    getParentRoute: () => ReadingMangaHistoryYearRoute,
-  } as any)
-const ReadingMangaListListAddRoute = ReadingMangaListListAddRouteImport.update({
-  id: '/add',
-  path: '/add',
-  getParentRoute: () => ReadingMangaListListRoute,
-} as any)
-const ReadingMangaMangaMangaIdEditRoute =
-  ReadingMangaMangaMangaIdEditRouteImport.update({
-    id: '/edit',
-    path: '/edit',
-    getParentRoute: () => ReadingMangaMangaMangaIdRoute,
-  } as any)
 const ShowsHistoryYearAddRoute = ShowsHistoryYearAddRouteImport.update({
   id: '/add',
   path: '/add',
@@ -1039,6 +1069,23 @@ const BroadcastListListEditProgramIdRoute =
     path: '/edit/$programId',
     getParentRoute: () => BroadcastListListRoute,
   } as any)
+const ComicListListWorkIdEditRoute = ComicListListWorkIdEditRouteImport.update({
+  id: '/$workId/edit',
+  path: '/$workId/edit',
+  getParentRoute: () => ComicListListRoute,
+} as any)
+const ComicWorkWorkIdEditionAddRoute =
+  ComicWorkWorkIdEditionAddRouteImport.update({
+    id: '/edition/add',
+    path: '/edition/add',
+    getParentRoute: () => ComicWorkWorkIdRoute,
+  } as any)
+const ComicWorkWorkIdReadingAddRoute =
+  ComicWorkWorkIdReadingAddRouteImport.update({
+    id: '/reading/add',
+    path: '/reading/add',
+    getParentRoute: () => ComicWorkWorkIdRoute,
+  } as any)
 const GameDetailsDetailsGameIdEditRoute =
   GameDetailsDetailsGameIdEditRouteImport.update({
     id: '/edit',
@@ -1148,18 +1195,6 @@ const MusicListPeriodListeningIdEditRoute =
     id: '/$listeningId/edit',
     path: '/$listeningId/edit',
     getParentRoute: () => MusicListPeriodRoute,
-  } as any)
-const ReadingMangaListListMangaIdEditRoute =
-  ReadingMangaListListMangaIdEditRouteImport.update({
-    id: '/$mangaId/edit',
-    path: '/$mangaId/edit',
-    getParentRoute: () => ReadingMangaListListRoute,
-  } as any)
-const ReadingMangaMangaMangaIdReadingAddRoute =
-  ReadingMangaMangaMangaIdReadingAddRouteImport.update({
-    id: '/reading/add',
-    path: '/reading/add',
-    getParentRoute: () => ReadingMangaMangaMangaIdRoute,
   } as any)
 const ShowsPlacesPlaceIdDetailsIndexRoute =
   ShowsPlacesPlaceIdDetailsIndexRouteImport.update({
@@ -1275,6 +1310,30 @@ const BroadcastProgramIdDetailsViewViewIdEditRoute =
     path: '/view/$viewId/edit',
     getParentRoute: () => BroadcastProgramIdDetailsRoute,
   } as any)
+const ComicWorkWorkIdEditionEditionIdDeleteRoute =
+  ComicWorkWorkIdEditionEditionIdDeleteRouteImport.update({
+    id: '/edition/$editionId/delete',
+    path: '/edition/$editionId/delete',
+    getParentRoute: () => ComicWorkWorkIdRoute,
+  } as any)
+const ComicWorkWorkIdEditionEditionIdEditRoute =
+  ComicWorkWorkIdEditionEditionIdEditRouteImport.update({
+    id: '/edition/$editionId/edit',
+    path: '/edition/$editionId/edit',
+    getParentRoute: () => ComicWorkWorkIdRoute,
+  } as any)
+const ComicWorkWorkIdReadingReadingIdDeleteRoute =
+  ComicWorkWorkIdReadingReadingIdDeleteRouteImport.update({
+    id: '/reading/$readingId/delete',
+    path: '/reading/$readingId/delete',
+    getParentRoute: () => ComicWorkWorkIdRoute,
+  } as any)
+const ComicWorkWorkIdReadingReadingIdEditRoute =
+  ComicWorkWorkIdReadingReadingIdEditRouteImport.update({
+    id: '/reading/$readingId/edit',
+    path: '/reading/$readingId/edit',
+    getParentRoute: () => ComicWorkWorkIdRoute,
+  } as any)
 const GameDetailsDetailsGameIdPlayAddRoute =
   GameDetailsDetailsGameIdPlayAddRouteImport.update({
     id: '/play/add',
@@ -1341,18 +1400,6 @@ const MoneyTransactionsSearchTransactionTransactionIdEditRoute =
     path: '/transaction/$transactionId/edit',
     getParentRoute: () => MoneyTransactionsSearchRoute,
   } as any)
-const ReadingMangaMangaMangaIdReadingReadingIdDeleteRoute =
-  ReadingMangaMangaMangaIdReadingReadingIdDeleteRouteImport.update({
-    id: '/reading/$readingId/delete',
-    path: '/reading/$readingId/delete',
-    getParentRoute: () => ReadingMangaMangaMangaIdRoute,
-  } as any)
-const ReadingMangaMangaMangaIdReadingReadingIdEditRoute =
-  ReadingMangaMangaMangaIdReadingReadingIdEditRouteImport.update({
-    id: '/reading/$readingId/edit',
-    path: '/reading/$readingId/edit',
-    getParentRoute: () => ReadingMangaMangaMangaIdRoute,
-  } as any)
 const ShowsSpectaclesSpectacleIdDetailsDeleteModelModelIdRoute =
   ShowsSpectaclesSpectacleIdDetailsDeleteModelModelIdRouteImport.update({
     id: '/deleteModel/$modelId',
@@ -1401,6 +1448,7 @@ export interface FileRoutesByFullPath {
   '/book': typeof BookRouteWithChildren
   '/broadcast': typeof BroadcastRouteWithChildren
   '/calendar': typeof CalendarRouteWithChildren
+  '/comic': typeof ComicRouteWithChildren
   '/context-tags': typeof ContextTagsRouteWithChildren
   '/entities': typeof EntitiesRouteWithChildren
   '/game': typeof GameRouteWithChildren
@@ -1408,7 +1456,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/money': typeof MoneyRouteWithChildren
   '/music': typeof MusicRouteWithChildren
-  '/reading-manga': typeof ReadingMangaRouteWithChildren
   '/reports': typeof ReportsRouteWithChildren
   '/shows': typeof ShowsRouteWithChildren
   '/sport': typeof SportRouteWithChildren
@@ -1418,12 +1465,12 @@ export interface FileRoutesByFullPath {
   '/book/': typeof BookIndexRoute
   '/broadcast/': typeof BroadcastIndexRoute
   '/calendar/': typeof CalendarIndexRoute
+  '/comic/': typeof ComicIndexRoute
   '/entities/': typeof EntitiesIndexRoute
   '/game/': typeof GameIndexRoute
   '/lifespan/': typeof LifespanIndexRoute
   '/money/': typeof MoneyIndexRoute
   '/music/': typeof MusicIndexRoute
-  '/reading-manga/': typeof ReadingMangaIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/shows/': typeof ShowsIndexRoute
   '/sport/': typeof SportIndexRoute
@@ -1438,6 +1485,11 @@ export interface FileRoutesByFullPath {
   '/broadcast/review': typeof BroadcastReviewReviewRouteWithChildren
   '/broadcast/stats/$year': typeof BroadcastStatsYearRoute
   '/calendar/$period/$date': typeof CalendarPeriodDateRoute
+  '/comic/history/$year': typeof ComicHistoryYearRouteWithChildren
+  '/comic/list': typeof ComicListListRouteWithChildren
+  '/comic/series/$seriesId': typeof ComicSeriesSeriesIdRouteWithChildren
+  '/comic/series': typeof ComicSeriesListRouteWithChildren
+  '/comic/work/$workId': typeof ComicWorkWorkIdRouteWithChildren
   '/context-tags/add': typeof ContextTagsListAddRoute
   '/entities/$entityId': typeof EntitiesEntityIdDetailsRouteWithChildren
   '/game/history/$year': typeof GameHistoryYearRouteWithChildren
@@ -1457,9 +1509,6 @@ export interface FileRoutesByFullPath {
   '/music/history/$period': typeof MusicHistoryPeriodRouteWithChildren
   '/music/list/$period': typeof MusicListPeriodRouteWithChildren
   '/music/stats/$year': typeof MusicStatsYearRouteWithChildren
-  '/reading-manga/history/$year': typeof ReadingMangaHistoryYearRouteWithChildren
-  '/reading-manga/list': typeof ReadingMangaListListRouteWithChildren
-  '/reading-manga/manga/$mangaId': typeof ReadingMangaMangaMangaIdRouteWithChildren
   '/reports/data/$year': typeof ReportsDataYearRoute
   '/reports/wrapped/$year': typeof ReportsWrappedYearRoute
   '/shows/history/$year': typeof ShowsHistoryYearRouteWithChildren
@@ -1475,6 +1524,7 @@ export interface FileRoutesByFullPath {
   '/broadcast/stats/': typeof BroadcastStatsIndexRoute
   '/broadcast/sync/': typeof BroadcastSyncIndexRoute
   '/broadcast/watchlist/': typeof BroadcastWatchlistIndexRoute
+  '/comic/history/': typeof ComicHistoryIndexRoute
   '/context-tags/': typeof ContextTagsListIndexRoute
   '/entities/merge/': typeof EntitiesMergeIndexRoute
   '/game/history/': typeof GameHistoryIndexRoute
@@ -1484,7 +1534,6 @@ export interface FileRoutesByFullPath {
   '/music/history/': typeof MusicHistoryIndexRoute
   '/music/list/': typeof MusicListIndexRoute
   '/music/stats/': typeof MusicStatsIndexRoute
-  '/reading-manga/history/': typeof ReadingMangaHistoryIndexRoute
   '/reports/data/': typeof ReportsDataIndexRoute
   '/reports/wrapped/': typeof ReportsWrappedIndexRoute
   '/shows/history/': typeof ShowsHistoryIndexRoute
@@ -1503,6 +1552,12 @@ export interface FileRoutesByFullPath {
   '/broadcast/$programId/seasons': typeof BroadcastProgramIdDetailsSeasonsRoute
   '/broadcast/history/$period/add': typeof BroadcastHistoryPeriodAddRoute
   '/broadcast/list/add': typeof BroadcastListListAddRoute
+  '/comic/history/$year/add': typeof ComicHistoryYearAddRoute
+  '/comic/list/add': typeof ComicListListAddRoute
+  '/comic/series/$seriesId/delete': typeof ComicSeriesSeriesIdDeleteRoute
+  '/comic/series/$seriesId/edit': typeof ComicSeriesSeriesIdEditRoute
+  '/comic/series/add': typeof ComicSeriesListAddRoute
+  '/comic/work/$workId/edit': typeof ComicWorkWorkIdEditRoute
   '/context-tags/delete/$id': typeof ContextTagsListDeleteIdRoute
   '/context-tags/edit/$id': typeof ContextTagsListEditIdRoute
   '/entities/$entityId/edit': typeof EntitiesEntityIdDetailsEditRoute
@@ -1519,9 +1574,6 @@ export interface FileRoutesByFullPath {
   '/music/history/$period/add': typeof MusicHistoryPeriodAddRoute
   '/music/list/$period/add': typeof MusicListPeriodAddRoute
   '/music/stats/$year/add': typeof MusicStatsYearAddRoute
-  '/reading-manga/history/$year/add': typeof ReadingMangaHistoryYearAddRoute
-  '/reading-manga/list/add': typeof ReadingMangaListListAddRoute
-  '/reading-manga/manga/$mangaId/edit': typeof ReadingMangaMangaMangaIdEditRoute
   '/shows/history/$year/add': typeof ShowsHistoryYearAddRoute
   '/shows/performances/$performanceId/casting': typeof ShowsPerformancesPerformanceIdCastingRoute
   '/shows/performances/$performanceId/delete': typeof ShowsPerformancesPerformanceIdDeleteRoute
@@ -1551,6 +1603,9 @@ export interface FileRoutesByFullPath {
   '/book/list/$bookId/edit': typeof BookListListBookIdEditRoute
   '/broadcast/$programId/episode/$episodeId': typeof BroadcastProgramIdDetailsEpisodeEpisodeIdRoute
   '/broadcast/list/edit/$programId': typeof BroadcastListListEditProgramIdRoute
+  '/comic/list/$workId/edit': typeof ComicListListWorkIdEditRoute
+  '/comic/work/$workId/edition/add': typeof ComicWorkWorkIdEditionAddRoute
+  '/comic/work/$workId/reading/add': typeof ComicWorkWorkIdReadingAddRoute
   '/game/details/$gameId/edit': typeof GameDetailsDetailsGameIdEditRoute
   '/game/integrations/import/$store': typeof GameIntegrationsIntegrationsImportStoreRoute
   '/game/list/$gameId/edit': typeof GameListListGameIdEditRoute
@@ -1570,8 +1625,6 @@ export interface FileRoutesByFullPath {
   '/music/genres/edit/$id': typeof MusicGenresListEditIdRoute
   '/music/list/$period/$listeningId/delete': typeof MusicListPeriodListeningIdDeleteRoute
   '/music/list/$period/$listeningId/edit': typeof MusicListPeriodListeningIdEditRoute
-  '/reading-manga/list/$mangaId/edit': typeof ReadingMangaListListMangaIdEditRoute
-  '/reading-manga/manga/$mangaId/reading/add': typeof ReadingMangaMangaMangaIdReadingAddRoute
   '/shows/places/$placeId/edit': typeof ShowsPlacesPlaceIdDetailsEditRoute
   '/shows/places/delete/$placeId': typeof ShowsPlacesListDeletePlaceIdRoute
   '/shows/places/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
@@ -1591,6 +1644,10 @@ export interface FileRoutesByFullPath {
   '/book/book/$bookId/reading/$readingId/delete': typeof BookBookBookIdReadingReadingIdDeleteRoute
   '/broadcast/$programId/view/$viewId/delete': typeof BroadcastProgramIdDetailsViewViewIdDeleteRoute
   '/broadcast/$programId/view/$viewId/edit': typeof BroadcastProgramIdDetailsViewViewIdEditRoute
+  '/comic/work/$workId/edition/$editionId/delete': typeof ComicWorkWorkIdEditionEditionIdDeleteRoute
+  '/comic/work/$workId/edition/$editionId/edit': typeof ComicWorkWorkIdEditionEditionIdEditRoute
+  '/comic/work/$workId/reading/$readingId/delete': typeof ComicWorkWorkIdReadingReadingIdDeleteRoute
+  '/comic/work/$workId/reading/$readingId/edit': typeof ComicWorkWorkIdReadingReadingIdEditRoute
   '/game/details/$gameId/play/add': typeof GameDetailsDetailsGameIdPlayAddRoute
   '/lifespan/list/$objectId/event/add': typeof LifespanListListObjectIdEventAddRoute
   '/money/accounts/account/$accountId/delete': typeof MoneyAccountsTreeAccountAccountIdDeleteRoute
@@ -1602,8 +1659,6 @@ export interface FileRoutesByFullPath {
   '/money/transactions/$period/transaction/$transactionId/delete': typeof MoneyTransactionsPeriodTransactionTransactionIdDeleteRoute
   '/money/transactions/$period/transaction/$transactionId/edit': typeof MoneyTransactionsPeriodTransactionTransactionIdEditRoute
   '/money/transactions/search/transaction/$transactionId/edit': typeof MoneyTransactionsSearchTransactionTransactionIdEditRoute
-  '/reading-manga/manga/$mangaId/reading/$readingId/delete': typeof ReadingMangaMangaMangaIdReadingReadingIdDeleteRoute
-  '/reading-manga/manga/$mangaId/reading/$readingId/edit': typeof ReadingMangaMangaMangaIdReadingReadingIdEditRoute
   '/shows/spectacles/$spectacleId/deleteModel/$modelId': typeof ShowsSpectaclesSpectacleIdDetailsDeleteModelModelIdRoute
   '/shows/spectacles/$spectacleId/editModel/$modelId': typeof ShowsSpectaclesSpectacleIdDetailsEditModelModelIdRoute
   '/broadcast/review/view/$programId/$viewId/edit': typeof BroadcastReviewReviewViewProgramIdViewIdEditRoute
@@ -1622,12 +1677,12 @@ export interface FileRoutesByTo {
   '/book': typeof BookIndexRoute
   '/broadcast': typeof BroadcastIndexRoute
   '/calendar': typeof CalendarIndexRoute
+  '/comic': typeof ComicIndexRoute
   '/entities': typeof EntitiesIndexRoute
   '/game': typeof GameIndexRoute
   '/lifespan': typeof LifespanIndexRoute
   '/money': typeof MoneyIndexRoute
   '/music': typeof MusicIndexRoute
-  '/reading-manga': typeof ReadingMangaIndexRoute
   '/reports': typeof ReportsIndexRoute
   '/shows': typeof ShowsIndexRoute
   '/sport': typeof SportIndexRoute
@@ -1639,6 +1694,11 @@ export interface FileRoutesByTo {
   '/broadcast/history/$period': typeof BroadcastHistoryPeriodRouteWithChildren
   '/broadcast/stats/$year': typeof BroadcastStatsYearRoute
   '/calendar/$period/$date': typeof CalendarPeriodDateRoute
+  '/comic/history/$year': typeof ComicHistoryYearRouteWithChildren
+  '/comic/list': typeof ComicListListRouteWithChildren
+  '/comic/series/$seriesId': typeof ComicSeriesSeriesIdRouteWithChildren
+  '/comic/series': typeof ComicSeriesListRouteWithChildren
+  '/comic/work/$workId': typeof ComicWorkWorkIdRouteWithChildren
   '/context-tags/add': typeof ContextTagsListAddRoute
   '/game/history/$year': typeof GameHistoryYearRouteWithChildren
   '/game/integrations': typeof GameIntegrationsIntegrationsRouteWithChildren
@@ -1653,9 +1713,6 @@ export interface FileRoutesByTo {
   '/music/history/$period': typeof MusicHistoryPeriodRouteWithChildren
   '/music/list/$period': typeof MusicListPeriodRouteWithChildren
   '/music/stats/$year': typeof MusicStatsYearRouteWithChildren
-  '/reading-manga/history/$year': typeof ReadingMangaHistoryYearRouteWithChildren
-  '/reading-manga/list': typeof ReadingMangaListListRouteWithChildren
-  '/reading-manga/manga/$mangaId': typeof ReadingMangaMangaMangaIdRouteWithChildren
   '/reports/data/$year': typeof ReportsDataYearRoute
   '/reports/wrapped/$year': typeof ReportsWrappedYearRoute
   '/shows/history/$year': typeof ShowsHistoryYearRouteWithChildren
@@ -1667,6 +1724,7 @@ export interface FileRoutesByTo {
   '/broadcast/stats': typeof BroadcastStatsIndexRoute
   '/broadcast/sync': typeof BroadcastSyncIndexRoute
   '/broadcast/watchlist': typeof BroadcastWatchlistIndexRoute
+  '/comic/history': typeof ComicHistoryIndexRoute
   '/entities/merge': typeof EntitiesMergeIndexRoute
   '/game/history': typeof GameHistoryIndexRoute
   '/game/merge': typeof GameMergeIndexRoute
@@ -1675,7 +1733,6 @@ export interface FileRoutesByTo {
   '/music/history': typeof MusicHistoryIndexRoute
   '/music/list': typeof MusicListIndexRoute
   '/music/stats': typeof MusicStatsIndexRoute
-  '/reading-manga/history': typeof ReadingMangaHistoryIndexRoute
   '/reports/data': typeof ReportsDataIndexRoute
   '/reports/wrapped': typeof ReportsWrappedIndexRoute
   '/shows/history': typeof ShowsHistoryIndexRoute
@@ -1694,6 +1751,12 @@ export interface FileRoutesByTo {
   '/broadcast/$programId/seasons': typeof BroadcastProgramIdDetailsSeasonsRoute
   '/broadcast/history/$period/add': typeof BroadcastHistoryPeriodAddRoute
   '/broadcast/list/add': typeof BroadcastListListAddRoute
+  '/comic/history/$year/add': typeof ComicHistoryYearAddRoute
+  '/comic/list/add': typeof ComicListListAddRoute
+  '/comic/series/$seriesId/delete': typeof ComicSeriesSeriesIdDeleteRoute
+  '/comic/series/$seriesId/edit': typeof ComicSeriesSeriesIdEditRoute
+  '/comic/series/add': typeof ComicSeriesListAddRoute
+  '/comic/work/$workId/edit': typeof ComicWorkWorkIdEditRoute
   '/context-tags/delete/$id': typeof ContextTagsListDeleteIdRoute
   '/context-tags/edit/$id': typeof ContextTagsListEditIdRoute
   '/entities/$entityId/edit': typeof EntitiesEntityIdDetailsEditRoute
@@ -1710,9 +1773,6 @@ export interface FileRoutesByTo {
   '/music/history/$period/add': typeof MusicHistoryPeriodAddRoute
   '/music/list/$period/add': typeof MusicListPeriodAddRoute
   '/music/stats/$year/add': typeof MusicStatsYearAddRoute
-  '/reading-manga/history/$year/add': typeof ReadingMangaHistoryYearAddRoute
-  '/reading-manga/list/add': typeof ReadingMangaListListAddRoute
-  '/reading-manga/manga/$mangaId/edit': typeof ReadingMangaMangaMangaIdEditRoute
   '/shows/history/$year/add': typeof ShowsHistoryYearAddRoute
   '/shows/performances/$performanceId/casting': typeof ShowsPerformancesPerformanceIdCastingRoute
   '/shows/performances/$performanceId/delete': typeof ShowsPerformancesPerformanceIdDeleteRoute
@@ -1740,6 +1800,9 @@ export interface FileRoutesByTo {
   '/book/list/$bookId/edit': typeof BookListListBookIdEditRoute
   '/broadcast/$programId/episode/$episodeId': typeof BroadcastProgramIdDetailsEpisodeEpisodeIdRoute
   '/broadcast/list/edit/$programId': typeof BroadcastListListEditProgramIdRoute
+  '/comic/list/$workId/edit': typeof ComicListListWorkIdEditRoute
+  '/comic/work/$workId/edition/add': typeof ComicWorkWorkIdEditionAddRoute
+  '/comic/work/$workId/reading/add': typeof ComicWorkWorkIdReadingAddRoute
   '/game/details/$gameId/edit': typeof GameDetailsDetailsGameIdEditRoute
   '/game/integrations/import/$store': typeof GameIntegrationsIntegrationsImportStoreRoute
   '/game/list/$gameId/edit': typeof GameListListGameIdEditRoute
@@ -1759,8 +1822,6 @@ export interface FileRoutesByTo {
   '/music/genres/edit/$id': typeof MusicGenresListEditIdRoute
   '/music/list/$period/$listeningId/delete': typeof MusicListPeriodListeningIdDeleteRoute
   '/music/list/$period/$listeningId/edit': typeof MusicListPeriodListeningIdEditRoute
-  '/reading-manga/list/$mangaId/edit': typeof ReadingMangaListListMangaIdEditRoute
-  '/reading-manga/manga/$mangaId/reading/add': typeof ReadingMangaMangaMangaIdReadingAddRoute
   '/shows/places/$placeId/edit': typeof ShowsPlacesPlaceIdDetailsEditRoute
   '/shows/places/delete/$placeId': typeof ShowsPlacesListDeletePlaceIdRoute
   '/shows/places/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
@@ -1780,6 +1841,10 @@ export interface FileRoutesByTo {
   '/book/book/$bookId/reading/$readingId/delete': typeof BookBookBookIdReadingReadingIdDeleteRoute
   '/broadcast/$programId/view/$viewId/delete': typeof BroadcastProgramIdDetailsViewViewIdDeleteRoute
   '/broadcast/$programId/view/$viewId/edit': typeof BroadcastProgramIdDetailsViewViewIdEditRoute
+  '/comic/work/$workId/edition/$editionId/delete': typeof ComicWorkWorkIdEditionEditionIdDeleteRoute
+  '/comic/work/$workId/edition/$editionId/edit': typeof ComicWorkWorkIdEditionEditionIdEditRoute
+  '/comic/work/$workId/reading/$readingId/delete': typeof ComicWorkWorkIdReadingReadingIdDeleteRoute
+  '/comic/work/$workId/reading/$readingId/edit': typeof ComicWorkWorkIdReadingReadingIdEditRoute
   '/game/details/$gameId/play/add': typeof GameDetailsDetailsGameIdPlayAddRoute
   '/lifespan/list/$objectId/event/add': typeof LifespanListListObjectIdEventAddRoute
   '/money/accounts/account/$accountId/delete': typeof MoneyAccountsTreeAccountAccountIdDeleteRoute
@@ -1791,8 +1856,6 @@ export interface FileRoutesByTo {
   '/money/transactions/$period/transaction/$transactionId/delete': typeof MoneyTransactionsPeriodTransactionTransactionIdDeleteRoute
   '/money/transactions/$period/transaction/$transactionId/edit': typeof MoneyTransactionsPeriodTransactionTransactionIdEditRoute
   '/money/transactions/search/transaction/$transactionId/edit': typeof MoneyTransactionsSearchTransactionTransactionIdEditRoute
-  '/reading-manga/manga/$mangaId/reading/$readingId/delete': typeof ReadingMangaMangaMangaIdReadingReadingIdDeleteRoute
-  '/reading-manga/manga/$mangaId/reading/$readingId/edit': typeof ReadingMangaMangaMangaIdReadingReadingIdEditRoute
   '/shows/spectacles/$spectacleId/deleteModel/$modelId': typeof ShowsSpectaclesSpectacleIdDetailsDeleteModelModelIdRoute
   '/shows/spectacles/$spectacleId/editModel/$modelId': typeof ShowsSpectaclesSpectacleIdDetailsEditModelModelIdRoute
   '/broadcast/review/view/$programId/$viewId/edit': typeof BroadcastReviewReviewViewProgramIdViewIdEditRoute
@@ -1807,6 +1870,7 @@ export interface FileRoutesById {
   '/book': typeof BookRouteWithChildren
   '/broadcast': typeof BroadcastRouteWithChildren
   '/calendar': typeof CalendarRouteWithChildren
+  '/comic': typeof ComicRouteWithChildren
   '/context-tags': typeof ContextTagsRouteWithChildren
   '/entities': typeof EntitiesRouteWithChildren
   '/game': typeof GameRouteWithChildren
@@ -1814,7 +1878,6 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/money': typeof MoneyRouteWithChildren
   '/music': typeof MusicRouteWithChildren
-  '/reading-manga': typeof ReadingMangaRouteWithChildren
   '/reports': typeof ReportsRouteWithChildren
   '/shows': typeof ShowsRouteWithChildren
   '/sport': typeof SportRouteWithChildren
@@ -1826,12 +1889,12 @@ export interface FileRoutesById {
   '/book/': typeof BookIndexRoute
   '/broadcast/': typeof BroadcastIndexRoute
   '/calendar/': typeof CalendarIndexRoute
+  '/comic/': typeof ComicIndexRoute
   '/entities/': typeof EntitiesIndexRoute
   '/game/': typeof GameIndexRoute
   '/lifespan/': typeof LifespanIndexRoute
   '/money/': typeof MoneyIndexRoute
   '/music/': typeof MusicIndexRoute
-  '/reading-manga/': typeof ReadingMangaIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/shows/': typeof ShowsIndexRoute
   '/sport/': typeof SportIndexRoute
@@ -1846,6 +1909,11 @@ export interface FileRoutesById {
   '/broadcast/review/_review': typeof BroadcastReviewReviewRouteWithChildren
   '/broadcast/stats/$year': typeof BroadcastStatsYearRoute
   '/calendar/$period/$date': typeof CalendarPeriodDateRoute
+  '/comic/history/$year': typeof ComicHistoryYearRouteWithChildren
+  '/comic/list/_list': typeof ComicListListRouteWithChildren
+  '/comic/series/$seriesId': typeof ComicSeriesSeriesIdRouteWithChildren
+  '/comic/series/_list': typeof ComicSeriesListRouteWithChildren
+  '/comic/work/$workId': typeof ComicWorkWorkIdRouteWithChildren
   '/context-tags/_list/add': typeof ContextTagsListAddRoute
   '/entities/$entityId/_details': typeof EntitiesEntityIdDetailsRouteWithChildren
   '/game/history/$year': typeof GameHistoryYearRouteWithChildren
@@ -1865,9 +1933,6 @@ export interface FileRoutesById {
   '/music/history/$period': typeof MusicHistoryPeriodRouteWithChildren
   '/music/list/$period': typeof MusicListPeriodRouteWithChildren
   '/music/stats/$year': typeof MusicStatsYearRouteWithChildren
-  '/reading-manga/history/$year': typeof ReadingMangaHistoryYearRouteWithChildren
-  '/reading-manga/list/_list': typeof ReadingMangaListListRouteWithChildren
-  '/reading-manga/manga/$mangaId': typeof ReadingMangaMangaMangaIdRouteWithChildren
   '/reports/data/$year': typeof ReportsDataYearRoute
   '/reports/wrapped/$year': typeof ReportsWrappedYearRoute
   '/shows/history/$year': typeof ShowsHistoryYearRouteWithChildren
@@ -1883,6 +1948,7 @@ export interface FileRoutesById {
   '/broadcast/stats/': typeof BroadcastStatsIndexRoute
   '/broadcast/sync/': typeof BroadcastSyncIndexRoute
   '/broadcast/watchlist/': typeof BroadcastWatchlistIndexRoute
+  '/comic/history/': typeof ComicHistoryIndexRoute
   '/context-tags/_list/': typeof ContextTagsListIndexRoute
   '/entities/merge/': typeof EntitiesMergeIndexRoute
   '/game/history/': typeof GameHistoryIndexRoute
@@ -1892,7 +1958,6 @@ export interface FileRoutesById {
   '/music/history/': typeof MusicHistoryIndexRoute
   '/music/list/': typeof MusicListIndexRoute
   '/music/stats/': typeof MusicStatsIndexRoute
-  '/reading-manga/history/': typeof ReadingMangaHistoryIndexRoute
   '/reports/data/': typeof ReportsDataIndexRoute
   '/reports/wrapped/': typeof ReportsWrappedIndexRoute
   '/shows/history/': typeof ShowsHistoryIndexRoute
@@ -1911,6 +1976,12 @@ export interface FileRoutesById {
   '/broadcast/$programId/_details/seasons': typeof BroadcastProgramIdDetailsSeasonsRoute
   '/broadcast/history/$period/add': typeof BroadcastHistoryPeriodAddRoute
   '/broadcast/list/_list/add': typeof BroadcastListListAddRoute
+  '/comic/history/$year/add': typeof ComicHistoryYearAddRoute
+  '/comic/list/_list/add': typeof ComicListListAddRoute
+  '/comic/series/$seriesId/delete': typeof ComicSeriesSeriesIdDeleteRoute
+  '/comic/series/$seriesId/edit': typeof ComicSeriesSeriesIdEditRoute
+  '/comic/series/_list/add': typeof ComicSeriesListAddRoute
+  '/comic/work/$workId/edit': typeof ComicWorkWorkIdEditRoute
   '/context-tags/_list/delete/$id': typeof ContextTagsListDeleteIdRoute
   '/context-tags/_list/edit/$id': typeof ContextTagsListEditIdRoute
   '/entities/$entityId/_details/edit': typeof EntitiesEntityIdDetailsEditRoute
@@ -1927,9 +1998,6 @@ export interface FileRoutesById {
   '/music/history/$period/add': typeof MusicHistoryPeriodAddRoute
   '/music/list/$period/add': typeof MusicListPeriodAddRoute
   '/music/stats/$year/add': typeof MusicStatsYearAddRoute
-  '/reading-manga/history/$year/add': typeof ReadingMangaHistoryYearAddRoute
-  '/reading-manga/list/_list/add': typeof ReadingMangaListListAddRoute
-  '/reading-manga/manga/$mangaId/edit': typeof ReadingMangaMangaMangaIdEditRoute
   '/shows/history/$year/add': typeof ShowsHistoryYearAddRoute
   '/shows/performances/$performanceId/casting': typeof ShowsPerformancesPerformanceIdCastingRoute
   '/shows/performances/$performanceId/delete': typeof ShowsPerformancesPerformanceIdDeleteRoute
@@ -1959,6 +2027,9 @@ export interface FileRoutesById {
   '/book/list/_list/$bookId/edit': typeof BookListListBookIdEditRoute
   '/broadcast/$programId/_details/episode/$episodeId': typeof BroadcastProgramIdDetailsEpisodeEpisodeIdRoute
   '/broadcast/list/_list/edit/$programId': typeof BroadcastListListEditProgramIdRoute
+  '/comic/list/_list/$workId/edit': typeof ComicListListWorkIdEditRoute
+  '/comic/work/$workId/edition/add': typeof ComicWorkWorkIdEditionAddRoute
+  '/comic/work/$workId/reading/add': typeof ComicWorkWorkIdReadingAddRoute
   '/game/details/_details/$gameId/edit': typeof GameDetailsDetailsGameIdEditRoute
   '/game/integrations/_integrations/import/$store': typeof GameIntegrationsIntegrationsImportStoreRoute
   '/game/list/_list/$gameId/edit': typeof GameListListGameIdEditRoute
@@ -1978,8 +2049,6 @@ export interface FileRoutesById {
   '/music/genres/_list/edit/$id': typeof MusicGenresListEditIdRoute
   '/music/list/$period/$listeningId/delete': typeof MusicListPeriodListeningIdDeleteRoute
   '/music/list/$period/$listeningId/edit': typeof MusicListPeriodListeningIdEditRoute
-  '/reading-manga/list/_list/$mangaId/edit': typeof ReadingMangaListListMangaIdEditRoute
-  '/reading-manga/manga/$mangaId/reading/add': typeof ReadingMangaMangaMangaIdReadingAddRoute
   '/shows/places/$placeId/_details/edit': typeof ShowsPlacesPlaceIdDetailsEditRoute
   '/shows/places/_list/delete/$placeId': typeof ShowsPlacesListDeletePlaceIdRoute
   '/shows/places/_list/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
@@ -1999,6 +2068,10 @@ export interface FileRoutesById {
   '/book/book/$bookId/reading/$readingId/delete': typeof BookBookBookIdReadingReadingIdDeleteRoute
   '/broadcast/$programId/_details/view/$viewId/delete': typeof BroadcastProgramIdDetailsViewViewIdDeleteRoute
   '/broadcast/$programId/_details/view/$viewId/edit': typeof BroadcastProgramIdDetailsViewViewIdEditRoute
+  '/comic/work/$workId/edition/$editionId/delete': typeof ComicWorkWorkIdEditionEditionIdDeleteRoute
+  '/comic/work/$workId/edition/$editionId/edit': typeof ComicWorkWorkIdEditionEditionIdEditRoute
+  '/comic/work/$workId/reading/$readingId/delete': typeof ComicWorkWorkIdReadingReadingIdDeleteRoute
+  '/comic/work/$workId/reading/$readingId/edit': typeof ComicWorkWorkIdReadingReadingIdEditRoute
   '/game/details/_details/$gameId/play/add': typeof GameDetailsDetailsGameIdPlayAddRoute
   '/lifespan/list/_list/$objectId/event/add': typeof LifespanListListObjectIdEventAddRoute
   '/money/accounts/_tree/account/$accountId/delete': typeof MoneyAccountsTreeAccountAccountIdDeleteRoute
@@ -2010,8 +2083,6 @@ export interface FileRoutesById {
   '/money/transactions/$period/transaction/$transactionId/delete': typeof MoneyTransactionsPeriodTransactionTransactionIdDeleteRoute
   '/money/transactions/$period/transaction/$transactionId/edit': typeof MoneyTransactionsPeriodTransactionTransactionIdEditRoute
   '/money/transactions/search/transaction/$transactionId/edit': typeof MoneyTransactionsSearchTransactionTransactionIdEditRoute
-  '/reading-manga/manga/$mangaId/reading/$readingId/delete': typeof ReadingMangaMangaMangaIdReadingReadingIdDeleteRoute
-  '/reading-manga/manga/$mangaId/reading/$readingId/edit': typeof ReadingMangaMangaMangaIdReadingReadingIdEditRoute
   '/shows/spectacles/$spectacleId/_details/deleteModel/$modelId': typeof ShowsSpectaclesSpectacleIdDetailsDeleteModelModelIdRoute
   '/shows/spectacles/$spectacleId/_details/editModel/$modelId': typeof ShowsSpectaclesSpectacleIdDetailsEditModelModelIdRoute
   '/broadcast/review/_review/view/$programId/$viewId/edit': typeof BroadcastReviewReviewViewProgramIdViewIdEditRoute
@@ -2027,6 +2098,7 @@ export interface FileRouteTypes {
     | '/book'
     | '/broadcast'
     | '/calendar'
+    | '/comic'
     | '/context-tags'
     | '/entities'
     | '/game'
@@ -2034,7 +2106,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/money'
     | '/music'
-    | '/reading-manga'
     | '/reports'
     | '/shows'
     | '/sport'
@@ -2044,12 +2115,12 @@ export interface FileRouteTypes {
     | '/book/'
     | '/broadcast/'
     | '/calendar/'
+    | '/comic/'
     | '/entities/'
     | '/game/'
     | '/lifespan/'
     | '/money/'
     | '/music/'
-    | '/reading-manga/'
     | '/reports/'
     | '/shows/'
     | '/sport/'
@@ -2064,6 +2135,11 @@ export interface FileRouteTypes {
     | '/broadcast/review'
     | '/broadcast/stats/$year'
     | '/calendar/$period/$date'
+    | '/comic/history/$year'
+    | '/comic/list'
+    | '/comic/series/$seriesId'
+    | '/comic/series'
+    | '/comic/work/$workId'
     | '/context-tags/add'
     | '/entities/$entityId'
     | '/game/history/$year'
@@ -2083,9 +2159,6 @@ export interface FileRouteTypes {
     | '/music/history/$period'
     | '/music/list/$period'
     | '/music/stats/$year'
-    | '/reading-manga/history/$year'
-    | '/reading-manga/list'
-    | '/reading-manga/manga/$mangaId'
     | '/reports/data/$year'
     | '/reports/wrapped/$year'
     | '/shows/history/$year'
@@ -2101,6 +2174,7 @@ export interface FileRouteTypes {
     | '/broadcast/stats/'
     | '/broadcast/sync/'
     | '/broadcast/watchlist/'
+    | '/comic/history/'
     | '/context-tags/'
     | '/entities/merge/'
     | '/game/history/'
@@ -2110,7 +2184,6 @@ export interface FileRouteTypes {
     | '/music/history/'
     | '/music/list/'
     | '/music/stats/'
-    | '/reading-manga/history/'
     | '/reports/data/'
     | '/reports/wrapped/'
     | '/shows/history/'
@@ -2129,6 +2202,12 @@ export interface FileRouteTypes {
     | '/broadcast/$programId/seasons'
     | '/broadcast/history/$period/add'
     | '/broadcast/list/add'
+    | '/comic/history/$year/add'
+    | '/comic/list/add'
+    | '/comic/series/$seriesId/delete'
+    | '/comic/series/$seriesId/edit'
+    | '/comic/series/add'
+    | '/comic/work/$workId/edit'
     | '/context-tags/delete/$id'
     | '/context-tags/edit/$id'
     | '/entities/$entityId/edit'
@@ -2145,9 +2224,6 @@ export interface FileRouteTypes {
     | '/music/history/$period/add'
     | '/music/list/$period/add'
     | '/music/stats/$year/add'
-    | '/reading-manga/history/$year/add'
-    | '/reading-manga/list/add'
-    | '/reading-manga/manga/$mangaId/edit'
     | '/shows/history/$year/add'
     | '/shows/performances/$performanceId/casting'
     | '/shows/performances/$performanceId/delete'
@@ -2177,6 +2253,9 @@ export interface FileRouteTypes {
     | '/book/list/$bookId/edit'
     | '/broadcast/$programId/episode/$episodeId'
     | '/broadcast/list/edit/$programId'
+    | '/comic/list/$workId/edit'
+    | '/comic/work/$workId/edition/add'
+    | '/comic/work/$workId/reading/add'
     | '/game/details/$gameId/edit'
     | '/game/integrations/import/$store'
     | '/game/list/$gameId/edit'
@@ -2196,8 +2275,6 @@ export interface FileRouteTypes {
     | '/music/genres/edit/$id'
     | '/music/list/$period/$listeningId/delete'
     | '/music/list/$period/$listeningId/edit'
-    | '/reading-manga/list/$mangaId/edit'
-    | '/reading-manga/manga/$mangaId/reading/add'
     | '/shows/places/$placeId/edit'
     | '/shows/places/delete/$placeId'
     | '/shows/places/edit/$placeId'
@@ -2217,6 +2294,10 @@ export interface FileRouteTypes {
     | '/book/book/$bookId/reading/$readingId/delete'
     | '/broadcast/$programId/view/$viewId/delete'
     | '/broadcast/$programId/view/$viewId/edit'
+    | '/comic/work/$workId/edition/$editionId/delete'
+    | '/comic/work/$workId/edition/$editionId/edit'
+    | '/comic/work/$workId/reading/$readingId/delete'
+    | '/comic/work/$workId/reading/$readingId/edit'
     | '/game/details/$gameId/play/add'
     | '/lifespan/list/$objectId/event/add'
     | '/money/accounts/account/$accountId/delete'
@@ -2228,8 +2309,6 @@ export interface FileRouteTypes {
     | '/money/transactions/$period/transaction/$transactionId/delete'
     | '/money/transactions/$period/transaction/$transactionId/edit'
     | '/money/transactions/search/transaction/$transactionId/edit'
-    | '/reading-manga/manga/$mangaId/reading/$readingId/delete'
-    | '/reading-manga/manga/$mangaId/reading/$readingId/edit'
     | '/shows/spectacles/$spectacleId/deleteModel/$modelId'
     | '/shows/spectacles/$spectacleId/editModel/$modelId'
     | '/broadcast/review/view/$programId/$viewId/edit'
@@ -2248,12 +2327,12 @@ export interface FileRouteTypes {
     | '/book'
     | '/broadcast'
     | '/calendar'
+    | '/comic'
     | '/entities'
     | '/game'
     | '/lifespan'
     | '/money'
     | '/music'
-    | '/reading-manga'
     | '/reports'
     | '/shows'
     | '/sport'
@@ -2265,6 +2344,11 @@ export interface FileRouteTypes {
     | '/broadcast/history/$period'
     | '/broadcast/stats/$year'
     | '/calendar/$period/$date'
+    | '/comic/history/$year'
+    | '/comic/list'
+    | '/comic/series/$seriesId'
+    | '/comic/series'
+    | '/comic/work/$workId'
     | '/context-tags/add'
     | '/game/history/$year'
     | '/game/integrations'
@@ -2279,9 +2363,6 @@ export interface FileRouteTypes {
     | '/music/history/$period'
     | '/music/list/$period'
     | '/music/stats/$year'
-    | '/reading-manga/history/$year'
-    | '/reading-manga/list'
-    | '/reading-manga/manga/$mangaId'
     | '/reports/data/$year'
     | '/reports/wrapped/$year'
     | '/shows/history/$year'
@@ -2293,6 +2374,7 @@ export interface FileRouteTypes {
     | '/broadcast/stats'
     | '/broadcast/sync'
     | '/broadcast/watchlist'
+    | '/comic/history'
     | '/entities/merge'
     | '/game/history'
     | '/game/merge'
@@ -2301,7 +2383,6 @@ export interface FileRouteTypes {
     | '/music/history'
     | '/music/list'
     | '/music/stats'
-    | '/reading-manga/history'
     | '/reports/data'
     | '/reports/wrapped'
     | '/shows/history'
@@ -2320,6 +2401,12 @@ export interface FileRouteTypes {
     | '/broadcast/$programId/seasons'
     | '/broadcast/history/$period/add'
     | '/broadcast/list/add'
+    | '/comic/history/$year/add'
+    | '/comic/list/add'
+    | '/comic/series/$seriesId/delete'
+    | '/comic/series/$seriesId/edit'
+    | '/comic/series/add'
+    | '/comic/work/$workId/edit'
     | '/context-tags/delete/$id'
     | '/context-tags/edit/$id'
     | '/entities/$entityId/edit'
@@ -2336,9 +2423,6 @@ export interface FileRouteTypes {
     | '/music/history/$period/add'
     | '/music/list/$period/add'
     | '/music/stats/$year/add'
-    | '/reading-manga/history/$year/add'
-    | '/reading-manga/list/add'
-    | '/reading-manga/manga/$mangaId/edit'
     | '/shows/history/$year/add'
     | '/shows/performances/$performanceId/casting'
     | '/shows/performances/$performanceId/delete'
@@ -2366,6 +2450,9 @@ export interface FileRouteTypes {
     | '/book/list/$bookId/edit'
     | '/broadcast/$programId/episode/$episodeId'
     | '/broadcast/list/edit/$programId'
+    | '/comic/list/$workId/edit'
+    | '/comic/work/$workId/edition/add'
+    | '/comic/work/$workId/reading/add'
     | '/game/details/$gameId/edit'
     | '/game/integrations/import/$store'
     | '/game/list/$gameId/edit'
@@ -2385,8 +2472,6 @@ export interface FileRouteTypes {
     | '/music/genres/edit/$id'
     | '/music/list/$period/$listeningId/delete'
     | '/music/list/$period/$listeningId/edit'
-    | '/reading-manga/list/$mangaId/edit'
-    | '/reading-manga/manga/$mangaId/reading/add'
     | '/shows/places/$placeId/edit'
     | '/shows/places/delete/$placeId'
     | '/shows/places/edit/$placeId'
@@ -2406,6 +2491,10 @@ export interface FileRouteTypes {
     | '/book/book/$bookId/reading/$readingId/delete'
     | '/broadcast/$programId/view/$viewId/delete'
     | '/broadcast/$programId/view/$viewId/edit'
+    | '/comic/work/$workId/edition/$editionId/delete'
+    | '/comic/work/$workId/edition/$editionId/edit'
+    | '/comic/work/$workId/reading/$readingId/delete'
+    | '/comic/work/$workId/reading/$readingId/edit'
     | '/game/details/$gameId/play/add'
     | '/lifespan/list/$objectId/event/add'
     | '/money/accounts/account/$accountId/delete'
@@ -2417,8 +2506,6 @@ export interface FileRouteTypes {
     | '/money/transactions/$period/transaction/$transactionId/delete'
     | '/money/transactions/$period/transaction/$transactionId/edit'
     | '/money/transactions/search/transaction/$transactionId/edit'
-    | '/reading-manga/manga/$mangaId/reading/$readingId/delete'
-    | '/reading-manga/manga/$mangaId/reading/$readingId/edit'
     | '/shows/spectacles/$spectacleId/deleteModel/$modelId'
     | '/shows/spectacles/$spectacleId/editModel/$modelId'
     | '/broadcast/review/view/$programId/$viewId/edit'
@@ -2432,6 +2519,7 @@ export interface FileRouteTypes {
     | '/book'
     | '/broadcast'
     | '/calendar'
+    | '/comic'
     | '/context-tags'
     | '/entities'
     | '/game'
@@ -2439,7 +2527,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/money'
     | '/music'
-    | '/reading-manga'
     | '/reports'
     | '/shows'
     | '/sport'
@@ -2451,12 +2538,12 @@ export interface FileRouteTypes {
     | '/book/'
     | '/broadcast/'
     | '/calendar/'
+    | '/comic/'
     | '/entities/'
     | '/game/'
     | '/lifespan/'
     | '/money/'
     | '/music/'
-    | '/reading-manga/'
     | '/reports/'
     | '/shows/'
     | '/sport/'
@@ -2471,6 +2558,11 @@ export interface FileRouteTypes {
     | '/broadcast/review/_review'
     | '/broadcast/stats/$year'
     | '/calendar/$period/$date'
+    | '/comic/history/$year'
+    | '/comic/list/_list'
+    | '/comic/series/$seriesId'
+    | '/comic/series/_list'
+    | '/comic/work/$workId'
     | '/context-tags/_list/add'
     | '/entities/$entityId/_details'
     | '/game/history/$year'
@@ -2490,9 +2582,6 @@ export interface FileRouteTypes {
     | '/music/history/$period'
     | '/music/list/$period'
     | '/music/stats/$year'
-    | '/reading-manga/history/$year'
-    | '/reading-manga/list/_list'
-    | '/reading-manga/manga/$mangaId'
     | '/reports/data/$year'
     | '/reports/wrapped/$year'
     | '/shows/history/$year'
@@ -2508,6 +2597,7 @@ export interface FileRouteTypes {
     | '/broadcast/stats/'
     | '/broadcast/sync/'
     | '/broadcast/watchlist/'
+    | '/comic/history/'
     | '/context-tags/_list/'
     | '/entities/merge/'
     | '/game/history/'
@@ -2517,7 +2607,6 @@ export interface FileRouteTypes {
     | '/music/history/'
     | '/music/list/'
     | '/music/stats/'
-    | '/reading-manga/history/'
     | '/reports/data/'
     | '/reports/wrapped/'
     | '/shows/history/'
@@ -2536,6 +2625,12 @@ export interface FileRouteTypes {
     | '/broadcast/$programId/_details/seasons'
     | '/broadcast/history/$period/add'
     | '/broadcast/list/_list/add'
+    | '/comic/history/$year/add'
+    | '/comic/list/_list/add'
+    | '/comic/series/$seriesId/delete'
+    | '/comic/series/$seriesId/edit'
+    | '/comic/series/_list/add'
+    | '/comic/work/$workId/edit'
     | '/context-tags/_list/delete/$id'
     | '/context-tags/_list/edit/$id'
     | '/entities/$entityId/_details/edit'
@@ -2552,9 +2647,6 @@ export interface FileRouteTypes {
     | '/music/history/$period/add'
     | '/music/list/$period/add'
     | '/music/stats/$year/add'
-    | '/reading-manga/history/$year/add'
-    | '/reading-manga/list/_list/add'
-    | '/reading-manga/manga/$mangaId/edit'
     | '/shows/history/$year/add'
     | '/shows/performances/$performanceId/casting'
     | '/shows/performances/$performanceId/delete'
@@ -2584,6 +2676,9 @@ export interface FileRouteTypes {
     | '/book/list/_list/$bookId/edit'
     | '/broadcast/$programId/_details/episode/$episodeId'
     | '/broadcast/list/_list/edit/$programId'
+    | '/comic/list/_list/$workId/edit'
+    | '/comic/work/$workId/edition/add'
+    | '/comic/work/$workId/reading/add'
     | '/game/details/_details/$gameId/edit'
     | '/game/integrations/_integrations/import/$store'
     | '/game/list/_list/$gameId/edit'
@@ -2603,8 +2698,6 @@ export interface FileRouteTypes {
     | '/music/genres/_list/edit/$id'
     | '/music/list/$period/$listeningId/delete'
     | '/music/list/$period/$listeningId/edit'
-    | '/reading-manga/list/_list/$mangaId/edit'
-    | '/reading-manga/manga/$mangaId/reading/add'
     | '/shows/places/$placeId/_details/edit'
     | '/shows/places/_list/delete/$placeId'
     | '/shows/places/_list/edit/$placeId'
@@ -2624,6 +2717,10 @@ export interface FileRouteTypes {
     | '/book/book/$bookId/reading/$readingId/delete'
     | '/broadcast/$programId/_details/view/$viewId/delete'
     | '/broadcast/$programId/_details/view/$viewId/edit'
+    | '/comic/work/$workId/edition/$editionId/delete'
+    | '/comic/work/$workId/edition/$editionId/edit'
+    | '/comic/work/$workId/reading/$readingId/delete'
+    | '/comic/work/$workId/reading/$readingId/edit'
     | '/game/details/_details/$gameId/play/add'
     | '/lifespan/list/_list/$objectId/event/add'
     | '/money/accounts/_tree/account/$accountId/delete'
@@ -2635,8 +2732,6 @@ export interface FileRouteTypes {
     | '/money/transactions/$period/transaction/$transactionId/delete'
     | '/money/transactions/$period/transaction/$transactionId/edit'
     | '/money/transactions/search/transaction/$transactionId/edit'
-    | '/reading-manga/manga/$mangaId/reading/$readingId/delete'
-    | '/reading-manga/manga/$mangaId/reading/$readingId/edit'
     | '/shows/spectacles/$spectacleId/_details/deleteModel/$modelId'
     | '/shows/spectacles/$spectacleId/_details/editModel/$modelId'
     | '/broadcast/review/_review/view/$programId/$viewId/edit'
@@ -2651,6 +2746,7 @@ export interface RootRouteChildren {
   BookRoute: typeof BookRouteWithChildren
   BroadcastRoute: typeof BroadcastRouteWithChildren
   CalendarRoute: typeof CalendarRouteWithChildren
+  ComicRoute: typeof ComicRouteWithChildren
   ContextTagsRoute: typeof ContextTagsRouteWithChildren
   EntitiesRoute: typeof EntitiesRouteWithChildren
   GameRoute: typeof GameRouteWithChildren
@@ -2658,7 +2754,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MoneyRoute: typeof MoneyRouteWithChildren
   MusicRoute: typeof MusicRouteWithChildren
-  ReadingMangaRoute: typeof ReadingMangaRouteWithChildren
   ReportsRoute: typeof ReportsRouteWithChildren
   ShowsRoute: typeof ShowsRouteWithChildren
   SportRoute: typeof SportRouteWithChildren
@@ -2692,6 +2787,13 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comic': {
+      id: '/comic'
+      path: '/comic'
+      fullPath: '/comic'
+      preLoaderRoute: typeof ComicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/context-tags': {
@@ -2741,13 +2843,6 @@ declare module '@tanstack/react-router' {
       path: '/music'
       fullPath: '/music'
       preLoaderRoute: typeof MusicRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reading-manga': {
-      id: '/reading-manga'
-      path: '/reading-manga'
-      fullPath: '/reading-manga'
-      preLoaderRoute: typeof ReadingMangaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -2813,6 +2908,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarPeriodRouteImport
       parentRoute: typeof CalendarRoute
     }
+    '/comic/': {
+      id: '/comic/'
+      path: '/'
+      fullPath: '/comic/'
+      preLoaderRoute: typeof ComicIndexRouteImport
+      parentRoute: typeof ComicRoute
+    }
     '/context-tags/_list': {
       id: '/context-tags/_list'
       path: ''
@@ -2861,13 +2963,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/music/'
       preLoaderRoute: typeof MusicIndexRouteImport
       parentRoute: typeof MusicRoute
-    }
-    '/reading-manga/': {
-      id: '/reading-manga/'
-      path: '/'
-      fullPath: '/reading-manga/'
-      preLoaderRoute: typeof ReadingMangaIndexRouteImport
-      parentRoute: typeof ReadingMangaRoute
     }
     '/reports/': {
       id: '/reports/'
@@ -3001,6 +3096,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/calendar/$period/$date'
       preLoaderRoute: typeof CalendarPeriodDateRouteImport
       parentRoute: typeof CalendarPeriodRoute
+    }
+    '/comic/history/': {
+      id: '/comic/history/'
+      path: '/history'
+      fullPath: '/comic/history/'
+      preLoaderRoute: typeof ComicHistoryIndexRouteImport
+      parentRoute: typeof ComicRoute
+    }
+    '/comic/history/$year': {
+      id: '/comic/history/$year'
+      path: '/history/$year'
+      fullPath: '/comic/history/$year'
+      preLoaderRoute: typeof ComicHistoryYearRouteImport
+      parentRoute: typeof ComicRoute
+    }
+    '/comic/list/_list': {
+      id: '/comic/list/_list'
+      path: '/list'
+      fullPath: '/comic/list'
+      preLoaderRoute: typeof ComicListListRouteImport
+      parentRoute: typeof ComicRoute
+    }
+    '/comic/series/$seriesId': {
+      id: '/comic/series/$seriesId'
+      path: '/series/$seriesId'
+      fullPath: '/comic/series/$seriesId'
+      preLoaderRoute: typeof ComicSeriesSeriesIdRouteImport
+      parentRoute: typeof ComicRoute
+    }
+    '/comic/series/_list': {
+      id: '/comic/series/_list'
+      path: '/series'
+      fullPath: '/comic/series'
+      preLoaderRoute: typeof ComicSeriesListRouteImport
+      parentRoute: typeof ComicRoute
+    }
+    '/comic/work/$workId': {
+      id: '/comic/work/$workId'
+      path: '/work/$workId'
+      fullPath: '/comic/work/$workId'
+      preLoaderRoute: typeof ComicWorkWorkIdRouteImport
+      parentRoute: typeof ComicRoute
     }
     '/context-tags/_list/': {
       id: '/context-tags/_list/'
@@ -3197,34 +3334,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/music/stats/$year'
       preLoaderRoute: typeof MusicStatsYearRouteImport
       parentRoute: typeof MusicRoute
-    }
-    '/reading-manga/history/': {
-      id: '/reading-manga/history/'
-      path: '/history'
-      fullPath: '/reading-manga/history/'
-      preLoaderRoute: typeof ReadingMangaHistoryIndexRouteImport
-      parentRoute: typeof ReadingMangaRoute
-    }
-    '/reading-manga/history/$year': {
-      id: '/reading-manga/history/$year'
-      path: '/history/$year'
-      fullPath: '/reading-manga/history/$year'
-      preLoaderRoute: typeof ReadingMangaHistoryYearRouteImport
-      parentRoute: typeof ReadingMangaRoute
-    }
-    '/reading-manga/list/_list': {
-      id: '/reading-manga/list/_list'
-      path: '/list'
-      fullPath: '/reading-manga/list'
-      preLoaderRoute: typeof ReadingMangaListListRouteImport
-      parentRoute: typeof ReadingMangaRoute
-    }
-    '/reading-manga/manga/$mangaId': {
-      id: '/reading-manga/manga/$mangaId'
-      path: '/manga/$mangaId'
-      fullPath: '/reading-manga/manga/$mangaId'
-      preLoaderRoute: typeof ReadingMangaMangaMangaIdRouteImport
-      parentRoute: typeof ReadingMangaRoute
     }
     '/reports/data/': {
       id: '/reports/data/'
@@ -3443,6 +3552,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BroadcastReviewReviewIndexRouteImport
       parentRoute: typeof BroadcastReviewReviewRoute
     }
+    '/comic/history/$year/add': {
+      id: '/comic/history/$year/add'
+      path: '/add'
+      fullPath: '/comic/history/$year/add'
+      preLoaderRoute: typeof ComicHistoryYearAddRouteImport
+      parentRoute: typeof ComicHistoryYearRoute
+    }
+    '/comic/list/_list/add': {
+      id: '/comic/list/_list/add'
+      path: '/add'
+      fullPath: '/comic/list/add'
+      preLoaderRoute: typeof ComicListListAddRouteImport
+      parentRoute: typeof ComicListListRoute
+    }
+    '/comic/series/$seriesId/delete': {
+      id: '/comic/series/$seriesId/delete'
+      path: '/delete'
+      fullPath: '/comic/series/$seriesId/delete'
+      preLoaderRoute: typeof ComicSeriesSeriesIdDeleteRouteImport
+      parentRoute: typeof ComicSeriesSeriesIdRoute
+    }
+    '/comic/series/$seriesId/edit': {
+      id: '/comic/series/$seriesId/edit'
+      path: '/edit'
+      fullPath: '/comic/series/$seriesId/edit'
+      preLoaderRoute: typeof ComicSeriesSeriesIdEditRouteImport
+      parentRoute: typeof ComicSeriesSeriesIdRoute
+    }
+    '/comic/series/_list/add': {
+      id: '/comic/series/_list/add'
+      path: '/add'
+      fullPath: '/comic/series/add'
+      preLoaderRoute: typeof ComicSeriesListAddRouteImport
+      parentRoute: typeof ComicSeriesListRoute
+    }
+    '/comic/work/$workId/edit': {
+      id: '/comic/work/$workId/edit'
+      path: '/edit'
+      fullPath: '/comic/work/$workId/edit'
+      preLoaderRoute: typeof ComicWorkWorkIdEditRouteImport
+      parentRoute: typeof ComicWorkWorkIdRoute
+    }
     '/context-tags/_list/delete/$id': {
       id: '/context-tags/_list/delete/$id'
       path: '/delete/$id'
@@ -3589,27 +3740,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/music/stats/$year/add'
       preLoaderRoute: typeof MusicStatsYearAddRouteImport
       parentRoute: typeof MusicStatsYearRoute
-    }
-    '/reading-manga/history/$year/add': {
-      id: '/reading-manga/history/$year/add'
-      path: '/add'
-      fullPath: '/reading-manga/history/$year/add'
-      preLoaderRoute: typeof ReadingMangaHistoryYearAddRouteImport
-      parentRoute: typeof ReadingMangaHistoryYearRoute
-    }
-    '/reading-manga/list/_list/add': {
-      id: '/reading-manga/list/_list/add'
-      path: '/add'
-      fullPath: '/reading-manga/list/add'
-      preLoaderRoute: typeof ReadingMangaListListAddRouteImport
-      parentRoute: typeof ReadingMangaListListRoute
-    }
-    '/reading-manga/manga/$mangaId/edit': {
-      id: '/reading-manga/manga/$mangaId/edit'
-      path: '/edit'
-      fullPath: '/reading-manga/manga/$mangaId/edit'
-      preLoaderRoute: typeof ReadingMangaMangaMangaIdEditRouteImport
-      parentRoute: typeof ReadingMangaMangaMangaIdRoute
     }
     '/shows/history/$year/add': {
       id: '/shows/history/$year/add'
@@ -3758,6 +3888,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BroadcastListListEditProgramIdRouteImport
       parentRoute: typeof BroadcastListListRoute
     }
+    '/comic/list/_list/$workId/edit': {
+      id: '/comic/list/_list/$workId/edit'
+      path: '/$workId/edit'
+      fullPath: '/comic/list/$workId/edit'
+      preLoaderRoute: typeof ComicListListWorkIdEditRouteImport
+      parentRoute: typeof ComicListListRoute
+    }
+    '/comic/work/$workId/edition/add': {
+      id: '/comic/work/$workId/edition/add'
+      path: '/edition/add'
+      fullPath: '/comic/work/$workId/edition/add'
+      preLoaderRoute: typeof ComicWorkWorkIdEditionAddRouteImport
+      parentRoute: typeof ComicWorkWorkIdRoute
+    }
+    '/comic/work/$workId/reading/add': {
+      id: '/comic/work/$workId/reading/add'
+      path: '/reading/add'
+      fullPath: '/comic/work/$workId/reading/add'
+      preLoaderRoute: typeof ComicWorkWorkIdReadingAddRouteImport
+      parentRoute: typeof ComicWorkWorkIdRoute
+    }
     '/game/details/_details/$gameId/edit': {
       id: '/game/details/_details/$gameId/edit'
       path: '/edit'
@@ -3890,20 +4041,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/music/list/$period/$listeningId/edit'
       preLoaderRoute: typeof MusicListPeriodListeningIdEditRouteImport
       parentRoute: typeof MusicListPeriodRoute
-    }
-    '/reading-manga/list/_list/$mangaId/edit': {
-      id: '/reading-manga/list/_list/$mangaId/edit'
-      path: '/$mangaId/edit'
-      fullPath: '/reading-manga/list/$mangaId/edit'
-      preLoaderRoute: typeof ReadingMangaListListMangaIdEditRouteImport
-      parentRoute: typeof ReadingMangaListListRoute
-    }
-    '/reading-manga/manga/$mangaId/reading/add': {
-      id: '/reading-manga/manga/$mangaId/reading/add'
-      path: '/reading/add'
-      fullPath: '/reading-manga/manga/$mangaId/reading/add'
-      preLoaderRoute: typeof ReadingMangaMangaMangaIdReadingAddRouteImport
-      parentRoute: typeof ReadingMangaMangaMangaIdRoute
     }
     '/shows/places/$placeId/_details/': {
       id: '/shows/places/$placeId/_details/'
@@ -4038,6 +4175,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BroadcastProgramIdDetailsViewViewIdEditRouteImport
       parentRoute: typeof BroadcastProgramIdDetailsRoute
     }
+    '/comic/work/$workId/edition/$editionId/delete': {
+      id: '/comic/work/$workId/edition/$editionId/delete'
+      path: '/edition/$editionId/delete'
+      fullPath: '/comic/work/$workId/edition/$editionId/delete'
+      preLoaderRoute: typeof ComicWorkWorkIdEditionEditionIdDeleteRouteImport
+      parentRoute: typeof ComicWorkWorkIdRoute
+    }
+    '/comic/work/$workId/edition/$editionId/edit': {
+      id: '/comic/work/$workId/edition/$editionId/edit'
+      path: '/edition/$editionId/edit'
+      fullPath: '/comic/work/$workId/edition/$editionId/edit'
+      preLoaderRoute: typeof ComicWorkWorkIdEditionEditionIdEditRouteImport
+      parentRoute: typeof ComicWorkWorkIdRoute
+    }
+    '/comic/work/$workId/reading/$readingId/delete': {
+      id: '/comic/work/$workId/reading/$readingId/delete'
+      path: '/reading/$readingId/delete'
+      fullPath: '/comic/work/$workId/reading/$readingId/delete'
+      preLoaderRoute: typeof ComicWorkWorkIdReadingReadingIdDeleteRouteImport
+      parentRoute: typeof ComicWorkWorkIdRoute
+    }
+    '/comic/work/$workId/reading/$readingId/edit': {
+      id: '/comic/work/$workId/reading/$readingId/edit'
+      path: '/reading/$readingId/edit'
+      fullPath: '/comic/work/$workId/reading/$readingId/edit'
+      preLoaderRoute: typeof ComicWorkWorkIdReadingReadingIdEditRouteImport
+      parentRoute: typeof ComicWorkWorkIdRoute
+    }
     '/game/details/_details/$gameId/play/add': {
       id: '/game/details/_details/$gameId/play/add'
       path: '/play/add'
@@ -4114,20 +4279,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/money/transactions/search/transaction/$transactionId/edit'
       preLoaderRoute: typeof MoneyTransactionsSearchTransactionTransactionIdEditRouteImport
       parentRoute: typeof MoneyTransactionsSearchRoute
-    }
-    '/reading-manga/manga/$mangaId/reading/$readingId/delete': {
-      id: '/reading-manga/manga/$mangaId/reading/$readingId/delete'
-      path: '/reading/$readingId/delete'
-      fullPath: '/reading-manga/manga/$mangaId/reading/$readingId/delete'
-      preLoaderRoute: typeof ReadingMangaMangaMangaIdReadingReadingIdDeleteRouteImport
-      parentRoute: typeof ReadingMangaMangaMangaIdRoute
-    }
-    '/reading-manga/manga/$mangaId/reading/$readingId/edit': {
-      id: '/reading-manga/manga/$mangaId/reading/$readingId/edit'
-      path: '/reading/$readingId/edit'
-      fullPath: '/reading-manga/manga/$mangaId/reading/$readingId/edit'
-      preLoaderRoute: typeof ReadingMangaMangaMangaIdReadingReadingIdEditRouteImport
-      parentRoute: typeof ReadingMangaMangaMangaIdRoute
     }
     '/shows/spectacles/$spectacleId/_details/deleteModel/$modelId': {
       id: '/shows/spectacles/$spectacleId/_details/deleteModel/$modelId'
@@ -4428,6 +4579,106 @@ const CalendarRouteChildren: CalendarRouteChildren = {
 const CalendarRouteWithChildren = CalendarRoute._addFileChildren(
   CalendarRouteChildren,
 )
+
+interface ComicHistoryYearRouteChildren {
+  ComicHistoryYearAddRoute: typeof ComicHistoryYearAddRoute
+}
+
+const ComicHistoryYearRouteChildren: ComicHistoryYearRouteChildren = {
+  ComicHistoryYearAddRoute: ComicHistoryYearAddRoute,
+}
+
+const ComicHistoryYearRouteWithChildren =
+  ComicHistoryYearRoute._addFileChildren(ComicHistoryYearRouteChildren)
+
+interface ComicListListRouteChildren {
+  ComicListListAddRoute: typeof ComicListListAddRoute
+  ComicListListWorkIdEditRoute: typeof ComicListListWorkIdEditRoute
+}
+
+const ComicListListRouteChildren: ComicListListRouteChildren = {
+  ComicListListAddRoute: ComicListListAddRoute,
+  ComicListListWorkIdEditRoute: ComicListListWorkIdEditRoute,
+}
+
+const ComicListListRouteWithChildren = ComicListListRoute._addFileChildren(
+  ComicListListRouteChildren,
+)
+
+interface ComicSeriesSeriesIdRouteChildren {
+  ComicSeriesSeriesIdDeleteRoute: typeof ComicSeriesSeriesIdDeleteRoute
+  ComicSeriesSeriesIdEditRoute: typeof ComicSeriesSeriesIdEditRoute
+}
+
+const ComicSeriesSeriesIdRouteChildren: ComicSeriesSeriesIdRouteChildren = {
+  ComicSeriesSeriesIdDeleteRoute: ComicSeriesSeriesIdDeleteRoute,
+  ComicSeriesSeriesIdEditRoute: ComicSeriesSeriesIdEditRoute,
+}
+
+const ComicSeriesSeriesIdRouteWithChildren =
+  ComicSeriesSeriesIdRoute._addFileChildren(ComicSeriesSeriesIdRouteChildren)
+
+interface ComicSeriesListRouteChildren {
+  ComicSeriesListAddRoute: typeof ComicSeriesListAddRoute
+}
+
+const ComicSeriesListRouteChildren: ComicSeriesListRouteChildren = {
+  ComicSeriesListAddRoute: ComicSeriesListAddRoute,
+}
+
+const ComicSeriesListRouteWithChildren = ComicSeriesListRoute._addFileChildren(
+  ComicSeriesListRouteChildren,
+)
+
+interface ComicWorkWorkIdRouteChildren {
+  ComicWorkWorkIdEditRoute: typeof ComicWorkWorkIdEditRoute
+  ComicWorkWorkIdEditionAddRoute: typeof ComicWorkWorkIdEditionAddRoute
+  ComicWorkWorkIdReadingAddRoute: typeof ComicWorkWorkIdReadingAddRoute
+  ComicWorkWorkIdEditionEditionIdDeleteRoute: typeof ComicWorkWorkIdEditionEditionIdDeleteRoute
+  ComicWorkWorkIdEditionEditionIdEditRoute: typeof ComicWorkWorkIdEditionEditionIdEditRoute
+  ComicWorkWorkIdReadingReadingIdDeleteRoute: typeof ComicWorkWorkIdReadingReadingIdDeleteRoute
+  ComicWorkWorkIdReadingReadingIdEditRoute: typeof ComicWorkWorkIdReadingReadingIdEditRoute
+}
+
+const ComicWorkWorkIdRouteChildren: ComicWorkWorkIdRouteChildren = {
+  ComicWorkWorkIdEditRoute: ComicWorkWorkIdEditRoute,
+  ComicWorkWorkIdEditionAddRoute: ComicWorkWorkIdEditionAddRoute,
+  ComicWorkWorkIdReadingAddRoute: ComicWorkWorkIdReadingAddRoute,
+  ComicWorkWorkIdEditionEditionIdDeleteRoute:
+    ComicWorkWorkIdEditionEditionIdDeleteRoute,
+  ComicWorkWorkIdEditionEditionIdEditRoute:
+    ComicWorkWorkIdEditionEditionIdEditRoute,
+  ComicWorkWorkIdReadingReadingIdDeleteRoute:
+    ComicWorkWorkIdReadingReadingIdDeleteRoute,
+  ComicWorkWorkIdReadingReadingIdEditRoute:
+    ComicWorkWorkIdReadingReadingIdEditRoute,
+}
+
+const ComicWorkWorkIdRouteWithChildren = ComicWorkWorkIdRoute._addFileChildren(
+  ComicWorkWorkIdRouteChildren,
+)
+
+interface ComicRouteChildren {
+  ComicIndexRoute: typeof ComicIndexRoute
+  ComicHistoryYearRoute: typeof ComicHistoryYearRouteWithChildren
+  ComicListListRoute: typeof ComicListListRouteWithChildren
+  ComicSeriesSeriesIdRoute: typeof ComicSeriesSeriesIdRouteWithChildren
+  ComicSeriesListRoute: typeof ComicSeriesListRouteWithChildren
+  ComicWorkWorkIdRoute: typeof ComicWorkWorkIdRouteWithChildren
+  ComicHistoryIndexRoute: typeof ComicHistoryIndexRoute
+}
+
+const ComicRouteChildren: ComicRouteChildren = {
+  ComicIndexRoute: ComicIndexRoute,
+  ComicHistoryYearRoute: ComicHistoryYearRouteWithChildren,
+  ComicListListRoute: ComicListListRouteWithChildren,
+  ComicSeriesSeriesIdRoute: ComicSeriesSeriesIdRouteWithChildren,
+  ComicSeriesListRoute: ComicSeriesListRouteWithChildren,
+  ComicWorkWorkIdRoute: ComicWorkWorkIdRouteWithChildren,
+  ComicHistoryIndexRoute: ComicHistoryIndexRoute,
+}
+
+const ComicRouteWithChildren = ComicRoute._addFileChildren(ComicRouteChildren)
 
 interface ContextTagsListRouteChildren {
   ContextTagsListAddRoute: typeof ContextTagsListAddRoute
@@ -4870,76 +5121,6 @@ const MusicRouteChildren: MusicRouteChildren = {
 
 const MusicRouteWithChildren = MusicRoute._addFileChildren(MusicRouteChildren)
 
-interface ReadingMangaHistoryYearRouteChildren {
-  ReadingMangaHistoryYearAddRoute: typeof ReadingMangaHistoryYearAddRoute
-}
-
-const ReadingMangaHistoryYearRouteChildren: ReadingMangaHistoryYearRouteChildren =
-  {
-    ReadingMangaHistoryYearAddRoute: ReadingMangaHistoryYearAddRoute,
-  }
-
-const ReadingMangaHistoryYearRouteWithChildren =
-  ReadingMangaHistoryYearRoute._addFileChildren(
-    ReadingMangaHistoryYearRouteChildren,
-  )
-
-interface ReadingMangaListListRouteChildren {
-  ReadingMangaListListAddRoute: typeof ReadingMangaListListAddRoute
-  ReadingMangaListListMangaIdEditRoute: typeof ReadingMangaListListMangaIdEditRoute
-}
-
-const ReadingMangaListListRouteChildren: ReadingMangaListListRouteChildren = {
-  ReadingMangaListListAddRoute: ReadingMangaListListAddRoute,
-  ReadingMangaListListMangaIdEditRoute: ReadingMangaListListMangaIdEditRoute,
-}
-
-const ReadingMangaListListRouteWithChildren =
-  ReadingMangaListListRoute._addFileChildren(ReadingMangaListListRouteChildren)
-
-interface ReadingMangaMangaMangaIdRouteChildren {
-  ReadingMangaMangaMangaIdEditRoute: typeof ReadingMangaMangaMangaIdEditRoute
-  ReadingMangaMangaMangaIdReadingAddRoute: typeof ReadingMangaMangaMangaIdReadingAddRoute
-  ReadingMangaMangaMangaIdReadingReadingIdDeleteRoute: typeof ReadingMangaMangaMangaIdReadingReadingIdDeleteRoute
-  ReadingMangaMangaMangaIdReadingReadingIdEditRoute: typeof ReadingMangaMangaMangaIdReadingReadingIdEditRoute
-}
-
-const ReadingMangaMangaMangaIdRouteChildren: ReadingMangaMangaMangaIdRouteChildren =
-  {
-    ReadingMangaMangaMangaIdEditRoute: ReadingMangaMangaMangaIdEditRoute,
-    ReadingMangaMangaMangaIdReadingAddRoute:
-      ReadingMangaMangaMangaIdReadingAddRoute,
-    ReadingMangaMangaMangaIdReadingReadingIdDeleteRoute:
-      ReadingMangaMangaMangaIdReadingReadingIdDeleteRoute,
-    ReadingMangaMangaMangaIdReadingReadingIdEditRoute:
-      ReadingMangaMangaMangaIdReadingReadingIdEditRoute,
-  }
-
-const ReadingMangaMangaMangaIdRouteWithChildren =
-  ReadingMangaMangaMangaIdRoute._addFileChildren(
-    ReadingMangaMangaMangaIdRouteChildren,
-  )
-
-interface ReadingMangaRouteChildren {
-  ReadingMangaIndexRoute: typeof ReadingMangaIndexRoute
-  ReadingMangaHistoryYearRoute: typeof ReadingMangaHistoryYearRouteWithChildren
-  ReadingMangaListListRoute: typeof ReadingMangaListListRouteWithChildren
-  ReadingMangaMangaMangaIdRoute: typeof ReadingMangaMangaMangaIdRouteWithChildren
-  ReadingMangaHistoryIndexRoute: typeof ReadingMangaHistoryIndexRoute
-}
-
-const ReadingMangaRouteChildren: ReadingMangaRouteChildren = {
-  ReadingMangaIndexRoute: ReadingMangaIndexRoute,
-  ReadingMangaHistoryYearRoute: ReadingMangaHistoryYearRouteWithChildren,
-  ReadingMangaListListRoute: ReadingMangaListListRouteWithChildren,
-  ReadingMangaMangaMangaIdRoute: ReadingMangaMangaMangaIdRouteWithChildren,
-  ReadingMangaHistoryIndexRoute: ReadingMangaHistoryIndexRoute,
-}
-
-const ReadingMangaRouteWithChildren = ReadingMangaRoute._addFileChildren(
-  ReadingMangaRouteChildren,
-)
-
 interface ReportsRouteChildren {
   ReportsIndexRoute: typeof ReportsIndexRoute
   ReportsDataYearRoute: typeof ReportsDataYearRoute
@@ -5176,6 +5357,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookRoute: BookRouteWithChildren,
   BroadcastRoute: BroadcastRouteWithChildren,
   CalendarRoute: CalendarRouteWithChildren,
+  ComicRoute: ComicRouteWithChildren,
   ContextTagsRoute: ContextTagsRouteWithChildren,
   EntitiesRoute: EntitiesRouteWithChildren,
   GameRoute: GameRouteWithChildren,
@@ -5183,7 +5365,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MoneyRoute: MoneyRouteWithChildren,
   MusicRoute: MusicRouteWithChildren,
-  ReadingMangaRoute: ReadingMangaRouteWithChildren,
   ReportsRoute: ReportsRouteWithChildren,
   ShowsRoute: ShowsRouteWithChildren,
   SportRoute: SportRouteWithChildren,

@@ -126,12 +126,6 @@ export const CreativeSchema = z.object({
 });
 export type Creative = z.infer<typeof CreativeSchema>;
 
-export const SpectacleLinkSchema = z.object({
-	label: z.string().max(100).nonempty(),
-	url: z.url(),
-});
-export type SpectacleLink = z.infer<typeof SpectacleLinkSchema>;
-
 export const SpectacleTypeSchema = z.enum([
 	"musical",
 	"musical-show",
@@ -152,7 +146,8 @@ export const SpectacleSchema = z.object({
 	workId: z.uuid(),
 	description: z.string().nullable().optional(),
 	descriptionSource: z.url().nullable().optional(),
-	links: z.array(SpectacleLinkSchema).optional(),
+	// named after their site on display
+	links: z.array(z.url()).optional(),
 	// markdown
 	tracklist: z.string().nullable().optional(),
 	type: SpectacleTypeSchema.nullable(),

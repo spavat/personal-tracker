@@ -78,7 +78,7 @@ describe("SpectaclesService.get", () => {
 			workId: WORK_ID,
 			description: "Drame lyrique",
 			descriptionSource: "https://fr.wikipedia.org/wiki/Tosca",
-			links: [{ label: "Wikipédia", url: "https://fr.wikipedia.org/wiki/Tosca" }],
+			links: ["https://fr.wikipedia.org/wiki/Tosca"],
 			tracklist: "# Acte 1\n- Recondita armonia",
 			performance: [
 				{
@@ -140,7 +140,7 @@ describe("SpectaclesService.get", () => {
 			workId: WORK_ID,
 			description: "Drame lyrique",
 			descriptionSource: "https://fr.wikipedia.org/wiki/Tosca",
-			links: [{ label: "Wikipédia", url: "https://fr.wikipedia.org/wiki/Tosca" }],
+			links: ["https://fr.wikipedia.org/wiki/Tosca"],
 			tracklist: "# Acte 1\n- Recondita armonia",
 			performances: [
 				{

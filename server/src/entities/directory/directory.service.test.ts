@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { BookRepository } from "../../book/book.repository.js";
 import type { BroadcastRepository } from "../../broadcast/broadcast.repository.js";
+import type { ComicRepository } from "../../comic/comic.repository.js";
 import type { ArtistsRepository } from "../../show/artists/artists.repository.js";
 import type { EntitiesRepository, EntityFields } from "../entities.repository.js";
 import type { PortraitStorage } from "../portrait.storage.js";
@@ -44,12 +45,14 @@ function build(entities: Record<string, EntityFields | undefined>) {
 		moveEntityCredits: step("broadcast"),
 		findEntityCreditIds: vi.fn(async () => ({ programs: [], episodes: [] })),
 	};
+	const comics = { moveEntityCredits: step("comics"), findEntityWorkIds: vi.fn(async () => []) };
 	const portraits = { deleteObject: vi.fn(async () => undefined) };
 	const service = new DirectoryService(
 		repo as unknown as EntitiesRepository,
 		artists as unknown as ArtistsRepository,
 		books as unknown as BookRepository,
 		broadcast as unknown as BroadcastRepository,
+		comics as unknown as ComicRepository,
 		portraits as unknown as PortraitStorage,
 	);
 	return { service, repo, artists, books, broadcast, portraits, steps, tx };
@@ -60,7 +63,7 @@ describe("DirectoryService.merge", () => {
 		const { service, repo, artists, steps, tx } = build({ keep: KEEP, remove: REMOVE });
 		const merged = await service.merge({ keepId: "keep", removeId: "remove" });
 
-		expect(steps).toEqual(["show", "books", "broadcast", "absorb"]);
+		expect(steps).toEqual(["show", "books", "broadcast", "comics", "absorb"]);
 		expect(artists.moveEntityCredits).toHaveBeenCalledWith(tx, "remove", "keep");
 		expect(repo.absorb).toHaveBeenCalledWith(tx, KEEP, REMOVE);
 		expect(merged).toMatchObject({ id: "keep", name: "Émile Zola" });

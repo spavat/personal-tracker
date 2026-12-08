@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 
 import { BookRepository } from "../book/book.repository.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
+import { ComicRepository } from "../comic/comic.repository.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { makeCursor, makeFakeMongo } from "../test-support/fake-mongo.js";
 import { buildTestApp } from "../test-support/test-app.js";
@@ -25,10 +26,12 @@ describe("home routes", () => {
 
 	let findBooks: MockInstance<BookRepository["findAll"]>;
 	let findLatestEpisodes: MockInstance<BroadcastRepository["findLatestEpisodes"]>;
+	let findComics: MockInstance<ComicRepository["findAll"]>;
 
 	beforeEach(async () => {
 		findBooks = vi.spyOn(BookRepository.prototype, "findAll").mockResolvedValue([]);
 		findLatestEpisodes = vi.spyOn(BroadcastRepository.prototype, "findLatestEpisodes").mockResolvedValue([]);
+		findComics = vi.spyOn(ComicRepository.prototype, "findAll").mockResolvedValue([]);
 		ctx = await buildApp();
 	});
 	afterEach(async () => {
@@ -44,7 +47,7 @@ describe("home routes", () => {
 			show: [],
 			music: [],
 			broadcast: [],
-			"reading-manga": [],
+			comic: [],
 			book: [],
 		});
 	});
@@ -55,9 +58,12 @@ describe("home routes", () => {
 		expect(pipelineOf(ctx.collection, "game")).toEqual(
 			expect.arrayContaining([{ $sort: { latestRealPlayDate: -1, latestCreatedDate: -1 } }, { $limit: 3 }]),
 		);
-		expect(pipelineOf(ctx.collection, "reading_manga")).toEqual(
-			expect.arrayContaining([{ $sort: { lastReadingDate: -1, latestReadingCreated: -1 } }, { $limit: 6 }]),
-		);
+		expect(findComics).toHaveBeenCalledWith({
+			withReadings: true,
+			sortField: "lastReadingDate",
+			sortDirection: "desc",
+			limit: 6,
+		});
 		expect(findBooks).toHaveBeenCalledWith({
 			withReadingsDetails: false,
 			sortField: "lastReadDate",
@@ -161,16 +167,17 @@ describe("home routes", () => {
 		]);
 	});
 
-	it("GET /latest leaves out the games never played and the mangas / books never read", async () => {
+	it("GET /latest leaves out the games never played and the comics / books never read", async () => {
 		ctx.collection("game").aggregate.mockReturnValue(
 			makeCursor([
 				{ id: "g1", name: "Hades", latestRealPlayDate: "2026-11-09", plays: [] },
 				{ id: "g2", name: "Jamais joué", latestRealPlayDate: null, plays: [] },
 			]),
 		);
-		ctx.collection("reading_manga").aggregate.mockReturnValue(
-			makeCursor([{ id: "m1", title: "Jamais lu", lastReadingDate: null }]),
-		);
+		findComics.mockResolvedValue([
+			{ id: "w1", title: "Lu", lastReadingDate: "2026-10-01" },
+			{ id: "w2", title: "Jamais lu", lastReadingDate: null },
+		] as any);
 		findBooks.mockResolvedValue([
 			{ id: "b1", book: "Lu", lastReadDate: "2026-10-01", readings: [] },
 			{ id: "b2", book: "Jamais lu", lastReadDate: null, readings: [] },
@@ -178,7 +185,7 @@ describe("home routes", () => {
 
 		const res = await ctx.app.inject({ method: "GET", url: "/home/latest" });
 		expect(res.json().game.map((game: { id: string }) => game.id)).toEqual(["g1"]);
-		expect(res.json()["reading-manga"]).toEqual([]);
+		expect(res.json().comic.map((work: { id: string }) => work.id)).toEqual(["w1"]);
 		expect(res.json()["book"].map((book: { id: string }) => book.id)).toEqual(["b1"]);
 	});
 });

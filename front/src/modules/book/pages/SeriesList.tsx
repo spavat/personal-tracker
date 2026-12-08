@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
+import SeriesTable from "../../../components/series/SeriesTable";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { seriesListQuery } from "../api";
 
@@ -13,36 +14,11 @@ export default function SeriesList() {
 	return (
 		<>
 			<h2>Séries</h2>
-			<table className="list series alternate responsive">
-				<thead>
-					<tr>
-						<th className="cell-index"></th>
-						<th className="cell-text">Série</th>
-						<th className="cell-number">Livres</th>
-					</tr>
-				</thead>
-				<tbody>
-					{series.map((item, i) => (
-						<tr key={item.id}>
-							<td className="cell-index">{i + 1}</td>
-							<td className="cell-text">
-								<Link to="/book/series/$seriesId" params={{ seriesId: item.id }}>
-									{item.title}
-								</Link>
-								{item.parents.length > 0 && (
-									<span className="smalltext">
-										{" "}
-										· dans {item.parents.map(({ title }) => title).join(", ")}
-									</span>
-								)}
-							</td>
-							<td className="cell-number" data-label="Livres">
-								{item.nbBooks}
-							</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
+			<SeriesTable
+				series={series.map(({ nbBooks, ...item }) => ({ ...item, count: nbBooks }))}
+				to="/book/series/$seriesId"
+				countLabel="Livres"
+			/>
 			{isOwner && (
 				<div className="fab-container">
 					<button

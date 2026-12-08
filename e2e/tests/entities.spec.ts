@@ -43,6 +43,7 @@ test.describe("Entities - Répertoire", () => {
 			"0",
 			"0",
 			"0",
+			"0",
 		]);
 		// the kind as an icon before the name
 		await expect(entityRow(page, "Mock Radio").getByLabel("Organisation")).toBeVisible();
@@ -94,7 +95,7 @@ test.describe("Entities - Répertoire", () => {
 		await header.getByText("Émissions").click();
 		await expect(header.locator(".fa-sort-down")).toBeVisible();
 		// the most programs first: the last row has none
-		const programs = page.locator("table.entities tbody tr td:nth-child(6)");
+		const programs = page.locator("table.entities tbody tr td:nth-child(7)");
 		await expect(programs.first()).not.toHaveText("0");
 		const first = await entityNames(page).first().textContent();
 

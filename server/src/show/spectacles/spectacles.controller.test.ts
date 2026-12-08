@@ -52,7 +52,7 @@ describe("show/spectacles routes", () => {
 			id: SPECTACLE_ID,
 			name: "Tosca",
 			workId: WORK_ID,
-			links: [{ label: "Wikipédia", url: "pas une url" }],
+			links: ["pas une url"],
 			type: "opera",
 			tags: ["verismo"],
 		};
@@ -60,7 +60,7 @@ describe("show/spectacles routes", () => {
 			(await ctx.app.inject({ method: "PUT", url: `/show/spectacles/${SPECTACLE_ID}`, payload })).statusCode,
 		).toBe(400);
 
-		payload.links[0].url = "https://fr.wikipedia.org/wiki/Tosca";
+		payload.links[0] = "https://fr.wikipedia.org/wiki/Tosca";
 		await ctx.app.close();
 		ctx = await buildApp([payload]);
 		const res = await ctx.app.inject({ method: "PUT", url: `/show/spectacles/${SPECTACLE_ID}`, payload });

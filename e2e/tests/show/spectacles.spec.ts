@@ -229,9 +229,8 @@ test.describe("Shows - Spectacles", () => {
 			.fill("Comédie musicale d'après Victor Hugo");
 		await dialog.getByRole("textbox", { name: "Source de la description" }).fill("pas une url");
 		await dialog.getByRole("button", { name: "Ajouter un lien" }).click();
-		await dialog.getByPlaceholder("Libellé").fill("Wikipédia");
 		await dialog
-			.getByPlaceholder("https://")
+			.getByRole("textbox", { name: "Lien 1" })
 			.fill("https://fr.wikipedia.org/wiki/Les_Misérables_(comédie_musicale)");
 		await dialog
 			.locator("textarea.tracklist-input")
@@ -254,7 +253,8 @@ test.describe("Shows - Spectacles", () => {
 			"href",
 			"https://fr.wikipedia.org",
 		);
-		await expect(page.locator(".presentation .general").getByRole("link", { name: "Wikipédia" })).toBeVisible();
+		// named after its site
+		await expect(page.locator(".presentation .general").getByRole("link", { name: "Wikipedia" })).toBeVisible();
 		const tracklist = page.locator(".tracklist");
 		await expect(tracklist.locator("h4")).toHaveText(["Acte 1", "Acte 2"]);
 		await expect(tracklist.locator("li")).toHaveText(["Prologue", "Valjean (chanson)", "Final"]);

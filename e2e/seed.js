@@ -777,6 +777,91 @@ async function seedBooks(conn) {
 
 // External refs (Youtube channel, RSS feeds, france.tv links) match the fixtures served by e2e/mocks/fetch-mock.mjs.
 // Written as the former Mongo documents; seedBroadcast turns each episode into an episode and its view (same id).
+// Comic works (Postgres `comic` schema): one edition each, readings as [id, unit, number, date, created]
+const COMICS = [
+	{
+		id: "7a6473b8-ff54-4533-ae28-ed2f592a2db7",
+		title: "One Piece",
+		contributors: [["author", "Eiichirô ODA"]],
+		demographic: "shonen",
+		genres: [],
+		status: "in-progress",
+		edition: { id: "7a6473b8-0000-4000-8000-000000000001", language: "fr", format: "digital" },
+		readings: [
+			["3b899ee1-bbc4-4472-b92a-3a58a7ada5f2", "volume", "01", "2026-05-10", "2026-05-10T10:00:00"],
+			["ff5655fe-ea34-496f-9863-8219517f722e", "volume", "02", "2026-05-10", "2026-05-10T11:00:00"],
+			["f4409dde-9037-4ddc-b348-8455fbe52275", "volume", "03", "2026-05-10", "2026-05-10T12:00:00"],
+			["a91cd5ea-09b5-4e68-92e5-f2dfff3d129b", "volume", "04", "2026-05-11", "2026-05-11T10:00:00"],
+			["5d7fb2ee-4aa6-4240-91dc-44271f9a1a83", "volume", "05", "2026-05-11", "2026-05-11T11:00:00"],
+			["6ae521ac-6119-455b-8d01-b06096682ecc", "volume", "06", "2026-05-12", "2026-05-12T10:00:00"],
+		],
+	},
+	{
+		id: "995db8eb-947f-4b68-b9c9-8cb63de01981",
+		title: "Tomie",
+		contributors: [["author", "Junji ITÔ"]],
+		demographic: "seinen",
+		genres: [],
+		status: "complete",
+		edition: { id: "995db8eb-0000-4000-8000-000000000001", language: "fr", format: "digital" },
+		readings: [
+			["40f9055b-6224-46a1-b6e8-c1c482bba31b", "volume", "01", "2025-01-01", "2025-01-01T10:00:00"],
+			["6210f687-fa71-4e33-ae35-a01c32b4309d", "volume", "02", "2025-01-01", "2025-01-01T10:00:01"],
+			["5ce9c3a9-9073-4cc0-bfab-b46f6dcb9a3c", "volume", "03", "2025-01-01", "2025-01-01T10:00:02"],
+		],
+	},
+	{
+		id: "c57490db-0444-424b-891f-35058bb8869a",
+		title: "Frieren",
+		contributors: [
+			["writer", "Kanehito YAMADA"],
+			["artist", "Tsukasa ABE"],
+		],
+		demographic: "shonen",
+		genres: ["aventure", "fantastique"],
+		status: "in-progress",
+		edition: { id: "c57490db-0000-4000-8000-000000000001", language: "fr", format: "digital" },
+		readings: [["00be65b5-07c2-4763-abdf-3c5abb91f7ae", "volume", "01", "2026-10-25", "2026-10-25T20:00:00"]],
+	},
+];
+
+async function seedComics(conn) {
+	for (const work of COMICS) {
+		await conn.query(`INSERT INTO core.node (id, type, label) VALUES ($1, 'comic_work', $2)`, [
+			work.id,
+			work.title,
+		]);
+		await conn.query(
+			`INSERT INTO comic.work (id, kind, title, demographic, genres, status) VALUES ($1, 'manga', $2, $3, $4, $5)`,
+			[work.id, work.title, work.demographic, work.genres, work.status],
+		);
+		for (const [order, [role, name]] of work.contributors.entries()) {
+			const {
+				rows: [{ id }],
+			} = await conn.query(`INSERT INTO core.node (type, label) VALUES ('entity', $1) RETURNING id`, [name]);
+			await conn.query(`INSERT INTO core.entity (id, kind, name) VALUES ($1, 'person', $2)`, [id, name]);
+			await conn.query(`INSERT INTO core.entity_person (id) VALUES ($1)`, [id]);
+			await conn.query(
+				`INSERT INTO comic.work_contributor (work_id, entity_id, role, "order") VALUES ($1, $2, $3, $4)`,
+				[work.id, id, role, order],
+			);
+		}
+		const { edition } = work;
+		await conn.query(`INSERT INTO comic.edition (id, work_id, language, format) VALUES ($1, $2, $3, $4)`, [
+			edition.id,
+			work.id,
+			edition.language,
+			edition.format,
+		]);
+		for (const [id, unit, number, date, created] of work.readings) {
+			await conn.query(
+				`INSERT INTO comic.reading (id, edition_id, unit, number, date, created_at) VALUES ($1, $2, $3, $4, $5, $6)`,
+				[id, edition.id, unit, number, date, created],
+			);
+		}
+	}
+}
+
 const BROADCAST_PROGRAMS = [
 	{
 		id: "982fd13b-5f14-4131-ac1a-c0575fd80f17",
@@ -1151,6 +1236,7 @@ async function seedPostgres(conn) {
 
 	await seedBooks(conn);
 	await seedBroadcast(conn);
+	await seedComics(conn);
 
 	// Explicit ids don't move identity sequences (unlike MySQL AUTO_INCREMENT): restart them after the seed
 	await conn.query(`
@@ -1516,128 +1602,6 @@ async function seedMongo(db) {
 		},
 	]);
 
-	await db.collection("reading_manga").insertMany([
-		{
-			id: "7a6473b8-ff54-4533-ae28-ed2f592a2db7",
-			title: "One Piece",
-			author: ["Eiichirô ODA"],
-			type: "Shonen",
-			status: "in-progress",
-			readings: [
-				{
-					id: "3b899ee1-bbc4-4472-b92a-3a58a7ada5f2",
-					name: "01",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2026-05-10",
-					created: "2026-05-10T10:00:00",
-				},
-				{
-					id: "ff5655fe-ea34-496f-9863-8219517f722e",
-					name: "02",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2026-05-10",
-					created: "2026-05-10T11:00:00",
-				},
-				{
-					id: "f4409dde-9037-4ddc-b348-8455fbe52275",
-					name: "03",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2026-05-10",
-					created: "2026-05-10T12:00:00",
-				},
-				{
-					id: "a91cd5ea-09b5-4e68-92e5-f2dfff3d129b",
-					name: "04",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2026-05-11",
-					created: "2026-05-11T10:00:00",
-				},
-				{
-					id: "5d7fb2ee-4aa6-4240-91dc-44271f9a1a83",
-					name: "05",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2026-05-11",
-					created: "2026-05-11T11:00:00",
-				},
-				{
-					id: "6ae521ac-6119-455b-8d01-b06096682ecc",
-					name: "06",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2026-05-12",
-					created: "2026-05-12T10:00:00",
-				},
-			],
-		},
-		{
-			id: "995db8eb-947f-4b68-b9c9-8cb63de01981",
-			title: "Tomie",
-			author: ["Junji ITÔ"],
-			type: "Seinen",
-			status: "complete",
-			readings: [
-				{
-					id: "40f9055b-6224-46a1-b6e8-c1c482bba31b",
-					name: "01",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2025-01-01",
-					created: "2025-01-01T10:00:00",
-				},
-				{
-					id: "6210f687-fa71-4e33-ae35-a01c32b4309d",
-					name: "02",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2025-01-01",
-					created: "2025-01-01T10:00:01",
-				},
-				{
-					id: "5ce9c3a9-9073-4cc0-bfab-b46f6dcb9a3c",
-					name: "03",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2025-01-01",
-					created: "2025-01-01T10:00:02",
-				},
-			],
-		},
-		{
-			id: "c57490db-0444-424b-891f-35058bb8869a",
-			title: "Frieren",
-			art: ["Tsukasa ABE"],
-			scenario: ["Kanehito YAMADA"],
-			type: "Shonen",
-			genres: ["aventure", "fantastique"],
-			status: "in-progress",
-			readings: [
-				{
-					id: "00be65b5-07c2-4763-abdf-3c5abb91f7ae",
-					name: "01",
-					language: "fr",
-					origin: "Digital",
-					type: "volume",
-					date: "2026-10-25",
-					created: "2026-10-25T20:00:00",
-				},
-			],
-		},
-	]);
-
 	// gopodder already initialized: the next sync reads e2e/mocks/responses/gopodder-episodes.json
 	await db.collection("broadcast_sync_state").insertOne({ _id: "gopodder", since: 1794400000 });
 }
@@ -1650,7 +1614,7 @@ async function resetDb() {
 			const conn = new Client({ connectionString: testPostgresUrl(workerIndex()) });
 			await conn.connect();
 			const { rows } = await conn.query(
-				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'book', 'broadcast')",
+				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'book', 'broadcast', 'comic')",
 			);
 			// One statement for every table, so foreign keys between them don't get in the way.
 			// A request of the still-open page can deadlock with it (40P01): Postgres cancels one side, retry.

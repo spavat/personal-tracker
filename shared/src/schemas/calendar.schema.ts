@@ -1,5 +1,6 @@
 import * as z from "zod";
 
+import { ComicKindSchema, ReadingSchema } from "./comic.schema";
 import { PeriodQSSchema } from "./common.schema";
 
 //
@@ -26,11 +27,14 @@ export const MonthlyCalendarItemSchema = z.object({
 			chapters: z.number(),
 		})
 		.optional(),
-	"reading-manga": z
+	// the readings of each unit
+	comic: z
 		.object({
-			mangas: z.number(),
-			chapters: z.number(),
+			works: z.number(),
 			volumes: z.number(),
+			chapters: z.number(),
+			issues: z.number(),
+			episodes: z.number(),
 		})
 		.optional(),
 	game: z
@@ -90,17 +94,11 @@ export const DailyBookSchema = z.object({
 	name: z.string(),
 	readings: z.array(DialyBookReadingSchema),
 });
-export const DailyMangaReadingSchema = z.object({
+export const DailyComicSchema = z.object({
 	id: z.uuid(),
 	name: z.string(),
-	type: z.string(),
-	contextTags: z.array(z.string()).optional(),
-	created: z.iso.datetime({ local: true }).optional(),
-});
-export const DailyMangaSchema = z.object({
-	id: z.uuid(),
-	name: z.string(),
-	readings: z.array(DailyMangaReadingSchema),
+	kind: ComicKindSchema,
+	readings: z.array(ReadingSchema.pick({ id: true, number: true, unit: true, created: true })),
 });
 export const DailyGameSchema = z.object({
 	id: z.uuid(),
@@ -123,7 +121,7 @@ export const DailyItemSchema = z.object({
 	music: z.array(DailyMusicSchema).optional(),
 	broadcast: z.array(DailyBroadcastSchema).optional(),
 	book: z.array(DailyBookSchema).optional(),
-	"reading-manga": z.array(DailyMangaSchema).optional(),
+	comic: z.array(DailyComicSchema).optional(),
 	game: z.array(DailyGameSchema).optional(),
 	show: z.array(DailyShowSchema).optional(),
 });

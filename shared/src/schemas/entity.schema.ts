@@ -58,6 +58,16 @@ export const EntityDirectoryItemSchema = EntitySchema.extend({
 		translator: z.number(),
 		publisher: z.number(),
 	}),
+	// on the work (author, writer, artist, colorist, original publisher) or on one of its editions (translator, publisher)
+	comic: z.object({
+		works: z.number(),
+		author: z.number(),
+		writer: z.number(),
+		artist: z.number(),
+		colorist: z.number(),
+		translator: z.number(),
+		publisher: z.number(),
+	}),
 	// spectacles: through a performance or a cast model
 	show: z.object({ spectacles: z.number(), performances: z.number() }),
 	program: z.object({ programs: z.number(), host: z.number(), producer: z.number(), network: z.number() }),

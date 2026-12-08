@@ -4,13 +4,12 @@ import { WidgetBoundary } from "../components/status/WidgetBoundary";
 import CardBook from "../modules/book/components/CardBook";
 import "../modules/game/module.css";
 import CardProgram from "../modules/broadcast/components/CardProgram";
-import CardGame from "../modules/game/components/CardGame";
+import CardWork from "../modules/comic/components/CardWork";
 import "../modules/broadcast/module.css";
-import { latestQuery } from "../modules/home/api";
+import CardGame from "../modules/game/components/CardGame";
 import "../modules/book/module.css";
-import CardManga from "../modules/reading-manga/components/CardManga";
-import "../modules/reading-manga/module.css";
-import { mergeReadings } from "../modules/reading-manga/utils";
+import { latestQuery } from "../modules/home/api";
+import "../modules/comic/module.css";
 import CardPerformance from "../modules/show/components/CardPerformance";
 import "../modules/show/module.css";
 import { formatDate } from "../utils";
@@ -61,14 +60,11 @@ function Latest() {
 				</ul>
 			</section>
 
-			<section className="reading-manga">
-				<h2>Derniers mangas</h2>
+			<section className="comic">
+				<h2>Dernières BD & mangas</h2>
 				<div className="grid">
-					{data["reading-manga"].map((manga) => (
-						<CardManga
-							key={manga.id}
-							manga={{ ...manga, mergedReadings: mergeReadings(manga.readings ?? [], { sort: "asc" }) }}
-						/>
+					{data.comic.map((work) => (
+						<CardWork key={work.id} work={work} />
 					))}
 				</div>
 			</section>

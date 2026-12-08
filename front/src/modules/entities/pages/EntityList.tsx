@@ -23,6 +23,7 @@ export default function EntityList() {
 			{ name: "", isSortable: false, className: "cell-index" },
 			{ name: "Nom", colName: "name", isSortable: true, className: "cell-text" },
 			{ name: "Livres", colName: "books", isSortable: true, className: "cell-number col-count" },
+			{ name: "BD & Manga", colName: "comics", isSortable: true, className: "cell-number col-count" },
 			{ name: "Spectacles", colName: "spectacles", isSortable: true, className: "cell-number col-count" },
 			{
 				name: "Représentations",
@@ -103,6 +104,9 @@ export default function EntityList() {
 								</td>
 								<td className="cell-number" data-label="Livres">
 									{entity.book.books}
+								</td>
+								<td className="cell-number" data-label="BD & Manga">
+									{entity.comic.works}
 								</td>
 								<td className="cell-number" data-label="Spectacles">
 									{entity.show.spectacles}

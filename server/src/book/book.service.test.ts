@@ -190,9 +190,9 @@ const SERIES = [
 	{ id: "middle-earth", title: "Terre du Milieu" },
 ];
 const SERIES_ITEMS = [
-	{ seriesId: "middle-earth", position: 1, positionLabel: "1", bookId: "hobbit", childSeriesId: null },
-	{ seriesId: "middle-earth", position: 2, positionLabel: "2", bookId: null, childSeriesId: "lotr" },
-	{ seriesId: "lotr", position: 1, positionLabel: "1", bookId: "fellowship", childSeriesId: null },
+	{ seriesId: "middle-earth", position: 1, positionLabel: "1", memberId: "hobbit", childSeriesId: null },
+	{ seriesId: "middle-earth", position: 2, positionLabel: "2", memberId: null, childSeriesId: "lotr" },
+	{ seriesId: "lotr", position: 1, positionLabel: "1", memberId: "fellowship", childSeriesId: null },
 ];
 function seriesRepo() {
 	const repo = fakeRepo();

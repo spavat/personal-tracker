@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
+import { ComicRepository } from "../comic/comic.repository.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { makeFakeMongo } from "../test-support/fake-mongo.js";
 import { buildTestApp, makeFakeStorage } from "../test-support/test-app.js";
@@ -32,6 +33,9 @@ async function setup(session: unknown = null) {
 			findEpisodeCover: vi
 				.spyOn(BroadcastRepository.prototype, "findEpisodeCover")
 				.mockResolvedValue(undefined as never),
+		},
+		comic: {
+			findCoverKey: vi.spyOn(ComicRepository.prototype, "findCoverKey").mockResolvedValue(undefined),
 		},
 		sport: collection("sport"),
 		game: collection("game"),
@@ -133,6 +137,22 @@ describe("ImagesController", () => {
 			const res = await app.inject({ method: "GET", url: `/images/broadcast/episode/${EPISODE}?v=abc` });
 			expect(res.statusCode).toBe(200);
 			expect(ctx.storage.get).toHaveBeenCalledWith("personal-tracker/broadcast/episode/abc.avif");
+		});
+	});
+
+	describe("comic work", () => {
+		it("404s for a work without cover, streams the stored one to a visitor", async () => {
+			const ctx = await setup();
+			app = ctx.app;
+			expect((await app.inject({ method: "GET", url: `/images/comic/work/${ID}` })).statusCode).toBe(404);
+			expect(ctx.comic.findCoverKey).toHaveBeenCalledWith(ID);
+
+			ctx.comic.findCoverKey.mockResolvedValue("personal-tracker/comic/work/abc.avif");
+			ctx.storage.get.mockResolvedValue(s3Object("img"));
+			const res = await app.inject({ method: "GET", url: `/images/comic/work/${ID}?v=abc` });
+			expect(res.statusCode).toBe(200);
+			expect(res.headers["cache-control"]).toBe("public, max-age=86400");
+			expect(ctx.storage.get).toHaveBeenCalledWith("personal-tracker/comic/work/abc.avif");
 		});
 	});
 

@@ -13,7 +13,7 @@ const entity = (id: string, name: string) => ({
 	pictureKey: null,
 	urls: [],
 });
-const NO_CREDITS = { show: new Map(), books: [], programs: [], episodes: [] };
+const NO_CREDITS = { show: new Map(), books: [], comics: [], programs: [], episodes: [] };
 
 // an item credited only on `books` books (as author)
 function item(id: string, name: string, books = 0): EntityDirectoryItem {
@@ -48,6 +48,10 @@ describe("toDirectoryItems", () => {
 				{ entityId: "b", role: "author", ids: ["b1"] },
 				{ entityId: "b", role: "illustrator", ids: ["b1"] },
 			],
+			comics: [
+				{ entityId: "a", role: "writer", ids: ["w1", "w2"] },
+				{ entityId: "a", role: "publisher", ids: ["w1"] },
+			],
 			programs: [{ entityId: "a", role: "network", ids: ["p1", "p2"] }],
 			episodes: [
 				{ entityId: "a", role: "guest", ids: ["e1"] },
@@ -58,6 +62,7 @@ describe("toDirectoryItems", () => {
 			id: "a",
 			picture: null,
 			book: { books: 0, author: 0, illustrator: 0, preface: 0, translator: 0, publisher: 0 },
+			comic: { works: 2, author: 0, writer: 2, artist: 0, colorist: 0, translator: 0, publisher: 1 },
 			show: { spectacles: 2, performances: 3 },
 			program: { programs: 2, host: 0, producer: 0, network: 2 },
 			episode: { episodes: 2, host: 2, guest: 1, interviewee: 0 },
@@ -65,6 +70,7 @@ describe("toDirectoryItems", () => {
 		// author and illustrator of the same book: one book
 		expect(bob.book).toEqual({ books: 1, author: 1, illustrator: 1, preface: 0, translator: 0, publisher: 0 });
 		expect(bob.show).toEqual({ spectacles: 0, performances: 0 });
+		expect(bob.comic.works).toBe(0);
 	});
 });
 

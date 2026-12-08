@@ -4,11 +4,11 @@ import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
 import TagBadge from "../../../components/display/TagBadge";
 import NodeLinksView from "../../../components/links/NodeLinksView";
+import SeriesPath from "../../../components/series/SeriesPath";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { countryName, languageName } from "../../../utils";
 import { bookDetailsQuery } from "../api";
 import EditionCard from "../components/EditionCard";
-import SeriesPath from "../components/SeriesPath";
 import { renderItemModel, truncateModel } from "../render-modele-fn";
 import { BOOK_TYPE_LABELS } from "../utils";
 
@@ -93,7 +93,7 @@ export default function BookDetails({ bookId }: { bookId: string }) {
 						{book.series.map((series) => (
 							<span key={series.id}>
 								<br />
-								Série : <SeriesPath series={series} />
+								Série : <SeriesPath series={series} to="/book/series/$seriesId" />
 							</span>
 						))}
 					</div>

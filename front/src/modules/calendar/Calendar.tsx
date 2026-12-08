@@ -89,20 +89,24 @@ export default function Calendar({ period }: { period: string }) {
 				content.push(`📚 ${nbChapters} chap. (${nbBooks} livre${nbBooks > 1 ? "s" : ""} 🕮)`);
 			}
 
-			// manga reading
-			if (dayData?.["reading-manga"]) {
-				const nbMangas = dayData["reading-manga"].mangas;
-				const nbChapters = dayData["reading-manga"].chapters;
-				const nbVolumes = dayData["reading-manga"].volumes;
-				let contentManga = "📚";
-				if (nbVolumes) {
-					contentManga += ` ${nbVolumes} vol.`;
+			// comic reading
+			if (dayData?.comic) {
+				const { works, volumes, chapters, issues, episodes } = dayData.comic;
+				let contentComic = "📚";
+				if (volumes) {
+					contentComic += ` ${volumes} vol.`;
 				}
-				if (nbChapters) {
-					contentManga += ` ${nbChapters} chap.`;
+				if (chapters) {
+					contentComic += ` ${chapters} chap.`;
 				}
-				contentManga += ` (${nbMangas} manga${nbMangas > 1 ? "s" : ""} 🕮)`;
-				content.push(contentManga);
+				if (issues) {
+					contentComic += ` ${issues} num.`;
+				}
+				if (episodes) {
+					contentComic += ` ${episodes} ép.`;
+				}
+				contentComic += ` (${works} BD/manga 🕮)`;
+				content.push(contentComic);
 			}
 
 			// game

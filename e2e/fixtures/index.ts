@@ -133,7 +133,7 @@ export const SEED = {
 		bike: { id: "d6c4f5a7-8091-42a3-9d24-e5f6a7b8c904", name: "Sortie vélo" },
 		hike: { id: "e7b5a6f8-91a2-43b4-8e35-f6a7b8c9da05", name: "Randonnée Vercors" },
 	},
-	manga: {
+	comic: {
 		onePiece: { id: "7a6473b8-ff54-4533-ae28-ed2f592a2db7", title: "One Piece" },
 		tomie: { id: "995db8eb-947f-4b68-b9c9-8cb63de01981", title: "Tomie" },
 		frieren: { id: "c57490db-0444-424b-891f-35058bb8869a", title: "Frieren" },

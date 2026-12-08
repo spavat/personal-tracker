@@ -1,5 +1,4 @@
 import type { ReadingModelItem } from "@personal-tracker/shared/book";
-import type { SpectacleLink } from "@personal-tracker/shared/show";
 
 import { sql } from "drizzle-orm";
 import {
@@ -198,7 +197,7 @@ export const showSpectacle = show.table(
 			.references(() => showWork.id),
 		description: text(),
 		descriptionSource: text(),
-		links: jsonb().$type<SpectacleLink[]>().default([]).notNull(),
+		links: text().array().default([]).notNull(),
 		// markdown
 		tracklist: text(),
 		type: showSpectacleType(),
@@ -885,7 +884,9 @@ export const comicWork = comic.table(
 		status: comicStatus().notNull(),
 		// the original publisher (Shūeisha, Marvel, Dupuis): an organization entity
 		publisherId: uuid().references(() => coreEntity.id),
-		links: jsonb().$type<{ name: string; url: string }[]>().default([]).notNull(),
+		links: text().array().default([]).notNull(),
+		// S3 key of the cover (served by /images/comic/work/:id)
+		coverKey: text(),
 	},
 	(table) => [
 		index().on(table.publisherId),

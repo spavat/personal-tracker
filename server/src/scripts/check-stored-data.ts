@@ -16,7 +16,6 @@ import {
 	TransactionRowSchema,
 } from "@personal-tracker/shared/money";
 import { MusicGenreSchema } from "@personal-tracker/shared/music";
-import { MangaSchema } from "@personal-tracker/shared/reading-manga";
 import {
 	ModelSchema,
 	PerformanceSchema,
@@ -47,7 +46,6 @@ import {
 // Mongo collection -> the schema each of its documents is answered with
 const COLLECTIONS: Array<[collection: string, schema: z.ZodType]> = [
 	["broadcast", ProgramSchema],
-	["reading_manga", MangaSchema],
 	["lifespan_object", LifespanObjectSchema],
 	["game", GameSchema],
 	["music_genre", MusicGenreSchema],

@@ -4,6 +4,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 
 import DisplaySelector from "../../../components/display/DisplaySelector";
+import SiteLink from "../../../components/display/SiteLink";
 import TagBadge from "../../../components/display/TagBadge";
 import PageTitle from "../../../components/layout/PageTitle";
 import NodeLinksView from "../../../components/links/NodeLinksView";
@@ -93,11 +94,9 @@ export default function SpectacleDetails({ spectacleId }: { spectacleId: string 
 					)}
 					{(details.links ?? []).length > 0 && (
 						<ul className="spectacle-links">
-							{details.links?.map((link) => (
-								<li key={link.url}>
-									<a href={link.url} target="_blank" rel="noreferrer">
-										<i className="fa-solid fa-arrow-up-right-from-square"></i> {link.label}
-									</a>
+							{details.links?.map((url) => (
+								<li key={url}>
+									<SiteLink url={url} />
 								</li>
 							))}
 						</ul>

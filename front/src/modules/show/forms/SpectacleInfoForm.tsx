@@ -107,15 +107,10 @@ export default function SpectacleInfoFormComponent() {
 					{fieldsLinks.map((field, index) => (
 						<div key={field.id} className="full-fields-row">
 							<input
-								style={{ width: "40%" }}
 								type="text"
-								placeholder="Libellé"
-								{...register(`spectacle.links.${index}.label` as const)}
-							/>
-							<input
-								type="url"
-								placeholder="https://"
-								{...register(`spectacle.links.${index}.url` as const)}
+								placeholder="https://…"
+								aria-label={`Lien ${index + 1}`}
+								{...register(`spectacle.links.${index}.value` as const)}
 								autoComplete="off"
 								className="flex"
 							/>
@@ -124,8 +119,8 @@ export default function SpectacleInfoFormComponent() {
 							</button>
 						</div>
 					))}
-					{errors.spectacle?.links && <span className="error">Libellé et URL valide obligatoires</span>}
-					<button type="button" onClick={() => appendLink({ label: "", url: "" })}>
+					{errors.spectacle?.links && <span className="error">URL invalide</span>}
+					<button type="button" onClick={() => appendLink({ value: "" })}>
 						<i className="fa-regular fa-plus"></i> Ajouter un lien
 					</button>
 				</div>

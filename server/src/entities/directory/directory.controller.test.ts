@@ -63,6 +63,7 @@ describe("directory routes", () => {
 			id: ID,
 			name: "Lewis Carroll",
 			book: { books: 0 },
+			comic: { works: 0 },
 			episode: { episodes: 0 },
 		});
 	});

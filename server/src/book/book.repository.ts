@@ -661,14 +661,14 @@ export class BookRepository {
 			.orderBy(asc(bookSeries.title));
 	}
 
-	// all the items of all the series: the trees are built from them (series.entity.ts)
+	// all the items of all the series: the trees are built from them (common/series.entity.ts)
 	findAllSeriesItems() {
 		return this.db
 			.select({
 				seriesId: bookSeriesItem.seriesId,
 				position: bookSeriesItem.position,
 				positionLabel: bookSeriesItem.positionLabel,
-				bookId: bookSeriesItem.bookId,
+				memberId: bookSeriesItem.bookId,
 				childSeriesId: bookSeriesItem.childSeriesId,
 			})
 			.from(bookSeriesItem);

@@ -1,0 +1,1 @@
+ALTER TABLE "comic"."work" ADD COLUMN "cover_key" text;

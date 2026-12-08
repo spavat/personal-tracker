@@ -50,7 +50,6 @@ export const ErrorResourceSchema = z.enum([
 	"lifespan_category",
 	"link",
 	"listening",
-	"manga",
 	"media",
 	"model",
 	"node",

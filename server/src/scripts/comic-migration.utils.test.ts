@@ -56,7 +56,7 @@ describe("toComicRows", () => {
 				demographic: "shonen",
 				genres: ["aventure"],
 				status: "in-progress",
-				links: [{ name: "Manga-News", url: "https://www.manga-news.com/x" }],
+				links: ["https://www.manga-news.com/x"],
 			},
 		]);
 	});

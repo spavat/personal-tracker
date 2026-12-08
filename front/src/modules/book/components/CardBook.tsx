@@ -1,9 +1,9 @@
 import { BookOverview, creditName } from "@personal-tracker/shared/book";
 import { Link } from "@tanstack/react-router";
 
+import SeriesPath from "../../../components/series/SeriesPath";
 import { formatDate } from "../../../utils";
 import { coverSrc, getStatusIcon } from "../utils";
-import SeriesPath from "./SeriesPath";
 
 // label: the book's label in the series shown ("1", "interlude"…); readingOrder: its "#n" in the whole series
 export default function CardBook({
@@ -41,7 +41,7 @@ export default function CardBook({
 			<span className="subtitle">{book.authors.map(creditName).join(", ")}</span>
 			{book.series.map((series) => (
 				<div key={series.id} className="smalltext">
-					<SeriesPath series={series} />
+					<SeriesPath series={series} to="/book/series/$seriesId" />
 				</div>
 			))}
 			{!book.series.length && <br />}

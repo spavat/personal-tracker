@@ -41,7 +41,8 @@ export interface WorkRow {
 	demographic: Demographic | null;
 	genres: string[];
 	status: MongoManga["status"];
-	links: Array<{ name: string; url: string }>;
+	// the URLs only: named after their site on display
+	links: string[];
 }
 export interface EditionRow {
 	id: string;
@@ -125,7 +126,7 @@ export function toComicRows(documents: MongoManga[], newId: () => string = rando
 			demographic: kind === "manga" && manga.type ? DEMOGRAPHICS[manga.type] : null,
 			genres: (manga.genres ?? []).map((genre) => genre.trim()).filter(Boolean),
 			status: manga.status,
-			links: (manga.links ?? []).filter(({ url }) => url.trim()),
+			links: (manga.links ?? []).map(({ url }) => url.trim()).filter(Boolean),
 		});
 
 		for (const [field, role] of [
