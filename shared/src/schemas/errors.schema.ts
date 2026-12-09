@@ -14,6 +14,8 @@ export const ErrorCodeSchema = z.enum([
 	"book.last_edition",
 	"edition.model_locked",
 	"game.merge_self",
+	"genre.nested",
+	"genre.name_taken",
 	"link.self",
 	"game.replay_too_old",
 	"broadcast.no_feed",
@@ -32,6 +34,7 @@ export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
 export const ErrorResourceSchema = z.enum([
 	"account",
 	"activity",
+	"album",
 	"artist",
 	"author",
 	"bank",

@@ -1,17 +1,20 @@
-import { MusicListening } from "@personal-tracker/shared/music";
+import { MusicAlbum } from "@personal-tracker/shared/music";
 
-export function renderResultItem(item: MusicListening, selected: boolean, clickFn: (item: MusicListening) => void) {
+import { getDurationString } from "../../utils";
+import { albumArtists } from "./album-label";
+
+export function renderResultItem(item: MusicAlbum, selected: boolean, clickFn: (item: MusicAlbum) => void) {
 	return (
 		<div key={item.id} className={`result-item ${selected ? "selected" : ""}`} onClick={() => clickFn(item)}>
 			<div>
 				<i className="fa-solid fa-compact-disc"></i>
 			</div>
 			<div>
-				{item.artist.join(", ")}
+				{albumArtists(item, ", ")}
 				<br />
-				{item.album}
+				{item.title}
 			</div>
-			<div>{item.duration}</div>
+			<div>{getDurationString(item.duration)}</div>
 		</div>
 	);
 }

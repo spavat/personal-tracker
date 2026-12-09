@@ -1,79 +1,75 @@
+import type { MusicGenre } from "@personal-tracker/shared/music";
+
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { genresQuery } from "../api";
 
+// The tree: each genre without parent (by name, as listed), followed by its children
+function genreTree(genres: MusicGenre[]) {
+	return genres
+		.filter(({ parentId }) => !parentId)
+		.map((root) => ({ root, children: genres.filter(({ parentId }) => parentId === root.id) }));
+}
+
 export default function GenreList() {
 	const navigate = useNavigate();
 	const location = useLocation();
 
-	const { data: musicGenres } = useSuspenseQuery(genresQuery());
+	const { data: genres } = useSuspenseQuery(genresQuery());
+	const tree = genreTree(genres);
+
+	function open(to: "/music/genres/edit/$id" | "/music/genres/delete/$id", id: string) {
+		navigate({
+			to,
+			params: { id },
+			search: { returnTo: location.pathname },
+			replace: true,
+			resetScroll: false,
+			mask: { to: "/music/genres" },
+		});
+	}
+
+	function row(genre: MusicGenre, className: string) {
+		return (
+			<tr key={genre.id} className={className}>
+				<td className="cell-text">{genre.name}</td>
+				<td className="cell-number" data-label="Albums">
+					{genre.albumsCount}
+				</td>
+				<td data-label="Actions">
+					<button type="button" title="Modifier" onClick={() => open("/music/genres/edit/$id", genre.id)}>
+						<i className="fa-regular fa-pen-to-square"></i>
+					</button>
+					&nbsp;
+					<button type="button" title="Supprimer" onClick={() => open("/music/genres/delete/$id", genre.id)}>
+						<i className="fa-regular fa-trash-can"></i>
+					</button>
+				</td>
+			</tr>
+		);
+	}
 
 	return (
 		<>
-			<table className="list alternate responsive">
+			<table className="list genres alternate responsive">
 				<thead>
 					<tr>
-						<th className="cell-index"></th>
-						<th className="cell-text">Genre principal</th>
-						<th className="cell-text">Genres</th>
+						<th className="cell-text">Genre</th>
+						<th className="cell-number">Albums</th>
 						<th>Actions</th>
 					</tr>
 				</thead>
 				<tbody>
-					{musicGenres.length === 0 && (
+					{genres.length === 0 && (
 						<tr>
-							<td colSpan={4}>Aucun genre.</td>
+							<td colSpan={3}>Aucun genre.</td>
 						</tr>
 					)}
-					{musicGenres.map((musicGenre, i) => (
-						<tr key={musicGenre.id}>
-							<td className="cell-index">{i + 1}</td>
-							<td className="cell-text">{musicGenre.name}</td>
-							<td className="cell-text" data-label="Genres">
-								{musicGenre.genres.map((genre) => (
-									<span key={genre} className="badge">
-										{genre}
-									</span>
-								))}
-							</td>
-							<td data-label="Actions">
-								<button
-									type="button"
-									title="Modifier"
-									onClick={() =>
-										navigate({
-											to: "/music/genres/edit/$id",
-											params: { id: musicGenre.id },
-											search: { returnTo: location.pathname },
-											replace: true,
-											resetScroll: false,
-											mask: { to: "/music/genres" },
-										})
-									}
-								>
-									<i className="fa-regular fa-pen-to-square"></i>
-								</button>
-								&nbsp;
-								<button
-									type="button"
-									title="Supprimer"
-									onClick={() =>
-										navigate({
-											to: "/music/genres/delete/$id",
-											params: { id: musicGenre.id },
-											search: { returnTo: location.pathname },
-											replace: true,
-											resetScroll: false,
-											mask: { to: "/music/genres" },
-										})
-									}
-								>
-									<i className="fa-regular fa-trash-can"></i>
-								</button>
-							</td>
-						</tr>
-					))}
+					{tree.flatMap(({ root, children }) => [
+						row(root, "genre-root"),
+						...children.map((child) => row(child, "genre-child")),
+					])}
 				</tbody>
 			</table>
 
@@ -81,7 +77,7 @@ export default function GenreList() {
 				<button
 					type="button"
 					className="fab-main"
-					title="Ajouter un genre principal"
+					title="Ajouter un genre"
 					onClick={() =>
 						navigate({
 							to: "/music/genres/add",

@@ -49,9 +49,19 @@ test.describe("Entities - Répertoire", () => {
 			"0",
 			"0",
 			"0",
+			"0",
 		]);
 		// the kind as an icon before the name
 		await expect(entityRow(page, "Mock Radio").getByLabel("Organisation")).toBeVisible();
+	});
+
+	test("filter the list by music artists: their albums counted", async ({ page }) => {
+		await page.goto("/entities");
+		await page.getByLabel("Affichage").selectOption("list");
+		await page.getByLabel("Rôle").selectOption("music-artist");
+		await expect(page.locator("table.entities tbody tr")).toHaveCount(6);
+		await expect(entityRow(page, "Radiohead").locator("td").last()).toHaveText("2");
+		await expect(entityRow(page, "Lewis Carroll")).toHaveCount(0);
 	});
 
 	test("filter the list by kind, stored", async ({ page }) => {
@@ -83,7 +93,7 @@ test.describe("Entities - Répertoire", () => {
 		await expect(entityRow(page, "Mock Radio")).toHaveCount(0);
 
 		// a cast model or a performance
-		await page.getByLabel("Rôle").selectOption("Artiste");
+		await page.getByLabel("Rôle").selectOption("artist");
 		await expect(entityRow(page, artists.alice.name)).toBeVisible();
 		await expect(entityRow(page, "Lewis Carroll")).toHaveCount(0);
 

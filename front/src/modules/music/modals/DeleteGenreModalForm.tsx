@@ -10,11 +10,12 @@ export default function DeleteGenreModalForm({ id, returnTo }: { id: string; ret
 
 	const { data: musicGenres } = useSuspenseQuery(genresQuery());
 	const musicGenre = musicGenres.find((g) => g.id === id)!;
+	const children = musicGenres.filter(({ parentId }) => parentId === id);
 
 	const deleteMutation = useMutation({
 		mutationFn: deleteGenre,
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["music", "genres"] });
+			queryClient.invalidateQueries({ queryKey: ["music"] });
 			closeModal();
 		},
 	});
@@ -29,14 +30,23 @@ export default function DeleteGenreModalForm({ id, returnTo }: { id: string; ret
 
 	return (
 		<ConfirmDeleteModal
-			title="Supprimer le genre principal"
+			title="Supprimer le genre"
 			onClose={closeModal}
 			onConfirm={confirmDelete}
 			mutation={deleteMutation}
 		>
 			<p>
-				Êtes-vous sûr de vouloir supprimer le genre principal <strong>{musicGenre.name}</strong> ?
+				Êtes-vous sûr de vouloir supprimer le genre <strong>{musicGenre.name}</strong> ?
 			</p>
+			{children.length > 0 && (
+				<p>Ses sous-genres ({children.map(({ name }) => name).join(", ")}) n'auront plus de genre parent.</p>
+			)}
+			{musicGenre.albumsCount > 0 && (
+				<p>
+					<i className="fa-solid fa-triangle-exclamation"></i> Il est utilisé par {musicGenre.albumsCount}{" "}
+					album(s) : changez d'abord leur genre.
+				</p>
+			)}
 		</ConfirmDeleteModal>
 	);
 }

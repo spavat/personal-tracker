@@ -113,7 +113,17 @@ describe("home routes", () => {
 
 	it("GET /latest maps the listenings", async () => {
 		findListenings.mockResolvedValue([
-			{ id: "l1", artist: ["Radiohead"], album: "OK Computer", listeningDate: "2026-11-10", duration: 53 },
+			{
+				id: "l1",
+				date: "2026-11-10",
+				duration: null,
+				album: {
+					title: "OK Computer",
+					duration: 53,
+					// the name printed on the album
+					artists: [{ entityId: "e1", name: "Radiohead", creditedAs: null }],
+				},
+			},
 		] as never);
 
 		const res = await ctx.app.inject({ method: "GET", url: "/home/latest" });

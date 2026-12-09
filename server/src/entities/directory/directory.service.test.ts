@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { BookRepository } from "../../book/book.repository.js";
 import type { BroadcastRepository } from "../../broadcast/broadcast.repository.js";
 import type { ComicRepository } from "../../comic/comic.repository.js";
+import type { MusicRepository } from "../../music/music.repository.js";
 import type { ArtistsRepository } from "../../show/artists/artists.repository.js";
 import type { EntitiesRepository, EntityFields } from "../entities.repository.js";
 import type { PortraitStorage } from "../portrait.storage.js";
@@ -48,6 +49,10 @@ function build(entities: Record<string, EntityFields | undefined>) {
 		findEntityCreditIds: vi.fn(async () => ({ programs: [], episodes: [] })),
 	};
 	const comics = { moveEntityCredits: step("comics"), findEntityWorkIds: vi.fn(async () => []) };
+	const music = {
+		moveEntityCredits: step("music"),
+		findEntityAlbumIds: vi.fn(async () => [{ entityId: "keep", ids: ["al1", "al2"] }]),
+	};
 	const portraits = { deleteObject: vi.fn(async () => undefined) };
 	const service = new DirectoryService(
 		repo as unknown as EntitiesRepository,
@@ -55,20 +60,25 @@ function build(entities: Record<string, EntityFields | undefined>) {
 		books as unknown as BookRepository,
 		broadcast as unknown as BroadcastRepository,
 		comics as unknown as ComicRepository,
+		music as unknown as MusicRepository,
 		portraits as unknown as PortraitStorage,
 	);
-	return { service, repo, artists, books, broadcast, portraits, steps, tx };
+	return { service, repo, artists, books, broadcast, music, portraits, steps, tx };
 }
 
 describe("DirectoryService.merge", () => {
 	it("moves every module's credits, then absorbs the secondary, in one transaction", async () => {
-		const { service, repo, artists, steps, tx } = build({ keep: KEEP, remove: REMOVE });
+		const { service, repo, artists, music, steps, tx } = build({ keep: KEEP, remove: REMOVE });
 		const merged = await service.merge({ keepId: "keep", removeId: "remove" });
 
-		expect(steps).toEqual(["show", "books", "broadcast", "comics", "absorb"]);
+		expect(steps).toEqual(["show", "books", "broadcast", "comics", "music", "absorb"]);
 		expect(artists.moveEntityCredits).toHaveBeenCalledWith(tx, "remove", "keep");
+		// the album credits move too
+		expect(music.moveEntityCredits).toHaveBeenCalledWith(tx, "remove", "keep");
 		expect(repo.absorb).toHaveBeenCalledWith(tx, KEEP, REMOVE);
-		expect(merged).toMatchObject({ id: "keep", name: "Émile Zola" });
+		// the merged entity's albums are counted
+		expect(merged).toMatchObject({ id: "keep", name: "Émile Zola", music: { albums: 2 } });
+		expect(music.findEntityAlbumIds).toHaveBeenCalledWith("keep");
 	});
 
 	it("deletes the secondary's portrait when the main one keeps its own", async () => {

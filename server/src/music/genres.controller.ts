@@ -1,9 +1,8 @@
-import type { z } from "zod";
-
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, SerializeOptions } from "@nestjs/common";
 import {
 	DeleteGenreParamsRequestSchema,
 	MusicGenreSchema,
+	type SaveGenreBody,
 	SaveGenreRequestSchema,
 } from "@personal-tracker/shared/music";
 
@@ -21,7 +20,7 @@ export class GenresController {
 
 	@Post()
 	@SerializeOptions({ schema: MusicGenreSchema })
-	create(@Body({ schema: SaveGenreRequestSchema }) body: z.infer<typeof SaveGenreRequestSchema>) {
+	create(@Body({ schema: SaveGenreRequestSchema }) body: SaveGenreBody) {
 		return this.service.create(body);
 	}
 
@@ -29,7 +28,7 @@ export class GenresController {
 	@SerializeOptions({ schema: MusicGenreSchema })
 	update(
 		@Param({ schema: DeleteGenreParamsRequestSchema }) { id }: { id: string },
-		@Body({ schema: SaveGenreRequestSchema }) body: z.infer<typeof SaveGenreRequestSchema>,
+		@Body({ schema: SaveGenreRequestSchema }) body: SaveGenreBody,
 	) {
 		return this.service.update(id, body);
 	}

@@ -47,11 +47,15 @@ test.describe("Music - History", () => {
 		await page.goto("/music/history/2026-10");
 		await page.getByRole("button", { name: "Ajouter une écoute" }).click();
 		const dialog = page.getByRole("dialog", { name: "Ajouter une écoute" });
-		await dialog.locator('input[name="artist.0.value"]').fill("Björk");
-		await dialog.getByRole("textbox", { name: "Album" }).fill("Homogenic");
-		await dialog.getByRole("spinbutton", { name: "Durée (min)" }).fill("44");
+		await dialog.getByRole("button", { name: "Nouvel album" }).click();
+		await dialog.getByRole("textbox", { name: "Artiste 1", exact: true }).fill("Björk");
+		await page.locator(".search-select-item", { hasText: "Créer « Björk »" }).click();
+		await dialog.getByRole("textbox", { name: "Titre" }).fill("Homogenic");
+		await dialog.getByRole("spinbutton", { name: "Durée de l'album (min)" }).fill("44");
+		await dialog.getByRole("textbox", { name: "Genre", exact: true }).fill("Trip Hop");
+		await page.locator(".search-select-item", { hasText: "Créer le genre « Trip Hop »" }).click();
 		await dialog.getByLabel("Date d'écoute").fill("2026-10-05");
-		await dialog.getByRole("textbox", { name: "Date (ou année) de release" }).fill("1997");
+		await dialog.getByRole("textbox", { name: "Date (ou année) de sortie" }).fill("1997");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();

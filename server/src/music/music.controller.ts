@@ -2,24 +2,33 @@ import type { z } from "zod";
 
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, SerializeOptions } from "@nestjs/common";
 import {
+	AlbumDetailsResponseSchema,
+	AlbumParamsRequestSchema,
+	type CreateListeningBody,
+	CreateListeningBodySchema,
 	DeleteParamsRequestSchema,
 	DetailsParamsRequestSchema,
 	DetailsResponseSchema,
+	EntityAlbumsParamsRequestSchema,
+	EntityAlbumsResponseSchema,
 	FortnightStatsResponseSchema,
 	GetReportQuerystringRequestSchema,
 	GetReportResponseSchema,
 	ListQuerystringRequestSchema,
 	ListResponseSchema,
-	SaveBodyRequestSchema,
-	SearchQuerystringRequestSchema,
-	SearchResponseSchema,
+	type SaveAlbumBody,
+	SaveAlbumBodySchema,
+	type SaveListeningBody,
+	SaveListeningBodySchema,
+	SearchAlbumsQuerystringRequestSchema,
+	SearchAlbumsResponseSchema,
 	StatsQuerystringRequestSchema,
 	StatsResponseSchema,
 } from "@personal-tracker/shared/music";
 
 import { Public } from "../auth/public.decorator.js";
 import { MusicStatsService } from "./music-stats.service.js";
-import { MusicService, type SaveListeningBody } from "./music.service.js";
+import { MusicService } from "./music.service.js";
 
 type Period = { from: string; to: string };
 
@@ -38,15 +47,6 @@ export class MusicController {
 		return this.service.list(query);
 	}
 
-	@Get("search")
-	@Public()
-	@SerializeOptions({ schema: SearchResponseSchema.element })
-	search(
-		@Query({ schema: SearchQuerystringRequestSchema }) { search }: z.infer<typeof SearchQuerystringRequestSchema>,
-	) {
-		return this.service.search(search);
-	}
-
 	@Get("listenings/:id")
 	@Public()
 	@SerializeOptions({ schema: DetailsResponseSchema })
@@ -56,7 +56,7 @@ export class MusicController {
 
 	@Post("listenings")
 	@SerializeOptions({ schema: DetailsResponseSchema })
-	create(@Body({ schema: SaveBodyRequestSchema }) body: SaveListeningBody) {
+	create(@Body({ schema: CreateListeningBodySchema }) body: CreateListeningBody) {
 		return this.service.create(body);
 	}
 
@@ -64,7 +64,7 @@ export class MusicController {
 	@SerializeOptions({ schema: DetailsResponseSchema })
 	update(
 		@Param({ schema: DeleteParamsRequestSchema }) { id }: { id: string },
-		@Body({ schema: SaveBodyRequestSchema }) body: SaveListeningBody,
+		@Body({ schema: SaveListeningBodySchema }) body: SaveListeningBody,
 	) {
 		return this.service.update(id, body);
 	}
@@ -73,6 +73,39 @@ export class MusicController {
 	@HttpCode(204)
 	async delete(@Param({ schema: DeleteParamsRequestSchema }) { id }: { id: string }) {
 		await this.service.delete(id);
+	}
+
+	@Get("albums")
+	@Public()
+	@SerializeOptions({ schema: SearchAlbumsResponseSchema.element })
+	searchAlbums(
+		@Query({ schema: SearchAlbumsQuerystringRequestSchema })
+		{ search }: z.infer<typeof SearchAlbumsQuerystringRequestSchema>,
+	) {
+		return this.service.searchAlbums(search);
+	}
+
+	@Get("albums/:id")
+	@Public()
+	@SerializeOptions({ schema: AlbumDetailsResponseSchema })
+	getAlbum(@Param({ schema: AlbumParamsRequestSchema }) { id }: { id: string }) {
+		return this.service.getAlbum(id);
+	}
+
+	@Put("albums/:id")
+	@SerializeOptions({ schema: AlbumDetailsResponseSchema })
+	updateAlbum(
+		@Param({ schema: AlbumParamsRequestSchema }) { id }: { id: string },
+		@Body({ schema: SaveAlbumBodySchema }) body: SaveAlbumBody,
+	) {
+		return this.service.updateAlbum(id, body);
+	}
+
+	@Get("entities/:entityId")
+	@Public()
+	@SerializeOptions({ schema: EntityAlbumsResponseSchema.element })
+	getEntityAlbums(@Param({ schema: EntityAlbumsParamsRequestSchema }) { entityId }: { entityId: string }) {
+		return this.service.getEntityAlbums(entityId);
 	}
 
 	@Get("stats")

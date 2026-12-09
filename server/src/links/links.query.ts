@@ -1,11 +1,19 @@
 import { type AnyColumn, type SQL, sql } from "drizzle-orm";
 
-import { broadcastEpisode, broadcastProgram, bookBook, bookEdition } from "../database/schema.js";
+import {
+	broadcastEpisode,
+	broadcastProgram,
+	bookBook,
+	bookEdition,
+	coreEntity,
+	musicAlbumArtist,
+} from "../database/schema.js";
 
 // The node types are generic, but two things depend on the row a node stands for. They are read here, in SQL, so a
 // link list stays one query.
 
-// What tells apart two nodes of the same label: an episode's program, an edition's book; null for the other types
+// What tells apart two nodes of the same label: an episode's program, an edition's book, an album's artists; null for
+// the other types
 export function nodeSubtitle(id: AnyColumn, type: AnyColumn) {
 	return sql<string | null>`case ${type}
 		when 'episode' then (
@@ -17,6 +25,12 @@ export function nodeSubtitle(id: AnyColumn, type: AnyColumn) {
 			select ${bookBook.title} from ${bookEdition}
 			join ${bookBook} on ${bookBook.id} = ${bookEdition.bookId}
 			where ${bookEdition.id} = ${id}
+		)
+		when 'album' then (
+			select string_agg(coalesce(${musicAlbumArtist.creditedAs}, ${coreEntity.name}), ' • ' order by ${musicAlbumArtist.order})
+			from ${musicAlbumArtist}
+			join ${coreEntity} on ${coreEntity.id} = ${musicAlbumArtist.entityId}
+			where ${musicAlbumArtist.albumId} = ${id}
 		)
 	end`;
 }

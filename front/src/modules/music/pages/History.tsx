@@ -1,5 +1,5 @@
 import { MusicListening } from "@personal-tracker/shared/music";
-import { useNavigate, useLocation, Outlet } from "@tanstack/react-router";
+import { Link, useNavigate, useLocation, Outlet } from "@tanstack/react-router";
 
 import PeriodSelector from "../../../components/display/PeriodSelector";
 import { HeaderPortal } from "../../../components/layout/HeaderPortal";
@@ -7,6 +7,7 @@ import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useMonthChanger } from "../../../hooks/use-month-changer";
 import { formatFullDay, formatMonth } from "../../../utils";
 import { listeningHistory } from "../api";
+import AlbumArtistLinks from "../components/AlbumArtistLinks";
 
 export default function History({ period }: { period: string }) {
 	const navigate = useNavigate();
@@ -28,7 +29,7 @@ export default function History({ period }: { period: string }) {
 	const listenings = listQuery.data;
 	const sortedListening = listenings.reduce(
 		(agg: Record<string, Array<MusicListening>>, listening: MusicListening) => {
-			const day = listening.listeningDate;
+			const day = listening.date;
 
 			if (!agg[day]) {
 				agg[day] = [];
@@ -69,14 +70,28 @@ export default function History({ period }: { period: string }) {
 							<h3>{formatFullDay(day)}</h3>
 							{values.map((listening) => {
 								let date = "????";
-								if (listening.releaseDate) {
-									date = listening.releaseDate.substring(0, 4);
+								if (listening.album.releaseDate) {
+									date = listening.album.releaseDate.substring(0, 4);
 								}
 								return (
 									<span key={listening.id}>
 										<span>
 											<span className="monospace">#{index++}</span>{" "}
-											<b>{listening.artist.join(", ")}</b> - {listening.album} -<i> {date}</i>
+											<b>
+												<AlbumArtistLinks album={listening.album} separator=", " />
+											</b>{" "}
+											-{" "}
+											<Link
+												to="/music/history/$period/album/$albumId"
+												params={{ period, albumId: listening.album.id }}
+												search={{ returnTo: location.pathname }}
+												replace
+												resetScroll={false}
+												mask={{ to: "/music/history/$period", params: { period } }}
+											>
+												{listening.album.title}
+											</Link>{" "}
+											-<i> {date}</i>
 										</span>{" "}
 										<br />
 									</span>

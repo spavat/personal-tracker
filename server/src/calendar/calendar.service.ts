@@ -1,4 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
+import { artistName, listeningDuration } from "@personal-tracker/shared/music";
 
 import { buildTitleMap } from "../book/book.entity.js";
 import { BookRepository } from "../book/book.repository.js";
@@ -57,12 +58,12 @@ export class CalendarService {
 
 		// Music
 		for (let listening of listenings ?? []) {
-			if (!byDate[listening.listeningDate]) {
-				byDate[listening.listeningDate] = {
+			if (!byDate[listening.date]) {
+				byDate[listening.date] = {
 					music: 0,
 				};
 			}
-			byDate[listening.listeningDate].music += listening.duration;
+			byDate[listening.date].music += listeningDuration(listening);
 		}
 
 		// Broadcast
@@ -217,10 +218,10 @@ export class CalendarService {
 		const musicItems =
 			listenings?.map((listening) => ({
 				id: listening.id,
-				artist: listening.artist,
-				album: listening.album,
-				duration: listening.duration,
-				...((listening.contextTags?.length ?? 0) > 0 && { contextTags: listening.contextTags }),
+				artist: listening.album.artists.map(artistName),
+				album: listening.album.title,
+				duration: listeningDuration(listening),
+				...(listening.contextTags.length > 0 && { contextTags: listening.contextTags }),
 				created: listening.createdAt,
 			})) ?? [];
 		const broadcastItems =

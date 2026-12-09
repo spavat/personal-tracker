@@ -11,10 +11,10 @@ import { KIND_LABELS, MEDIUM_LABELS, MODULE_NAME } from "../constants";
 import BooksSection from "../sections/BooksSection";
 import BroadcastSection from "../sections/BroadcastSection";
 import ComicSection from "../sections/ComicSection";
+import MusicSection from "../sections/MusicSection";
 import ShowSection from "../sections/ShowSection";
 import { creditCounts } from "../utils";
 
-// An entity and its credits in every module, one section per module crediting it
 export default function EntityDetails({ entityId }: { entityId: string }) {
 	const navigate = useNavigate();
 	const location = useLocation();
@@ -24,7 +24,6 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 	return (
 		<>
 			<PageTitle title={`${MODULE_NAME} > ${entity.name}`} />
-			{/* same layout and classes as the show artist page */}
 			<div className="presentation-with-picture">
 				<div className="picture">
 					<EntityPortrait entity={entity} className="artist-picture" alt={`Portrait de ${entity.name}`} />
@@ -78,6 +77,7 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 			{entity.book.books > 0 && <BooksSection entityId={entityId} />}
 			{entity.comic.works > 0 && <ComicSection entityId={entityId} />}
 			{entity.program.programs + entity.episode.episodes > 0 && <BroadcastSection entityId={entityId} />}
+			{entity.music.albums > 0 && <MusicSection entityId={entityId} />}
 			<NodeLinksView nodeId={entityId} />
 
 			<Outlet />

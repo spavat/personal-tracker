@@ -14,7 +14,7 @@ const entity = (id: string, name: string) => ({
 	urls: [],
 	medium: null,
 });
-const NO_CREDITS = { show: new Map(), books: [], comics: [], programs: [], episodes: [] };
+const NO_CREDITS = { show: new Map(), books: [], comics: [], programs: [], episodes: [], albums: [] };
 
 // an item credited only on `books` books (as author)
 function item(id: string, name: string, books = 0): EntityDirectoryItem {
@@ -58,6 +58,7 @@ describe("toDirectoryItems", () => {
 				{ entityId: "a", role: "guest", ids: ["e1"] },
 				{ entityId: "a", role: "host", ids: ["e1", "e2"] },
 			],
+			albums: [{ entityId: "b", ids: ["al1", "al2"] }],
 		});
 		expect(ana).toMatchObject({
 			id: "a",
@@ -67,7 +68,9 @@ describe("toDirectoryItems", () => {
 			show: { spectacles: 2, performances: 3 },
 			program: { programs: 2, host: 0, producer: 0, network: 2 },
 			episode: { episodes: 2, host: 2, guest: 1, interviewee: 0 },
+			music: { albums: 0 },
 		});
+		expect(bob.music).toEqual({ albums: 2 });
 		// author and illustrator of the same book: one book
 		expect(bob.book).toEqual({ books: 1, author: 1, illustrator: 1, preface: 0, translator: 0, publisher: 0 });
 		expect(bob.show).toEqual({ spectacles: 0, performances: 0 });
@@ -79,6 +82,12 @@ describe("hasCredits", () => {
 	it("is true as soon as one module credits the entity", () => {
 		expect(hasCredits(item("a", "Ana"))).toBe(false);
 		expect(hasCredits(item("a", "Ana", 1))).toBe(true);
+		// an album's artist
+		const [artist] = toDirectoryItems([entity("a", "Ana")], {
+			...NO_CREDITS,
+			albums: [{ entityId: "a", ids: ["al1"] }],
+		});
+		expect(hasCredits(artist)).toBe(true);
 	});
 });
 
@@ -94,6 +103,14 @@ describe("sortDirectory", () => {
 	it("sorts by a count, equal counts staying in name order", () => {
 		expect(ids(sortDirectory(items, "books", "desc"))).toEqual(["b", "a", "c"]);
 		expect(ids(sortDirectory(items, "books", "asc"))).toEqual(["a", "c", "b"]);
+	});
+
+	it("sorts by albums", () => {
+		const artists = toDirectoryItems([entity("a", "Ana"), entity("b", "Bob")], {
+			...NO_CREDITS,
+			albums: [{ entityId: "b", ids: ["al1"] }],
+		});
+		expect(ids(sortDirectory(artists, "albums", "desc"))).toEqual(["b", "a"]);
 	});
 
 	it("sorts by name on an unknown field", () => {

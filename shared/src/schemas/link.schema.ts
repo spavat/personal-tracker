@@ -13,11 +13,12 @@ export const NodeTypeSchema = z.enum([
 	"show_work",
 	"show_spectacle",
 	"show_place",
+	"album",
 ]);
 export type NodeType = z.infer<typeof NodeTypeSchema>;
 
 // A node as shown in a picker or a link list. subtitle: what tells apart two nodes of the same label (an episode's
-// program, an edition's book), null for the other types. parentId: the node whose page shows it (an episode's
+// program, an edition's book, an album's artists), null for the other types. parentId: the node whose page shows it (an episode's
 // program, an edition's book), null for the other types
 export const NodeRefSchema = z.object({
 	id: z.uuid(),

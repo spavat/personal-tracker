@@ -298,7 +298,7 @@ test.describe("anonymous visitor", () => {
 
 		test("reads the public endpoints but cannot write", async ({ request }) => {
 			expect((await request.get(`${API}/music/listenings?from=2026-10-01&to=2026-10-31`)).status()).toBe(200);
-			expect((await request.get(`${API}/music/search?search=radio`)).status()).toBe(200);
+			expect((await request.get(`${API}/music/albums?search=radio`)).status()).toBe(200);
 			expect((await request.get(`${API}/music/listenings/${discovery.id}`)).status()).toBe(200);
 			expect((await request.get(`${API}/music/genres`)).status()).toBe(401);
 			expect((await request.get(`${API}/music/stats?from=2026-01-01&to=2026-12-31`)).status()).toBe(200);

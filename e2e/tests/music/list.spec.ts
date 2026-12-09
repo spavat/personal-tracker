@@ -31,14 +31,41 @@ async function openEditModal(page: Page, album: string) {
 	return dialog;
 }
 
-async function fillListening(
+// Picks the entity of this name for an artist row (1-based), or creates it
+async function pickArtist(dialog: Locator, row: number, name: string, { create = false } = {}) {
+	const input = dialog.getByRole("textbox", { name: `Artiste ${row}`, exact: true });
+	await input.fill(name);
+	const items = dialog.page().locator(".search-select-item");
+	await (create ? items.filter({ hasText: `Créer « ${name} »` }) : items.getByText(name, { exact: true })).click();
+	await expect(input).toHaveValue(name);
+}
+
+// Picks an album already listened to, searched by its title or an artist
+async function pickAlbum(dialog: Locator, search: string, label: string) {
+	await dialog.getByRole("textbox", { name: "Album déjà écouté" }).fill(search);
+	await dialog.page().locator(".search-select-item", { hasText: label }).click();
+}
+
+// Picks the genre of this name, or creates it
+async function pickGenre(dialog: Locator, name: string, { create = false } = {}) {
+	const input = dialog.getByRole("textbox", { name: "Genre", exact: true });
+	await input.fill(name);
+	const items = dialog.page().locator(".search-select-item");
+	await (
+		create ? items.filter({ hasText: `Créer le genre « ${name} »` }) : items.getByText(name, { exact: true })
+	).click();
+	await expect(input).toHaveValue(name);
+}
+
+async function fillNewAlbum(
 	dialog: Locator,
-	values: { artist: string; album: string; duration: string; date: string },
+	values: { artist: string; title: string; duration: string; genre: string; create?: boolean; newGenre?: boolean },
 ) {
-	await dialog.locator('input[name="artist.0.value"]').fill(values.artist);
-	await dialog.getByRole("textbox", { name: "Album" }).fill(values.album);
-	await dialog.getByRole("spinbutton", { name: "Durée (min)" }).fill(values.duration);
-	await dialog.getByLabel("Date d'écoute").fill(values.date);
+	await dialog.getByRole("button", { name: "Nouvel album" }).click();
+	await pickArtist(dialog, 1, values.artist, { create: values.create });
+	await dialog.getByRole("textbox", { name: "Titre" }).fill(values.title);
+	await dialog.getByRole("spinbutton", { name: "Durée de l'album (min)" }).fill(values.duration);
+	await pickGenre(dialog, values.genre, { create: values.newGenre });
 }
 
 test.describe("Music - List", () => {
@@ -98,19 +125,22 @@ test.describe("Music - List", () => {
 		await expect(page.getByRole("button", { name: "Go to next" })).toBeDisabled();
 	});
 
-	test("add a listening", async ({ page }) => {
+	test("add a listening of a new album, its artists new or not", async ({ page }) => {
 		const dialog = await openAddModal(page);
-		await fillListening(dialog, {
+		await fillNewAlbum(dialog, {
 			artist: "Massive Attack",
-			album: "Mezzanine",
+			title: "Mezzanine",
 			duration: "63",
-			date: "2026-10-25",
+			genre: "Trip Hop",
+			create: true,
+			newGenre: true,
 		});
-		// Second artist
+		// Second artist: an existing entity
 		await dialog.getByRole("button", { name: "Ajouter un artiste" }).click();
-		await dialog.locator('input[name="artist.1.value"]').fill("Elizabeth Fraser");
-		await dialog.getByRole("textbox", { name: "Date (ou année) de release" }).fill("1998-04-20");
-		await dialog.getByRole("textbox", { name: "Genre" }).fill("Trip Hop");
+		await pickArtist(dialog, 2, "Radiohead");
+		await dialog.getByRole("textbox", { name: "Artiste 2 crédité·e comme" }).fill("Thom & co");
+		await dialog.getByRole("textbox", { name: "Date (ou année) de sortie" }).fill("1998-04-20");
+		await dialog.getByLabel("Date d'écoute").fill("2026-10-25");
 		await dialog.getByText("Ajouter un tag").click();
 		await dialog.locator('input[name="contextTags.0.value"]').fill("casque");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
@@ -120,7 +150,7 @@ test.describe("Music - List", () => {
 		await expect(listeningRows(page).first().locator("td")).toHaveText([
 			"1",
 			"dim. 25/10/26",
-			"Massive Attack • Elizabeth Fraser - Mezzanine",
+			"Massive Attack • Thom & co - Mezzanine",
 			"20/04/1998",
 			"1h 03min",
 			"Trip Hop",
@@ -129,50 +159,96 @@ test.describe("Music - List", () => {
 		]);
 	});
 
+	test("add a partial listening of an album already listened to", async ({ page }) => {
+		const dialog = await openAddModal(page);
+		await pickAlbum(dialog, "radiohead", "Radiohead - OK Computer");
+		await expect(dialog.locator(".album-summary")).toHaveText("1997 · 53min · Rock");
+		await dialog.getByLabel("Date d'écoute").fill("2026-10-26");
+		await dialog.getByRole("spinbutton", { name: "Durée écoutée (min)" }).fill("20");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+
+		await expect(dialog).not.toBeVisible();
+		const row = listeningRows(page).first();
+		await expect(row.locator("td").nth(2)).toHaveText(`${okComputer.artist} - ${okComputer.album}`);
+		await expect(row.locator("td").nth(4)).toHaveText("20min");
+		await expect(row.getByTitle("Écoute partielle")).toBeVisible();
+	});
+
 	test("the add form shows the missing fields", async ({ page }) => {
 		const dialog = await openAddModal(page);
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
-
-		await expect(dialog.getByText("L'artiste est obligatoire")).toBeVisible();
 		await expect(dialog.getByText("L'album est obligatoire")).toBeVisible();
+
+		await dialog.getByRole("button", { name: "Nouvel album" }).click();
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog.getByText("L'artiste est obligatoire")).toBeVisible();
+		await expect(dialog.getByText("Le titre est obligatoire")).toBeVisible();
+		await expect(dialog.getByText("La durée est obligatoire")).toBeVisible();
 		await expect(listeningRows(page)).toHaveCount(3);
 	});
 
 	test("cancel the add modal", async ({ page }) => {
 		const dialog = await openAddModal(page);
-		await fillListening(dialog, {
-			artist: "Massive Attack",
-			album: "Mezzanine",
-			duration: "63",
-			date: "2026-10-25",
-		});
+		await fillNewAlbum(dialog, { artist: "Radiohead", title: "Amnesiac", duration: "44", genre: "Rock" });
 		await dialog.getByRole("button", { name: "Annuler" }).click();
 		await expect(dialog).not.toBeVisible();
 		await expect(listeningRows(page)).toHaveCount(3);
 	});
 
-	test("paste the Navidrome data", async ({ page }) => {
+	test("paste the Navidrome data of a new album", async ({ page }) => {
 		const dialog = await openAddModal(page);
 		const paste = dialog.getByRole("textbox", { name: "Coller les données de Navidrome" });
 		await expect(paste).toBeFocused();
 		await paste.fill(
 			JSON.stringify({
 				listeningDate: "2026-10-26",
-				artist: "Portishead • Beth Gibbons",
+				artist: "Radiohead • Beth Gibbons",
 				album: "Dummy",
 				releaseDate: "1994",
-				genre: "Trip Hop",
+				genre: "rock",
 				duration: 49,
 			}),
 		);
-		await expect(dialog.locator('input[name="artist.0.value"]')).toHaveValue("Portishead");
-		await expect(dialog.locator('input[name="artist.1.value"]')).toHaveValue("Beth Gibbons");
-		await expect(dialog.getByRole("textbox", { name: "Album" })).toHaveValue("Dummy");
-		await expect(dialog.getByRole("spinbutton", { name: "Durée (min)" })).toHaveValue("49");
+		await expect(dialog.locator(".paste-notice")).toHaveText("Nouvel album");
+		// an existing entity is picked, an unknown name is left to search
+		await expect(dialog.getByRole("textbox", { name: "Artiste 1", exact: true })).toHaveValue("Radiohead");
+		await expect(dialog.getByRole("textbox", { name: "Artiste 2", exact: true })).toHaveAttribute(
+			"placeholder",
+			"Beth Gibbons",
+		);
+		await expect(dialog.getByRole("textbox", { name: "Titre" })).toHaveValue("Dummy");
+		await expect(dialog.getByRole("spinbutton", { name: "Durée de l'album (min)" })).toHaveValue("49");
+		// the genre of that name, case ignored
+		await expect(dialog.getByRole("textbox", { name: "Genre", exact: true })).toHaveValue("Rock");
+		// focused, the name to look for is typed in
+		await dialog.getByRole("textbox", { name: "Artiste 2", exact: true }).click();
+		await page.locator(".search-select-item", { hasText: "Créer « Beth Gibbons » (inconnu)" }).click();
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();
-		await expect(listeningRows(page).first()).toContainText("Portishead • Beth Gibbons - Dummy");
+		await expect(listeningRows(page).first()).toContainText("Radiohead • Beth Gibbons - Dummy");
+	});
+
+	test("paste the Navidrome data of an album already listened to", async ({ page }) => {
+		const dialog = await openAddModal(page);
+		await dialog.getByRole("textbox", { name: "Coller les données de Navidrome" }).fill(
+			JSON.stringify({
+				listeningDate: "2026-10-26",
+				artist: "Radiohead",
+				album: "OK Computer",
+				releaseDate: "1997",
+				genre: "Rock",
+				duration: 53,
+			}),
+		);
+		await expect(dialog.locator(".paste-notice")).toHaveText("Album déjà écouté");
+		await expect(dialog.getByRole("textbox", { name: "Album déjà écouté" })).toHaveValue("Radiohead - OK Computer");
+		// the whole album: no duration of its own
+		await expect(dialog.getByRole("spinbutton", { name: "Durée écoutée (min)" })).toHaveValue("");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+
+		await expect(dialog).not.toBeVisible();
+		await expect(listeningRows(page).first().locator("td").nth(4)).toHaveText("53min");
 	});
 
 	test("invalid Navidrome data is ignored", async ({ page }) => {
@@ -180,17 +256,17 @@ test.describe("Music - List", () => {
 		page.on("pageerror", (error) => errors.push(error.message));
 		const dialog = await openAddModal(page);
 		await dialog.getByRole("textbox", { name: "Coller les données de Navidrome" }).fill("not json");
-		await expect(dialog.getByRole("textbox", { name: "Album" })).toHaveValue("");
+		await expect(dialog.getByRole("textbox", { name: "Album déjà écouté" })).toHaveValue("");
 		expect(errors).toEqual([]);
 	});
 
-	test("edit a listening", async ({ page }) => {
+	test("edit a listening and its album", async ({ page }) => {
 		const dialog = await openEditModal(page, nevermind.album);
-		await expect(dialog.locator('input[name="artist.0.value"]')).toHaveValue(nevermind.artist);
-		await expect(dialog.getByRole("textbox", { name: "Album" })).toHaveValue(nevermind.album);
+		await expect(dialog.getByRole("textbox", { name: "Artiste 1", exact: true })).toHaveValue(nevermind.artist);
+		await expect(dialog.getByRole("textbox", { name: "Titre" })).toHaveValue(nevermind.album);
 
-		await dialog.getByRole("textbox", { name: "Album" }).fill("Nevermind (Deluxe)");
-		await dialog.getByRole("spinbutton", { name: "Durée (min)" }).fill("80");
+		await dialog.getByRole("textbox", { name: "Titre" }).fill("Nevermind (Deluxe)");
+		await dialog.getByRole("spinbutton", { name: "Durée de l'album (min)" }).fill("80");
 		await dialog.getByText("Ajouter un tag").click();
 		await dialog.locator('input[name="contextTags.0.value"]').fill("voiture");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
@@ -199,6 +275,23 @@ test.describe("Music - List", () => {
 		const row = listeningRow(page, "Nevermind (Deluxe)");
 		await expect(row.locator("td").nth(4)).toHaveText("1h 20min");
 		await expect(row.locator("td").nth(6)).toHaveText("voiture");
+	});
+
+	test("edit the artists of an album listened to twice: both listenings follow", async ({ page }) => {
+		const dialog = await openEditModal(page, okComputer.album);
+		await expect(dialog.getByText("Modifier l'album modifie ses 2 écoutes.")).toBeVisible();
+		await dialog.getByRole("button", { name: "Ajouter un artiste" }).click();
+		await pickArtist(dialog, 2, "Nirvana");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+
+		await expect(dialog).not.toBeVisible();
+		await expect(listeningRow(page, okComputer.album).locator("td").nth(2)).toHaveText(
+			"Radiohead • Nirvana - OK Computer",
+		);
+		await page.goto("/music/list/2026-09");
+		await expect(listeningRow(page, okComputer.album).locator("td").nth(2)).toHaveText(
+			"Radiohead • Nirvana - OK Computer",
+		);
 	});
 
 	test("remove the context tag of a listening", async ({ page }) => {
@@ -255,9 +348,10 @@ test.describe("Music - List", () => {
 		await search.fill("pulp");
 		await page.locator(".search .result-item").first().click();
 		const dialog = page.getByRole("dialog", { name: "Ajouter une écoute" });
-		await expect(dialog.locator('input[name="artist.0.value"]')).toHaveValue(pulpFiction.artist);
-		await expect(dialog.getByRole("textbox", { name: "Album" })).toHaveValue(pulpFiction.album);
-		await expect(dialog.getByRole("spinbutton", { name: "Durée (min)" })).toHaveValue("41");
+		await expect(dialog.getByRole("textbox", { name: "Album déjà écouté" })).toHaveValue(
+			`${pulpFiction.artist} - ${pulpFiction.album}`,
+		);
+		await expect(dialog.locator(".album-summary")).toHaveText("1994 · 41min · Soundtrack");
 		await dialog.getByLabel("Date d'écoute").fill("2026-10-26");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 

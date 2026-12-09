@@ -1,5 +1,5 @@
-import { MusicListeningSchema } from "@personal-tracker/shared/music";
 import { createFileRoute } from "@tanstack/react-router";
+import * as z from "zod";
 
 import AddListeningModalForm from "../../../modules/music/modals/AddListeningModalForm";
 import { withReturnToSchema } from "../../../router/search-params";
@@ -7,12 +7,13 @@ import { withReturnToSchema } from "../../../router/search-params";
 export const Route = createFileRoute("/music/stats/$year/add")({
 	staticData: { modal: true },
 	validateSearch: withReturnToSchema.extend({
-		copyObject: MusicListeningSchema.omit({ id: true }).optional(),
+		// listen again to an album (from the search)
+		albumId: z.uuid().optional(),
 	}),
 	component: RouteComponent,
 });
 
 function RouteComponent() {
-	const { returnTo, copyObject } = Route.useSearch();
-	return <AddListeningModalForm returnTo={returnTo} copyObject={copyObject} />;
+	const { returnTo, albumId } = Route.useSearch();
+	return <AddListeningModalForm returnTo={returnTo} albumId={albumId} />;
 }

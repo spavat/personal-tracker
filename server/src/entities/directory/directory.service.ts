@@ -8,6 +8,7 @@ import { BookRepository } from "../../book/book.repository.js";
 import { BroadcastRepository } from "../../broadcast/broadcast.repository.js";
 import { ComicRepository } from "../../comic/comic.repository.js";
 import { NotFoundError } from "../../common/errors.js";
+import { MusicRepository } from "../../music/music.repository.js";
 import { ArtistsRepository } from "../../show/artists/artists.repository.js";
 import { EntitiesRepository } from "../entities.repository.js";
 import { PortraitStorage } from "../portrait.storage.js";
@@ -23,6 +24,7 @@ export class DirectoryService {
 		private readonly books: BookRepository,
 		private readonly broadcast: BroadcastRepository,
 		private readonly comics: ComicRepository,
+		private readonly music: MusicRepository,
 		private readonly portraits: PortraitStorage,
 	) {}
 
@@ -50,8 +52,8 @@ export class DirectoryService {
 	}
 
 	// The main entity gets every credit and link of the secondary one, its external ids, sort name, real name and portrait where
-	// it has none; the secondary is deleted. 404 for an unknown entity. A book or broadcast contributor credit, or a
-	// show creative credit, the main entity already has is dropped; the show roles and model roles are all moved (two
+	// it has none; the secondary is deleted. 404 for an unknown entity. A book or broadcast contributor credit, a show
+	// creative credit or an album credit the main entity already has is dropped; the show roles and model roles are all moved (two
 	// roles of one entity on the same performance or model are two different roles).
 	async merge({ keepId, removeId }: EntityMergeBody) {
 		this.logger.log("merge");
@@ -64,6 +66,7 @@ export class DirectoryService {
 			await this.books.moveEntityCredits(tx, removeId, keepId);
 			await this.broadcast.moveEntityCredits(tx, removeId, keepId);
 			await this.comics.moveEntityCredits(tx, removeId, keepId);
+			await this.music.moveEntityCredits(tx, removeId, keepId);
 			await this.entities.absorb(tx, keep, remove);
 		});
 		// the main entity kept its own portrait: the secondary's is left over
@@ -84,12 +87,13 @@ export class DirectoryService {
 
 	// entityId: the entities are only this one (the credits are then only read for it)
 	private async withCounts(entities: EntityFields[], entityId?: string) {
-		const [show, books, comics, { programs, episodes }] = await Promise.all([
+		const [show, books, comics, { programs, episodes }, albums] = await Promise.all([
 			this.artists.countEntityCredits(entityId),
 			this.books.findEntityBookIds(entityId),
 			this.comics.findEntityWorkIds(entityId),
 			this.broadcast.findEntityCreditIds(entityId),
+			this.music.findEntityAlbumIds(entityId),
 		]);
-		return toDirectoryItems(entities, { show, books, comics, programs, episodes });
+		return toDirectoryItems(entities, { show, books, comics, programs, episodes, albums });
 	}
 }

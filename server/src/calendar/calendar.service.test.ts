@@ -40,7 +40,8 @@ describe("CalendarService.period", () => {
 
 	it("folds music duration and game plays into one per-date entry", async () => {
 		const f = fakes();
-		f.music.findAll.mockResolvedValue([{ listeningDate: "2024-05-01", duration: 30 }]);
+		// a partial listening: its own duration, not the album's
+		f.music.findAll.mockResolvedValue([{ date: "2024-05-01", duration: 30, album: { duration: 45 } }]);
 		f.game.findPlaysInRange.mockResolvedValue([{ id: "g1", plays: [{ date: "2024-05-01", duration: 60 }] }]);
 
 		expect(await build(f).period({ from: "2024-05-01", to: "2024-05-31" })).toEqual([

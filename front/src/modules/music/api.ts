@@ -1,5 +1,16 @@
+import type { Entity } from "@personal-tracker/shared/entity";
+
 import {
+	type AlbumDetails,
+	type CreateListeningBody,
+	type EntityAlbum,
 	ListResponseSchema,
+	type MusicAlbum,
+	type MusicGenre,
+	type MusicListening,
+	type SaveAlbumBody,
+	type SaveGenreBody,
+	type SaveListeningBody,
 	MusicGenresResponse,
 	DeleteParamsRequest,
 	DeleteGenreParamsRequestSchema,
@@ -30,12 +41,38 @@ export const listeningHistory: MonthQueryConfig<Awaited<ReturnType<typeof getYea
 	queryFn: getYearOfMusic,
 };
 
-export async function searchMusic(search: string) {
-	return fetchJson(withQuery(`${API_BASE_URL}/music/search`, { search }));
+// The albums whose title or one of its artists matches, most recently listened first
+export async function searchAlbums(search: string) {
+	return fetchJson<MusicAlbum[]>(withQuery(`${API_BASE_URL}/music/albums`, { search }));
 }
+export const albumsSearchQuery = (search: string) =>
+	queryOptions({
+		queryKey: ["music", "albums", "search", search],
+		queryFn: () => searchAlbums(search),
+	});
+
+export const albumQuery = (id: string) =>
+	queryOptions({
+		queryKey: ["music", "albums", id],
+		queryFn: () => fetchJson<AlbumDetails>(`${API_BASE_URL}/music/albums/${id}`),
+	});
+
+// The albums an entity is an artist of (its page)
+export const entityAlbumsQuery = (entityId: string) =>
+	queryOptions({
+		queryKey: ["music", "entities", entityId],
+		queryFn: () => fetchJson<EntityAlbum[]>(`${API_BASE_URL}/music/entities/${entityId}`),
+	});
+
+// Every entity, whatever its kind: an album's artist can be a person, a group, an organization, a work…
+export const artistsQuery = () =>
+	queryOptions({
+		queryKey: ["entities", "all"],
+		queryFn: () => fetchJson<Entity[]>(`${API_BASE_URL}/entities`),
+	});
 
 async function getListeningDetails(id: string) {
-	return fetchJson(`${API_BASE_URL}/music/listenings/${id}`);
+	return fetchJson<MusicListening>(`${API_BASE_URL}/music/listenings/${id}`);
 }
 export const listeningDetailsQuery = (id: string) =>
 	queryOptions({
@@ -74,20 +111,28 @@ export async function getReport(from: string, to: string) {
 	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/music/reports`, { from, to }));
 }
 
-export async function save({ id, ...data }: any) {
-	return saveJson(`${API_BASE_URL}/music/listenings`, id, data);
+export async function createListening(body: CreateListeningBody) {
+	return sendJson(`${API_BASE_URL}/music/listenings`, "POST", body);
+}
+
+export async function updateListening(id: string, body: SaveListeningBody) {
+	return sendJson(`${API_BASE_URL}/music/listenings/${id}`, "PUT", body);
+}
+
+export async function updateAlbum(id: string, body: SaveAlbumBody) {
+	return sendJson(`${API_BASE_URL}/music/albums/${id}`, "PUT", body);
 }
 
 export async function deleteItem(data: DeleteParamsRequest) {
 	return sendJson(`${API_BASE_URL}/music/listenings/${data.id}`, "DELETE");
 }
 
-export async function saveGenre(data: any) {
-	const sentData = SaveGenreRequestSchema.parse(data);
-	return saveJson(`${API_BASE_URL}/music/genres`, data.id, sentData);
+// A new genre when no id is given
+export async function saveGenre({ id, ...data }: SaveGenreBody & { id?: string }) {
+	return saveJson<MusicGenre>(`${API_BASE_URL}/music/genres`, id, SaveGenreRequestSchema.parse(data));
 }
 
-export async function deleteGenre(data: any) {
+export async function deleteGenre(data: { id: string }) {
 	const { id } = DeleteGenreParamsRequestSchema.parse(data);
 	return sendJson(`${API_BASE_URL}/music/genres/${id}`, "DELETE");
 }

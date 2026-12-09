@@ -1,17 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mapSubGenres } from "./genre.entity.js";
 import { getDaysBetween, getDaysForAverageCount, sortByDuration, sortByKey } from "./music.entity.js";
-
-describe("mapSubGenres", () => {
-	it("maps every sub-genre to its main genre", () => {
-		const groups = [
-			{ id: "g1", name: "Rock", genres: ["prog", "metal"] },
-			{ id: "g2", name: "Jazz", genres: ["bebop"] },
-		];
-		expect(mapSubGenres(groups)).toEqual({ prog: "Rock", metal: "Rock", bebop: "Jazz" });
-	});
-});
 
 describe("getDaysBetween", () => {
 	it("is inclusive of both ends", () => {

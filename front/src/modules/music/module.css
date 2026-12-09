@@ -1,6 +1,32 @@
 @layer modules {
 	.music {
 		/**
+		* ALBUM FORM: the artist picker takes the room left by its kind and its printed name
+		*/
+		.artist-row input.credited-as {
+			width: 9em;
+		}
+		.album-summary,
+		.album-shared {
+			margin: 6px 0 0;
+		}
+		.paste-notice {
+			font-weight: bold;
+		}
+
+		/**
+		* GENRES: a tree, each genre without parent followed by its children, indented
+		*/
+		.list.genres {
+			.genre-root .cell-text {
+				font-weight: bold;
+			}
+			.genre-child .cell-text {
+				padding-left: 2em;
+			}
+		}
+
+		/**
 		* MUSIC LIST
 		*/
 		.list.listenings th {

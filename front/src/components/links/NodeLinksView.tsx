@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { nodeLinksQuery } from "./link-api";
 
 // A node, leading to its page when it has one: an episode to its details over its program's page, an edition to its
-// book's page, a work nowhere (no page)
+// book's page, an album to its details over the music list of the current month, a work nowhere (no page)
 function NodeName({ node }: { node: NodeRef }) {
 	const { id, label, parentId } = node;
 	switch (node.type) {
@@ -68,6 +68,18 @@ function NodeName({ node }: { node: NodeRef }) {
 					{label}
 				</Link>
 			);
+		case "album": {
+			const period = Temporal.Now.plainDateISO().toPlainYearMonth().toString();
+			return (
+				<Link
+					to="/music/list/$period/album/$albumId"
+					params={{ period, albumId: id }}
+					search={{ returnTo: `/music/list/${period}` }}
+				>
+					{label}
+				</Link>
+			);
+		}
 		default:
 			return <>{label}</>;
 	}

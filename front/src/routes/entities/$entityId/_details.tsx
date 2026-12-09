@@ -6,6 +6,7 @@ import { entityBroadcastQuery } from "../../../modules/broadcast/api";
 import { entityDetailsQuery } from "../../../modules/entities/api";
 import { GROUP_BY_SPECTACLE_KEY } from "../../../modules/entities/constants";
 import EntityDetails from "../../../modules/entities/pages/EntityDetails";
+import { entityAlbumsQuery } from "../../../modules/music/api";
 import { artistDetailsQuery } from "../../../modules/show/api";
 
 export const Route = createFileRoute("/entities/$entityId/_details")({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/entities/$entityId/_details")({
 			entity.book.books > 0 && queryClient.query({ ...entityBooksQuery(entityId), staleTime: "static" }),
 			entity.program.programs + entity.episode.episodes > 0 &&
 				queryClient.query({ ...entityBroadcastQuery(entityId), staleTime: "static" }),
+			entity.music.albums > 0 && queryClient.query({ ...entityAlbumsQuery(entityId), staleTime: "static" }),
 		]);
 	},
 	component: RouteComponent,

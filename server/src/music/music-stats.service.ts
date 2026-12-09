@@ -1,10 +1,7 @@
-import type { GetReportResponse, StatsResponse } from "@personal-tracker/shared/music";
-
 import { Injectable, Logger } from "@nestjs/common";
+import { type GetReportResponse, listeningDuration, type StatsResponse } from "@personal-tracker/shared/music";
 
 import { getMonthsBetween } from "../common/date.utils.js";
-import { mapSubGenres } from "./genre.entity.js";
-import { GenresRepository } from "./genres.repository.js";
 import { getDaysBetween, getDaysForAverageCount, sortByDuration, sortByKey, StatsDuration } from "./music.entity.js";
 import { MusicRepository } from "./music.repository.js";
 
@@ -21,10 +18,7 @@ interface GenreItem {
 @Injectable()
 export class MusicStatsService {
 	private readonly logger = new Logger(MusicStatsService.name);
-	constructor(
-		private readonly musicRepo: MusicRepository,
-		private readonly genresRepo: GenresRepository,
-	) {}
+	constructor(private readonly musicRepo: MusicRepository) {}
 
 	async stats({ from, to }: { from: string; to: string }): Promise<StatsResponse> {
 		this.logger.log("stats");
@@ -32,7 +26,6 @@ export class MusicStatsService {
 
 		// Data queries
 		const listeningsData = await this.musicRepo.findAll({ from, to });
-		const mapGenres = mapSubGenres(await this.genresRepo.findAll());
 
 		// Pre-process (Initialisation)
 		const monthsDistribution: Record<string, StatsDuration> = {};
@@ -51,39 +44,42 @@ export class MusicStatsService {
 
 		// Process listenings
 		for (const item of listeningsData) {
+			const duration = listeningDuration(item);
 			// Month distribution
-			const monthKey = item.listeningDate.substring(0, 7);
-			monthsDistribution[monthKey].duration += item.duration;
+			const monthKey = item.date.substring(0, 7);
+			monthsDistribution[monthKey].duration += duration;
 
 			// Genres
-			const genre = mapGenres[item.genre] ?? item.genre;
+			// a genre counts under its parent
+			const genre = item.album.genreGroup;
 			if (!genresDistribution[genre]) {
 				genresDistribution[genre] = { name: genre, key: genre, duration: 0, details: {} };
 			}
-			genresDistribution[genre].duration += item.duration;
-			for (const artist of item.artist) {
-				const lowerArtist = artist.toLocaleLowerCase();
-				if (!genresDistribution[genre].details[lowerArtist]) {
-					genresDistribution[genre].details[lowerArtist] = {
-						key: lowerArtist,
-						name: artist,
+			genresDistribution[genre].duration += duration;
+			// an artist is an entity, whatever the name printed on the album
+			for (const artist of item.album.artists) {
+				const artistKey = artist.entityId;
+				if (!genresDistribution[genre].details[artistKey]) {
+					genresDistribution[genre].details[artistKey] = {
+						key: artistKey,
+						name: artist.name,
 						duration: 0,
 						count: 0,
 					};
 				}
-				genresDistribution[genre].details[lowerArtist].duration += item.duration;
-				genresDistribution[genre].details[lowerArtist].count += 1;
+				genresDistribution[genre].details[artistKey].duration += duration;
+				genresDistribution[genre].details[artistKey].count += 1;
 			}
 
 			// Release Year
-			const yearKey = item.releaseDate.substring(0, 4) || "XXXX";
+			const yearKey = item.album.releaseDate?.substring(0, 4) || "XXXX";
 			if (!releaseYearsDistribution[yearKey]) {
 				releaseYearsDistribution[yearKey] = { name: yearKey, key: yearKey, duration: 0, details: {} };
 			}
-			releaseYearsDistribution[yearKey].duration += item.duration;
+			releaseYearsDistribution[yearKey].duration += duration;
 
 			// Stats
-			stats.totalDuration += item.duration;
+			stats.totalDuration += duration;
 			stats.nbListenings += 1;
 		}
 
@@ -121,11 +117,11 @@ export class MusicStatsService {
 		}
 
 		for (const listening of listeningsData) {
-			if (typeof dayDistribution[listening.listeningDate] === "undefined") {
-				this.logger.error(`Ignoring listening ${listening.listeningDate}, period ${from} - ${to}`);
+			if (typeof dayDistribution[listening.date] === "undefined") {
+				this.logger.error(`Ignoring listening ${listening.date}, period ${from} - ${to}`);
 				continue;
 			}
-			dayDistribution[listening.listeningDate] += listening.duration;
+			dayDistribution[listening.date] += listeningDuration(listening);
 		}
 
 		return Object.entries(dayDistribution)
@@ -136,7 +132,6 @@ export class MusicStatsService {
 	async report({ from, to }: { from: string; to: string }): Promise<GetReportResponse> {
 		this.logger.log("report");
 		const listenings = await this.musicRepo.findAll({ from, to });
-		const mapGenres = mapSubGenres(await this.genresRepo.findAll());
 
 		const allDates = new Set<string>();
 		const genresDistribution: Record<string, GenreItem> = {};
@@ -145,33 +140,36 @@ export class MusicStatsService {
 		let totalDuration = 0;
 		const daysCount = getDaysForAverageCount(from, to);
 		for (const listening of listenings) {
+			const duration = listeningDuration(listening);
 			totalListenings += 1;
-			totalDuration += listening.duration;
-			allDates.add(listening.listeningDate);
+			totalDuration += duration;
+			allDates.add(listening.date);
 
 			// Genre
-			const genre = mapGenres[listening.genre] ?? listening.genre;
+			// a genre counts under its parent
+			const genre = listening.album.genreGroup;
 			const genreKey = genre.toLocaleLowerCase();
 			if (!genresDistribution[genreKey]) {
 				genresDistribution[genreKey] = { name: genre, duration: 0, artists: {} };
 			}
-			genresDistribution[genreKey].duration += listening.duration;
+			genresDistribution[genreKey].duration += duration;
 
-			for (const artist of listening.artist) {
-				const artistKey = artist.toLowerCase();
-				if (!listening.compilation) {
+			// an artist is an entity, whatever the name printed on the album
+			for (const artist of listening.album.artists) {
+				const artistKey = artist.entityId;
+				if (!listening.album.compilation) {
 					// Artist
 					if (!artistDistribution[artistKey]) {
-						artistDistribution[artistKey] = { name: artist, duration: 0 };
+						artistDistribution[artistKey] = { name: artist.name, duration: 0 };
 					}
-					artistDistribution[artistKey].duration += listening.duration;
+					artistDistribution[artistKey].duration += duration;
 				}
 
 				// Genre -> Artist
 				if (!genresDistribution[genreKey].artists[artistKey]) {
-					genresDistribution[genreKey].artists[artistKey] = { name: artist, duration: 0 };
+					genresDistribution[genreKey].artists[artistKey] = { name: artist.name, duration: 0 };
 				}
-				genresDistribution[genreKey].artists[artistKey].duration += listening.duration;
+				genresDistribution[genreKey].artists[artistKey].duration += duration;
 			}
 		}
 

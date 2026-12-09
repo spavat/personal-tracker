@@ -1,4 +1,5 @@
-import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { listeningDuration } from "@personal-tracker/shared/music";
+import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
 import ContextTagBadge from "../../../components/display/ContextTagBadge";
 import DayDate from "../../../components/display/DayDate";
@@ -8,6 +9,7 @@ import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useMonthChanger } from "../../../hooks/use-month-changer";
 import { formatFullDate, formatMonth, getDurationString } from "../../../utils";
 import { listeningHistory } from "../api";
+import AlbumArtistLinks from "../components/AlbumArtistLinks";
 
 export default function ListeningList({ period }: { period: string }) {
 	const navigate = useNavigate();
@@ -62,29 +64,43 @@ export default function ListeningList({ period }: { period: string }) {
 					)}
 					{listenings.map((listening, i) => {
 						let date = "????";
-						if (listening.releaseDate) {
-							date =
-								listening.releaseDate.length === 4
-									? listening.releaseDate
-									: formatFullDate(listening.releaseDate);
+						const { releaseDate } = listening.album;
+						if (releaseDate) {
+							date = releaseDate.length === 4 ? releaseDate : formatFullDate(releaseDate);
 						}
 						return (
 							<tr key={listening.id}>
 								<td className="cell-index">{i + 1}</td>
 								<td className="cell-date" data-label="Date d'écoute">
-									<DayDate date={listening.listeningDate} />
+									<DayDate date={listening.date} />
 								</td>
 								<td className="cell-text">
-									{listening.artist.join(" • ")} - {listening.album}
+									<AlbumArtistLinks album={listening.album} /> -{" "}
+									<Link
+										to="/music/list/$period/album/$albumId"
+										params={{ period, albumId: listening.album.id }}
+										search={{ returnTo: location.pathname }}
+										replace
+										resetScroll={false}
+										mask={{ to: "/music/list/$period", params: { period } }}
+									>
+										{listening.album.title}
+									</Link>
 								</td>
 								<td className="cell-date" data-label="Date de sortie">
 									{date}
 								</td>
 								<td className="cell-duration" data-label="Durée">
-									{getDurationString(listening.duration)}
+									{getDurationString(listeningDuration(listening))}
+									{listening.duration !== null && (
+										<span className="partial" title="Écoute partielle">
+											{" "}
+											<i className="fa-solid fa-circle-half-stroke"></i>
+										</span>
+									)}
 								</td>
 								<td className="cell-text" data-label="Genre">
-									{listening.genre}
+									{listening.album.genre}
 								</td>
 								<td className="cell-text" data-label="Contexte tag">
 									{listening.contextTags?.map((contextTag) => (

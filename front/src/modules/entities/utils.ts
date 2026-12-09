@@ -37,6 +37,13 @@ const CREDIT_COUNTS = [
 		many: "épisodes",
 		count: (e: EntityDirectoryItem) => e.episode.episodes,
 	},
+	{
+		field: "albums",
+		icon: "fa-compact-disc",
+		one: "album",
+		many: "albums",
+		count: (e: EntityDirectoryItem) => e.music.albums,
+	},
 ] as const;
 
 // What the entity is credited for, module by module: only the counts above 0
@@ -87,5 +94,9 @@ export const ROLE_FILTER_GROUPS: Array<{ label: string; roles: RoleFilter[] }> =
 			{ value: "guest", label: "Invité·e", test: (e) => e.episode.guest > 0 },
 			{ value: "interviewee", label: "Interviewé·e", test: (e) => e.episode.interviewee > 0 },
 		],
+	},
+	{
+		label: "Musique",
+		roles: [{ value: "music-artist", label: "Artiste", test: (e) => e.music.albums > 0 }],
 	},
 ];

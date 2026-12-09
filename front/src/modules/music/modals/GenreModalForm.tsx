@@ -1,7 +1,6 @@
-import { MusicGenre } from "@personal-tracker/shared/music";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { SubmitHandler, useFieldArray, useForm } from "react-hook-form";
+import { SubmitHandler, useForm } from "react-hook-form";
 
 import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
@@ -10,45 +9,39 @@ import { genresQuery, saveGenre } from "../api";
 
 type GenreFormInputs = {
 	name: string;
-	genres: Array<{ value: string }>;
+	// "" = no parent
+	parentId: string;
 };
 
-const defaultValues: GenreFormInputs = {
-	name: "",
-	genres: [{ value: "" }],
-};
+const defaultValues: GenreFormInputs = { name: "", parentId: "" };
 
+// A genre and its parent genre (its group in the stats): two levels, a parent has no parent
 export default function GenreModalForm({ id, returnTo }: { id?: string; returnTo: string }) {
 	const isEdit = Boolean(id);
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 
-	const musicGenres = useOptionalSuspenseQuery(isEdit ? genresQuery() : undefined);
-	const musicGenre = musicGenres?.find((g) => g.id === id);
+	const loadedGenres = useOptionalSuspenseQuery(isEdit ? genresQuery() : undefined);
+	const { data: genres = loadedGenres ?? [] } = useQuery(genresQuery());
+	const genre = genres.find((g) => g.id === id);
+	// a genre with children stays a parent
+	const hasChildren = genres.some(({ parentId }) => parentId === id);
+	const parents = genres.filter((g) => !g.parentId && g.id !== id);
 
 	const {
-		control,
 		register,
 		handleSubmit,
 		reset,
 		formState: { errors },
 	} = useForm<GenreFormInputs>({
 		// data is loaded before the modal opens: applied once, never overwritten by a background refetch
-		defaultValues: musicGenre
-			? {
-					name: musicGenre.name,
-					genres: musicGenre.genres.map((genre) => ({ value: genre })),
-				}
-			: defaultValues,
+		defaultValues: genre ? { name: genre.name, parentId: genre.parentId ?? "" } : defaultValues,
 	});
-
-	const { fields, append, remove } = useFieldArray({ control, name: "genres" });
 
 	const saveMutation = useMutation({
 		mutationFn: saveGenre,
 		onSuccess: () => {
-			reset(defaultValues);
-			queryClient.invalidateQueries({ queryKey: ["music", "genres"] });
+			queryClient.invalidateQueries({ queryKey: ["music"] });
 			closeModal();
 		},
 	});
@@ -58,20 +51,14 @@ export default function GenreModalForm({ id, returnTo }: { id?: string; returnTo
 		navigate({ to: returnTo, replace: true, resetScroll: false });
 	}
 
-	const onSubmit: SubmitHandler<GenreFormInputs> = (data) => {
-		const payload: Partial<MusicGenre> = {
-			...(id ? { id } : {}),
-			name: data.name,
-			genres: data.genres.flatMap((genre) => (genre.value ? [genre.value] : [])),
-		};
-		saveMutation.mutate(payload);
-	};
+	const onSubmit: SubmitHandler<GenreFormInputs> = ({ name, parentId }) =>
+		saveMutation.mutate({ id, name, parentId: parentId || null });
 
 	return (
 		<form onSubmit={handleSubmit(onSubmit)}>
 			<Modal className="modal form dialog-medium" isOpen={true} onClose={closeModal} hasCloseBtn={true}>
 				<div className="dialog-header">
-					<h2 id="dialog-title">{isEdit ? "Modifier le genre principal" : "Ajouter un genre principal"}</h2>
+					<h2 id="dialog-title">{isEdit ? "Modifier le genre" : "Ajouter un genre"}</h2>
 				</div>
 
 				<div className="dialog-body">
@@ -83,27 +70,20 @@ export default function GenreModalForm({ id, returnTo }: { id?: string; returnTo
 						</label>
 
 						<label className="form-field full-width">
-							<span>Genres</span>
-							{fields.map((field, index) => (
-								<div key={field.id} className="full-fields-row">
-									<input
-										type="text"
-										autoComplete="off"
-										{...register(`genres.${index}.value` as const)}
-										className="flex"
-									/>
-									{(index !== 0 || fields.length > 1) && (
-										<button type="button" onClick={() => remove(index)} title="Supprimer">
-											<i className="fa-regular fa-trash-can"></i>
-										</button>
-									)}
-									{index === fields.length - 1 && (
-										<button type="button" onClick={() => append({ value: "" })} title="Ajouter">
-											<i className="fa-regular fa-plus"></i>
-										</button>
-									)}
-								</div>
-							))}
+							<span>Genre parent</span>
+							<select {...register("parentId")} disabled={hasChildren}>
+								<option value="">Aucun</option>
+								{parents.map((parent) => (
+									<option key={parent.id} value={parent.id}>
+										{parent.name}
+									</option>
+								))}
+							</select>
+							{hasChildren && (
+								<span className="smalltext">
+									Ce genre a des sous-genres : il reste un genre parent.
+								</span>
+							)}
 						</label>
 					</div>
 				</div>

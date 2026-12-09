@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NotFoundError } from "../common/errors.js";
+import { BadRequestError, NotFoundError } from "../common/errors.js";
 import { GenresRepository } from "./genres.repository.js";
 import { GenresService } from "./genres.service.js";
 import { MusicStatsService } from "./music-stats.service.js";
@@ -10,14 +10,21 @@ import { MusicService } from "./music.service.js";
 
 const musicRepo = {
 	findAll: vi.fn(),
-	searchListenings: vi.fn(),
 	findById: vi.fn(),
 	create: vi.fn(),
 	update: vi.fn(),
 	delete: vi.fn(),
+	searchAlbums: vi.fn(),
+	findAlbum: vi.fn(),
+	updateAlbum: vi.fn(),
+	countEntities: vi.fn(),
+	genreExists: vi.fn(),
 };
 const genresRepo = {
 	findAll: vi.fn(),
+	findById: vi.fn(),
+	findByName: vi.fn(),
+	hasChildren: vi.fn(),
 	create: vi.fn(),
 	update: vi.fn(),
 	delete: vi.fn(),
@@ -46,59 +53,197 @@ beforeEach(async () => {
 });
 
 describe("GenresService", () => {
+	const ROCK = { id: "g1", name: "Rock", parentId: null, albumsCount: 0 };
+
 	it("list delegates to findAll", () => {
 		genres.list();
 		expect(genresRepo.findAll).toHaveBeenCalled();
 	});
-	it("create forwards the group", () => {
-		genres.create({ name: "Rock", genres: ["prog"] });
-		expect(genresRepo.create).toHaveBeenCalledWith({ name: "Rock", genres: ["prog"] });
+
+	it("create a genre without parent, or under a parent genre", async () => {
+		await genres.create({ name: "Jazz", parentId: null });
+		expect(genresRepo.create).toHaveBeenCalledWith({ name: "Jazz", parentId: null });
+
+		genresRepo.findById.mockResolvedValue(ROCK);
+		await genres.create({ name: "Grunge", parentId: "g1" });
+		expect(genresRepo.create).toHaveBeenCalledWith({ name: "Grunge", parentId: "g1" });
 	});
-	it("update updates an existing genre", async () => {
-		genresRepo.update.mockResolvedValue({ id: "g1" });
-		await genres.update("g1", { name: "Metal", genres: [] });
-		expect(genresRepo.update).toHaveBeenCalledWith("g1", { name: "Metal", genres: [] });
+
+	it("refuses a name already taken (case ignored, the genre itself excepted)", async () => {
+		genresRepo.findByName.mockResolvedValue({ id: "g2" });
+		await expect(genres.create({ name: "rock", parentId: null })).rejects.toMatchObject({
+			code: "genre.name_taken",
+		});
+		genresRepo.findById.mockResolvedValue(ROCK);
+		await expect(genres.update("g1", { name: "rock", parentId: null })).rejects.toMatchObject({
+			code: "genre.name_taken",
+		});
+		expect(genresRepo.findByName).toHaveBeenLastCalledWith("rock", "g1");
 		expect(genresRepo.create).not.toHaveBeenCalled();
 	});
-	it("delete forwards the id", () => {
+
+	it("refuses an unknown parent, a genre as its own parent and a third level", async () => {
+		await expect(genres.create({ name: "Grunge", parentId: "g9" })).rejects.toMatchObject({
+			code: "invalid_reference",
+			params: { resource: "genre" },
+		});
+
+		genresRepo.findById.mockResolvedValue(ROCK);
+		await expect(genres.update("g1", { name: "Rock", parentId: "g1" })).rejects.toMatchObject({ code: "cycle" });
+
+		// under a genre that has a parent
+		genresRepo.findById.mockResolvedValue({ ...ROCK, id: "g2", parentId: "g3" });
+		await expect(genres.create({ name: "Grunge", parentId: "g2" })).rejects.toMatchObject({
+			code: "genre.nested",
+		});
+
+		// a parent genre (it has children) given a parent
+		genresRepo.findById.mockResolvedValue(ROCK);
+		genresRepo.hasChildren.mockResolvedValue(true);
+		await expect(genres.update("g2", { name: "Metal", parentId: "g1" })).rejects.toMatchObject({
+			code: "genre.nested",
+		});
+		expect(genresRepo.create).not.toHaveBeenCalled();
+		expect(genresRepo.update).not.toHaveBeenCalled();
+	});
+
+	it("update rejects an unknown genre", async () => {
+		await expect(genres.update("g1", { name: "Rock", parentId: null })).rejects.toBeInstanceOf(NotFoundError);
+	});
+
+	it("delete refuses a genre albums are classified in, deletes another one", async () => {
+		genresRepo.findById.mockResolvedValue({ ...ROCK, albumsCount: 3 });
+		await expect(genres.delete("g1")).rejects.toMatchObject({
+			code: "has_dependents",
+			params: { resource: "genre", dependent: "albums", count: 3 },
+		});
+		expect(genresRepo.delete).not.toHaveBeenCalled();
+
+		genresRepo.findById.mockResolvedValue(ROCK);
 		genresRepo.delete.mockResolvedValue(true);
-		genres.delete("g1");
+		await genres.delete("g1");
 		expect(genresRepo.delete).toHaveBeenCalledWith("g1");
 	});
 });
 
 describe("MusicService", () => {
-	it("list / search delegate to the repository", () => {
+	const LISTENING = { date: "2024-06-01", duration: null, contextTags: [] };
+	const ALBUM = {
+		title: "X",
+		releaseDate: null,
+		duration: 40,
+		genreId: "g1",
+		compilation: false,
+		artists: [{ entityId: "e1", creditedAs: null }],
+	};
+
+	it("list / searchAlbums delegate to the repository", () => {
 		music.list({ from: "2024-01-01", to: "2024-12-31" });
-		music.search("rush");
+		music.searchAlbums("rush");
 		expect(musicRepo.findAll).toHaveBeenCalledWith({ from: "2024-01-01", to: "2024-12-31" });
-		expect(musicRepo.searchListenings).toHaveBeenCalledWith("rush");
+		expect(musicRepo.searchAlbums).toHaveBeenCalledWith("rush");
 	});
 
 	it("get rejects with NotFoundError for an unknown listening", async () => {
-		musicRepo.findById.mockResolvedValue(null);
+		musicRepo.findById.mockResolvedValue(undefined);
 		await expect(music.get("l1")).rejects.toBeInstanceOf(NotFoundError);
 		expect(musicRepo.findById).toHaveBeenCalledWith("l1");
 	});
 
-	it("update rejects with NotFoundError for an unknown listening", async () => {
-		musicRepo.update.mockResolvedValue(undefined);
-		await expect(music.update("l1", { album: "X" } as never)).rejects.toBeInstanceOf(NotFoundError);
-		expect(musicRepo.update).toHaveBeenCalledWith("l1", { album: "X" });
+	it("create a listening of an album already listened to", async () => {
+		musicRepo.create.mockResolvedValue({ id: "l1" });
+		await music.create({ ...LISTENING, albumId: "a1" });
+		expect(musicRepo.create).toHaveBeenCalledWith(LISTENING, { albumId: "a1" });
+		expect(musicRepo.countEntities).not.toHaveBeenCalled();
+	});
+
+	it("create rejects an unknown album", async () => {
+		musicRepo.create.mockResolvedValue(undefined);
+		await expect(music.create({ ...LISTENING, albumId: "a1" })).rejects.toBeInstanceOf(BadRequestError);
+	});
+
+	it("create a listening of a new album, its artists and genre existing", async () => {
+		musicRepo.countEntities.mockResolvedValue(1);
+		musicRepo.genreExists.mockResolvedValue(true);
+		musicRepo.create.mockResolvedValue({ id: "l1" });
+		await music.create({ ...LISTENING, album: ALBUM });
+		expect(musicRepo.countEntities).toHaveBeenCalledWith(["e1"]);
+		expect(musicRepo.create).toHaveBeenCalledWith(LISTENING, { album: ALBUM });
+	});
+
+	it("create / updateAlbum reject an unknown artist entity", async () => {
+		musicRepo.countEntities.mockResolvedValue(0);
+		await expect(music.create({ ...LISTENING, album: ALBUM })).rejects.toBeInstanceOf(BadRequestError);
+		await expect(music.updateAlbum("a1", ALBUM)).rejects.toBeInstanceOf(BadRequestError);
 		expect(musicRepo.create).not.toHaveBeenCalled();
+		expect(musicRepo.updateAlbum).not.toHaveBeenCalled();
 	});
 
-	it("create forwards the listening and its album's fields", () => {
-		music.create({ album: "X" } as never);
-		expect(musicRepo.create).toHaveBeenCalledWith({ album: "X" });
+	it("create / updateAlbum reject an unknown genre", async () => {
+		musicRepo.countEntities.mockResolvedValue(1);
+		musicRepo.genreExists.mockResolvedValue(false);
+		await expect(music.create({ ...LISTENING, album: ALBUM })).rejects.toMatchObject({
+			code: "invalid_reference",
+			params: { resource: "genre" },
+		});
+		await expect(music.updateAlbum("a1", ALBUM)).rejects.toBeInstanceOf(BadRequestError);
+		expect(musicRepo.updateAlbum).not.toHaveBeenCalled();
 	});
 
-	it("delete forwards the id", () => {
+	it("update / getAlbum / updateAlbum reject with NotFoundError for an unknown id", async () => {
+		musicRepo.countEntities.mockResolvedValue(1);
+		musicRepo.genreExists.mockResolvedValue(true);
+		await expect(music.update("l1", LISTENING)).rejects.toBeInstanceOf(NotFoundError);
+		await expect(music.getAlbum("a1")).rejects.toBeInstanceOf(NotFoundError);
+		await expect(music.updateAlbum("a1", ALBUM)).rejects.toBeInstanceOf(NotFoundError);
+		expect(musicRepo.update).toHaveBeenCalledWith("l1", LISTENING);
+		expect(musicRepo.updateAlbum).toHaveBeenCalledWith("a1", ALBUM);
+	});
+
+	it("delete forwards the id, NotFoundError for an unknown one", async () => {
 		musicRepo.delete.mockResolvedValue(true);
-		music.delete("l1");
+		await music.delete("l1");
 		expect(musicRepo.delete).toHaveBeenCalledWith("l1");
+		musicRepo.delete.mockResolvedValue(false);
+		await expect(music.delete("l1")).rejects.toBeInstanceOf(NotFoundError);
 	});
 });
+
+// A listening as the repository reads it: its album's artists are entities
+function listening({
+	date,
+	duration = null,
+	albumDuration,
+	genre,
+	artists,
+	releaseDate = null,
+	compilation = false,
+}: {
+	date: string;
+	duration?: number | null;
+	albumDuration: number;
+	genre: string;
+	artists: Array<[entityId: string, name: string, creditedAs?: string]>;
+	releaseDate?: string | null;
+	compilation?: boolean;
+}) {
+	return {
+		date,
+		duration,
+		album: {
+			duration: albumDuration,
+			// the genre the stats count it in (its genre's parent, else its genre)
+			genreGroup: genre,
+			releaseDate,
+			compilation,
+			artists: artists.map(([entityId, name, creditedAs]) => ({
+				entityId,
+				name,
+				creditedAs: creditedAs ?? null,
+			})),
+		},
+	};
+}
 
 describe("MusicStatsService.report", () => {
 	const from = "2020-01-01";
@@ -120,12 +265,21 @@ describe("MusicStatsService.report", () => {
 		});
 	});
 
-	it("aggregates duration by artist and by mapped genre", async () => {
+	it("aggregates duration by artist entity and by genre group, a partial listening by its own duration", async () => {
 		musicRepo.findAll.mockResolvedValue([
-			{ listeningDate: "2020-01-02", duration: 30, genre: "prog rock", artist: ["Rush"], compilation: false },
-			{ listeningDate: "2020-01-03", duration: 20, genre: "metal", artist: ["Rush", "Tool"], compilation: false },
+			listening({ date: "2020-01-02", albumDuration: 30, genre: "Rock", artists: [["e1", "Rush"]] }),
+			// the same entity credited under another name; a partial listening (20 of 45 min)
+			listening({
+				date: "2020-01-03",
+				duration: 20,
+				albumDuration: 45,
+				genre: "Rock",
+				artists: [
+					["e1", "Rush", "RUSH"],
+					["e2", "Tool"],
+				],
+			}),
 		]);
-		genresRepo.findAll.mockResolvedValue([{ name: "Rock", genres: ["prog rock", "metal"] }]);
 
 		expect(await stats.report({ from, to })).toEqual({
 			hasData: true,
@@ -155,13 +309,48 @@ describe("MusicStatsService.report", () => {
 	});
 });
 
-describe("MusicStatsService.stats", () => {
-	it("groups by month, main genre and release year", async () => {
+describe("MusicStatsService.report on compilations", () => {
+	it("leaves a compilation's artists out of the artist ranking, not out of its genre", async () => {
 		musicRepo.findAll.mockResolvedValue([
-			{ listeningDate: "2020-01-02", duration: 30, genre: "prog rock", artist: ["Rush"], releaseDate: "1981" },
-			{ listeningDate: "2020-02-03", duration: 20, genre: "bebop", artist: ["Monk"], releaseDate: "" },
+			listening({ date: "2020-01-02", albumDuration: 30, genre: "pop", artists: [["e1", "Abba"]] }),
+			listening({
+				date: "2020-01-03",
+				albumDuration: 60,
+				genre: "pop",
+				artists: [["e2", "Now!"]],
+				compilation: true,
+			}),
 		]);
-		genresRepo.findAll.mockResolvedValue([{ name: "Rock", genres: ["prog rock"] }]);
+
+		const report = await stats.report({ from: "2020-01-01", to: "2020-01-05" });
+
+		expect(report.artists).toEqual([{ name: "Abba", duration: 30 }]);
+		expect(report.stats.artistsCount).toBe(1);
+		expect(report.genres).toEqual([
+			{
+				name: "pop",
+				duration: 90,
+				artists: [
+					{ name: "Now!", duration: 60 },
+					{ name: "Abba", duration: 30 },
+				],
+			},
+		]);
+	});
+});
+
+describe("MusicStatsService.stats", () => {
+	it("groups by month, genre group and release year", async () => {
+		musicRepo.findAll.mockResolvedValue([
+			listening({
+				date: "2020-01-02",
+				albumDuration: 30,
+				genre: "Rock",
+				artists: [["e1", "Rush"]],
+				releaseDate: "1981-02-12",
+			}),
+			listening({ date: "2020-02-03", albumDuration: 20, genre: "bebop", artists: [["e2", "Monk"]] }),
+		]);
 
 		const result = await stats.stats({ from: "2020-01-01", to: "2020-02-29" });
 
@@ -171,7 +360,7 @@ describe("MusicStatsService.stats", () => {
 		]);
 		expect(result.genresDistribution.map(({ name, duration }) => [name, duration])).toEqual([
 			["Rock", 30],
-			["bebop", 20], // not grouped: kept as is
+			["bebop", 20], // a genre without parent: itself
 		]);
 		expect(result.releaseYearsDistribution.map(({ key }) => key)).toEqual(["1981", "XXXX"]);
 		expect(result).toMatchObject({ totalDuration: 50, nbListenings: 2, nbDays: 60, inProgress: false });

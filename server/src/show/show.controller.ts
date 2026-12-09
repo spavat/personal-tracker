@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import { Controller, Get, Query, SerializeOptions } from "@nestjs/common";
-import { SearchQuerystringRequestSchema } from "@personal-tracker/shared/music";
+import { SearchQSSchema } from "@personal-tracker/shared/common";
 import {
 	GetReportQuerystringRequestSchema,
 	GetReportResponseSchema,
@@ -20,9 +20,7 @@ export class ShowController {
 	@Get("search")
 	@Public()
 	@SerializeOptions({ schema: SearchResponseSchema.element })
-	search(
-		@Query({ schema: SearchQuerystringRequestSchema }) { search }: z.infer<typeof SearchQuerystringRequestSchema>,
-	) {
+	search(@Query({ schema: SearchQSSchema }) { search }: z.infer<typeof SearchQSSchema>) {
 		return this.service.search(search ?? "");
 	}
 

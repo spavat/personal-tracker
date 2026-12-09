@@ -15,7 +15,6 @@ import CardEntity from "../components/CardEntity";
 import { KIND_ICONS, KIND_LABELS, MODULE_NAME } from "../constants";
 import { ROLE_FILTER_GROUPS } from "../utils";
 
-// Every entity (people, groups, organizations) with what each module credits it for
 export default function EntityList() {
 	const { query, headers, isPending } = useSortTable({
 		...entityDirectorySort,
@@ -33,6 +32,7 @@ export default function EntityList() {
 			},
 			{ name: "Émissions", colName: "programs", isSortable: true, className: "cell-number col-count" },
 			{ name: "Épisodes", colName: "episodes", isSortable: true, className: "cell-number col-count" },
+			{ name: "Albums", colName: "albums", isSortable: true, className: "cell-number col-count" },
 		],
 	});
 
@@ -50,7 +50,6 @@ export default function EntityList() {
 			<h2>
 				{MODULE_NAME}
 				<DisplaySelector value={display} onChange={changeDisplay} />
-				{/* next to the display selector, which takes the free space on its left */}
 				<span>
 					<label>
 						Type :{" "}
@@ -119,6 +118,9 @@ export default function EntityList() {
 								</td>
 								<td className="cell-number" data-label="Épisodes">
 									{entity.episode.episodes}
+								</td>
+								<td className="cell-number" data-label="Albums">
+									{entity.music.albums}
 								</td>
 							</>
 						)}

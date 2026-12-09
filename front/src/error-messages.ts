@@ -5,6 +5,7 @@ import type { ErrorBody, ErrorParams } from "@personal-tracker/shared/errors";
 const RESOURCES: Record<string, string> = {
 	account: "Compte",
 	activity: "Activité",
+	album: "Album",
 	artist: "Artiste",
 	author: "Auteur·ice",
 	bank: "Banque",
@@ -60,6 +61,7 @@ const DEPENDENTS: Record<string, Text> = {
 		"Des objets sont encore rattachés à cette catégorie. Déplacez-les avant de continuer.",
 	"model.readings": () => "Ce modèle est utilisé par une édition qui a des lectures",
 	"edition.readings": () => "Cette édition a des lectures : supprimez-les d'abord",
+	"genre.albums": ({ count }) => `Le genre est utilisé par ${count} album(s) : impossible de le supprimer`,
 	"media.uses": () => "Média utilisé (représentation, rôle ou photo principale) : retirez-le d'abord",
 };
 
@@ -70,17 +72,21 @@ const INVALID_IMAGE: Record<string, string> = {
 	media: "Format non supporté : image ou PDF uniquement",
 };
 const INVALID_REFERENCE: Record<string, Text> = {
+	album: () => "Album inconnu",
 	book: () => "Livre inconnu",
 	series: () => "Série inconnue",
 	model: () => "Ce modèle n'est pas un modèle du livre",
 	poster: () => "L'affiche doit être un média « affiche » de ce spectacle",
 	store: ({ value }) => `Magasin inconnu : ${value}`,
+	entity: () => "Entité inconnue",
+	genre: () => "Genre inconnu",
 	person: () => "Personne inconnue",
 	organization: () => "Organisation inconnue",
 	node: () => "Élément lié inconnu",
 	link: () => "Ce lien n'est pas un lien de cet élément",
 };
 const CYCLE: Record<string, string> = {
+	genre: "Un genre ne peut pas être son propre parent",
 	lifespan_category: "Une catégorie ne peut pas être rangée sous une de ses sous-catégories",
 	series: "Une série ne peut pas se contenir elle-même, même par une sous-série",
 };
@@ -127,6 +133,8 @@ const TEXTS: Record<ErrorBody["code"], Text> = {
 	"book.last_edition": () => "Un livre garde au moins une édition",
 	"edition.model_locked": () => "Le modèle d'une édition qui a des lectures ne peut pas changer",
 	"game.merge_self": () => "Impossible de fusionner un jeu avec lui-même",
+	"genre.nested": () => "Deux niveaux seulement : un genre parent n'a pas lui-même de parent",
+	"genre.name_taken": () => "Ce genre existe déjà",
 	"link.self": () => "Un élément ne peut pas être lié à lui-même",
 	"game.replay_too_old": () => "Jour trop ancien : la récupération qui l'ouvrait n'est plus gardée (30 jours)",
 	"broadcast.no_feed": () => "Config invalide",

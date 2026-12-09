@@ -1,3 +1,5 @@
+import type { MusicAlbum } from "@personal-tracker/shared/music";
+
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
 import "../../App.css";
@@ -9,7 +11,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 import Submenu from "../../components/layout/Submenu";
 import SearchModal from "../../components/modal/SearchModal";
 import { useIsOwner } from "../../hooks/use-is-owner";
-import { searchMusic } from "./api";
+import { searchAlbums } from "./api";
 import { linkItem, renderResultItem } from "./search-fn";
 
 const links = [
@@ -57,10 +59,10 @@ export default function AppMusic() {
 	);
 	useHotkeys("ctrl+shift+f", () => setSearchModalOpen(true), { preventDefault: true });
 
-	function clickItem(item: any) {
+	function clickItem(album: MusicAlbum) {
 		navigate({
 			to: `${location.pathname}/add`,
-			search: { returnTo: location.pathname, copyObject: item },
+			search: { returnTo: location.pathname, albumId: album.id },
 			replace: true,
 			resetScroll: false,
 			mask: {
@@ -77,8 +79,8 @@ export default function AppMusic() {
 				<SearchModal
 					isOpen={isSearchModalOpen}
 					onClose={() => setSearchModalOpen(false)}
-					queryKey={["music", "listenings"]}
-					queryFn={searchMusic}
+					queryKey={["music", "albums", "search"]}
+					queryFn={searchAlbums}
 					renderItem={renderResultItem}
 					linkItem={linkItem}
 					clickItem={isOwner ? clickItem : undefined}

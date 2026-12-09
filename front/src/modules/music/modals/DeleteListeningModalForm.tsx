@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import ConfirmDeleteModal from "../../../components/modal/ConfirmDeleteModal";
 import { formatDate } from "../../../utils";
+import { albumArtists } from "../album-label";
 import { deleteItem, listeningDetailsQuery } from "../api";
 
 export default function DeleteListeningModalForm({ listeningId, returnTo }: { listeningId: string; returnTo: string }) {
@@ -13,7 +14,7 @@ export default function DeleteListeningModalForm({ listeningId, returnTo }: { li
 	const saveMutation = useMutation({
 		mutationFn: deleteItem,
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["music", "listenings"] });
+			queryClient.invalidateQueries({ queryKey: ["music"] });
 			closeModal();
 		},
 	});
@@ -45,10 +46,10 @@ export default function DeleteListeningModalForm({ listeningId, returnTo }: { li
 				Êtes-vous sûr de vouloir supprimer l'écoute ?<br />
 				{listening && (
 					<>
-						Date : {formatDate(listening.listeningDate)}
+						Date : {formatDate(listening.date)}
 						<br />
-						Artiste : <strong>{listening.artist.join(", ")}</strong> <br />
-						Album : <strong>{listening.album}</strong>
+						Artiste : <strong>{albumArtists(listening.album, ", ")}</strong> <br />
+						Album : <strong>{listening.album.title}</strong>
 					</>
 				)}
 			</p>
