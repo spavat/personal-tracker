@@ -1,6 +1,7 @@
 import {
 	CreateWorkRequestSchema,
 	type EntityWorksResponse,
+	type ReportResponse,
 	type SaveEditionRequest,
 	SaveEditionRequestSchema,
 	type SaveReadingRequest,
@@ -148,4 +149,14 @@ export const entityWorksQuery = (entityId: string) =>
 	queryOptions({
 		queryKey: ["comic", "entities", entityId],
 		queryFn: () => fetchJson<EntityWorksResponse>(`${API_BASE_URL}/comic/entities/${entityId}`),
+	});
+
+// the report of a whole year (the reports module's wrapped)
+export const yearReportQuery = (year: string) =>
+	queryOptions({
+		queryKey: ["comic", "report", year],
+		queryFn: () =>
+			fetchJson<ReportResponse>(
+				withQuery(`${API_BASE_URL}/comic/report`, { from: `${year}-01-01`, to: `${year}-12-31` }),
+			),
 	});

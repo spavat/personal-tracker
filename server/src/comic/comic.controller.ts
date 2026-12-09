@@ -8,6 +8,8 @@ import {
 	EntityWorksResponseSchema,
 	ReadingParamsSchema,
 	ReadingSchema,
+	ReportRequestSchema,
+	ReportResponseSchema,
 	SaveEditionRequestSchema,
 	type SaveEditionRequest,
 	SaveReadingRequestSchema,
@@ -109,6 +111,13 @@ export class ComicController {
 	@HttpCode(204)
 	async deleteReading(@Param({ schema: ReadingParamsSchema }) { id, readingId }: { id: string; readingId: string }) {
 		await this.service.deleteReading(id, readingId);
+	}
+
+	// a year's wrapped (owner only)
+	@Get("report")
+	@SerializeOptions({ schema: ReportResponseSchema })
+	report(@Query({ schema: ReportRequestSchema }) period: { from: string; to: string }) {
+		return this.service.report(period);
 	}
 
 	// the works an entity is credited on, by role (its page in the directory)

@@ -19,6 +19,7 @@ import type { EntityKind } from "../database/node.query.js";
 
 import { BadRequestError, ConflictError, NotFoundError } from "../common/errors.js";
 import { buildSeriesTree, createsCycle, parentsOf, treeMemberIds } from "../common/series.entity.js";
+import { buildReport } from "./comic.entity.js";
 import { ComicRepository } from "./comic.repository.js";
 import { CoverStorage } from "./cover.storage.js";
 
@@ -37,6 +38,12 @@ export class ComicService {
 		this.logger.log("list");
 		const [sortField, sortDirection] = sort ?? ["title", "asc"];
 		return this.repo.findAll({ search, from, to, withReadings, sortField, sortDirection });
+	}
+
+	// A year's wrapped: the period's readings counted by unit and weighed in chapter-equivalents
+	async report({ from, to }: { from: string; to: string }) {
+		this.logger.log("report");
+		return buildReport(await this.repo.findReportReadings(from, to));
 	}
 
 	async get(id: string) {

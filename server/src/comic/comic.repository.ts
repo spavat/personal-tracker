@@ -12,7 +12,7 @@ import type {
 import { Inject, Injectable } from "@nestjs/common";
 import { type AnyColumn, and, asc, between, eq, exists, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
 
-import type { WorkRow } from "./comic.entity.js";
+import type { ReportReadingRow, WorkRow } from "./comic.entity.js";
 
 import { contains } from "../database/contains.query.js";
 import { moveCredits } from "../database/credit.query.js";
@@ -187,6 +187,26 @@ export class ComicRepository {
 				.filter(({ workId }) => workId === work.id)
 				.map(({ workId: _, ...row }) => toReading(row)),
 		}));
+	}
+
+	// The period's readings, each with its work and the language of its edition (a year's wrapped)
+	findReportReadings(from: string, to: string): Promise<ReportReadingRow[]> {
+		return this.db
+			.select({
+				unit: comicReading.unit,
+				date: comicReading.date,
+				language: comicEdition.language,
+				workId: comicWork.id,
+				title: comicWork.title,
+				kind: comicWork.kind,
+				demographic: comicWork.demographic,
+				status: comicWork.status,
+				coverKey: comicWork.coverKey,
+			})
+			.from(comicReading)
+			.innerJoin(comicEdition, eq(comicEdition.id, comicReading.editionId))
+			.innerJoin(comicWork, eq(comicWork.id, comicEdition.workId))
+			.where(between(comicReading.date, from, to));
 	}
 
 	async findById(id: string) {

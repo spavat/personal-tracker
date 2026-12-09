@@ -1,4 +1,12 @@
-import type { Contributor, Edition, Reading, Work } from "@personal-tracker/shared/comic";
+import type {
+	Contributor,
+	Edition,
+	Reading,
+	ReadingUnit,
+	ReportResponse,
+	UnitCounts,
+	Work,
+} from "@personal-tracker/shared/comic";
 
 // The rows of the relational query of a work (ComicRepository.findById), as Drizzle gives them
 type EntityRow = { id: string; name: string };
@@ -88,4 +96,74 @@ export function coverKey(workId: string, version: string) {
 
 export function coverUrl(workId: string, key: string | null) {
 	return key ? `${COVER_URL_PREFIX}${workId}?v=${key.split(".").at(-2)}` : null;
+}
+
+// A reading of the period with its work and the language of its edition (ComicRepository.findReportReadings)
+export type ReportReadingRow = Pick<Reading, "unit" | "date"> &
+	Pick<Work, "kind" | "demographic" | "title" | "status"> & {
+		workId: string;
+		coverKey: string | null;
+		language: string;
+	};
+
+// a reading in chapter-equivalents
+export const UNIT_WEIGHTS: Record<ReadingUnit, number> = { volume: 10, chapter: 1, issue: 1, episode: 1 };
+
+const noUnits = (): UnitCounts => ({ volume: 0, chapter: 0, issue: 0, episode: 0 });
+
+const add = (weights: Map<string, number>, name: string, weight: number) =>
+	weights.set(name, (weights.get(name) ?? 0) + weight);
+
+// the weights as rounded percents of their total, the heaviest first
+function toShares(weights: Map<string, number>) {
+	const total = [...weights.values()].reduce((sum, weight) => sum + weight, 0);
+	return [...weights]
+		.map(([name, weight]) => ({ name, weight, percent: Math.round((weight / (total || 1)) * 100) }))
+		.toSorted((a, b) => b.weight - a.weight || a.name.localeCompare(b.name));
+}
+
+// A year's wrapped: the readings counted by unit, and weighed by kind, demographic (manga), language and work
+export function buildReport(readings: ReportReadingRow[]): ReportResponse {
+	const units = noUnits();
+	const days = new Set<string>();
+	const byKind = new Map<string, number>();
+	const byDemographic = new Map<string, number>();
+	const byLanguage = new Map<string, number>();
+	const works = new Map<
+		string,
+		ReportReadingRow & { weight: number; units: UnitCounts; languages: Map<string, number> }
+	>();
+	for (const reading of readings) {
+		const weight = UNIT_WEIGHTS[reading.unit];
+		units[reading.unit] += 1;
+		days.add(reading.date);
+		add(byKind, reading.kind, weight);
+		if (reading.kind === "manga") {
+			add(byDemographic, reading.demographic ?? "", weight);
+		}
+		add(byLanguage, reading.language, weight);
+		const work = works.get(reading.workId) ?? { ...reading, weight: 0, units: noUnits(), languages: new Map() };
+		work.weight += weight;
+		work.units[reading.unit] += 1;
+		add(work.languages, reading.language, weight);
+		works.set(reading.workId, work);
+	}
+	return {
+		summary: { units, works: works.size, days: days.size },
+		kindDistribution: toShares(byKind),
+		demographicDistribution: toShares(byDemographic),
+		languageDistribution: toShares(byLanguage),
+		works: [...works.values()]
+			.map((work) => ({
+				id: work.workId,
+				title: work.title,
+				kind: work.kind,
+				cover: coverUrl(work.workId, work.coverKey),
+				status: work.status,
+				language: toShares(work.languages)[0].name,
+				weight: work.weight,
+				units: work.units,
+			}))
+			.toSorted((a, b) => b.weight - a.weight || a.title.localeCompare(b.title)),
+	};
 }

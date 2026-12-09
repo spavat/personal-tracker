@@ -49,6 +49,10 @@
 			&.theme-broadcast {
 				background: linear-gradient(160deg, #04131f 0%, #0b3a53 50%, #0e7490 130%);
 			}
+			/* ink green */
+			&.theme-comic {
+				background: linear-gradient(160deg, #03140c 0%, #14532d 50%, #65a30d 130%);
+			}
 
 			header {
 				display: flex;
@@ -185,6 +189,33 @@
 					height: 100%;
 					border-radius: 6px;
 					background: #fbbf24;
+				}
+			}
+
+			/* comic post 1: a figure per unit read, side by side */
+			.unit-figures {
+				display: flex;
+				flex-wrap: wrap;
+				column-gap: 56px;
+				row-gap: 16px;
+				.big-number {
+					font-size: 110px;
+				}
+			}
+
+			/* comic post 2: the covers in 5 columns (3 rows), the units read under each */
+			.ranking-grid {
+				figure {
+					margin: 0;
+					display: flex;
+					flex-direction: column;
+					gap: 12px;
+				}
+				figcaption {
+					font-size: 24px;
+					font-weight: 600;
+					line-height: 1.2;
+					text-align: center;
 				}
 			}
 

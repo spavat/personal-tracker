@@ -142,6 +142,33 @@ describe("ComicController", () => {
 		expect((await app.inject({ method: "GET", url: "/comic/entities/nope" })).statusCode).toBe(400);
 	});
 
+	it("GET /report is owner only, needs its period, and weighs the readings", async () => {
+		const reading = {
+			unit: "volume",
+			date: "2026-05-10",
+			language: "fr",
+			workId: WORK_UUID,
+			title: "One Piece",
+			kind: "manga",
+			demographic: "shonen",
+			status: "in-progress",
+			coverKey: null,
+		};
+		const url = "/comic/report?from=2026-01-01&to=2026-12-31";
+		const anonymous = await setup(null, [reading]);
+		expect((await anonymous.app.inject({ method: "GET", url })).statusCode).toBe(401);
+		await anonymous.app.close();
+
+		({ app } = await setup(OWNER, [reading, { ...reading, unit: "chapter" }]));
+		expect((await app.inject({ method: "GET", url: "/comic/report?from=2026-01-01" })).statusCode).toBe(400);
+		const res = await app.inject({ method: "GET", url });
+		expect(res.statusCode).toBe(200);
+		expect(res.json()).toMatchObject({
+			summary: { units: { volume: 1, chapter: 1, issue: 0, episode: 0 }, works: 1, days: 1 },
+			works: [{ id: WORK_UUID, weight: 11, language: "fr" }],
+		});
+	});
+
 	describe("series", () => {
 		it("lets an anonymous visitor read the series, not write them", async () => {
 			const ctx = await setup(null, [{ id: SERIES_UUID, title: "One Piece" }]);

@@ -145,9 +145,62 @@ test.describe("Reports - Wrapped", () => {
 		}
 	});
 
+	test("the comic posts weigh the year's readings, and the 3 download as 1080×1350 PNGs", async ({ page }) => {
+		// Saga: an abandoned US comic read in English, 2 issues
+		await queryDb(`
+			INSERT INTO core.node (id, type, label) VALUES ('5a9a0000-0000-4000-8000-000000000001', 'comic_work', 'Saga');
+			INSERT INTO comic.work (id, kind, title, status)
+				VALUES ('5a9a0000-0000-4000-8000-000000000001', 'comic', 'Saga', 'abandoned');
+			INSERT INTO comic.edition (id, work_id, language)
+				VALUES ('5a9a0000-0000-4000-8000-000000000002', '5a9a0000-0000-4000-8000-000000000001', 'en');
+			INSERT INTO comic.reading (edition_id, unit, number, date) VALUES
+				('5a9a0000-0000-4000-8000-000000000002', 'issue', '1', '2026-10-25'),
+				('5a9a0000-0000-4000-8000-000000000002', 'issue', '2', '2026-11-01');
+		`);
+		try {
+			await page.goto("/reports/wrapped/2026");
+
+			// 2026: One Piece 6 volumes (3 days), Frieren 1 volume (25/10), Saga 2 issues (25/10, 01/11)
+			const summary = page.locator(".theme-comic.summary");
+			await expect(summary.locator(".unit-figures .key-figure")).toHaveText(["7volumes", "2numéros"]);
+			await expect(summary.locator(".key-figures .key-figure")).toHaveText(["3œuvres", "5jours de lecture"]);
+			// a volume weighs 10 chapters, an issue 1: 70 against 2
+			await expect(summary.locator(".shares").nth(0).locator(".shares-legend")).toHaveText(
+				"Manga 97 %Comics 3 %",
+			);
+			await expect(summary.locator(".shares").nth(1).locator(".shares-legend")).toHaveText("Shōnen 100 %");
+			await expect(summary.locator(".shares").nth(2).locator(".shares-legend")).toHaveText(
+				"Français 97 %Anglais 3 %",
+			);
+
+			// no cover in the seed: their titles
+			const ranking = page.locator(".theme-comic.ranking-post figure");
+			await expect(ranking.locator(".cover")).toHaveText(["One Piece", "Frieren", "Saga"]);
+			await expect(ranking.locator(".rank-badge")).toHaveText(["#1", "#2", "#3"]);
+			await expect(ranking.locator("figcaption")).toHaveText(["6 volumes", "1 volume", "2 numéros"]);
+
+			const covers = page.locator(".theme-comic.covers-post");
+			await expect(covers.locator("header")).toContainText("3 œuvres lues");
+			await expect(covers.locator(".cover-item.abandoned")).toHaveText("SagaENAbandonné");
+
+			const comicPosts = page.locator(".wrapped-posts").filter({ has: page.locator(".theme-comic") });
+			for (const [index, frame] of (await comicPosts.locator(".wrapped-post-frame").all()).entries()) {
+				const downloading = page.waitForEvent("download");
+				await frame.getByRole("button", { name: "Télécharger" }).click();
+				const download = await downloading;
+				expect(download.suggestedFilename()).toBe(`wrapped-2026-bd-${index + 1}.png`);
+				const path = test.info().outputPath(download.suggestedFilename());
+				await download.saveAs(path);
+				expect(await pngSize(path)).toEqual({ width: 1080, height: 1350 });
+			}
+		} finally {
+			await resetDb();
+		}
+	});
+
 	test("the button at the bottom downloads every post of the page", async ({ page }) => {
 		await page.goto("/reports/wrapped/2026");
-		await expect(page.locator(".wrapped-post")).toHaveCount(9);
+		await expect(page.locator(".wrapped-post")).toHaveCount(12);
 
 		const names: string[] = [];
 		page.on("download", (download) => names.push(download.suggestedFilename()));
@@ -165,14 +218,18 @@ test.describe("Reports - Wrapped", () => {
 				"wrapped-2026-emissions-1.png",
 				"wrapped-2026-emissions-2.png",
 				"wrapped-2026-emissions-3.png",
+				"wrapped-2026-bd-1.png",
+				"wrapped-2026-bd-2.png",
+				"wrapped-2026-bd-3.png",
 			]);
 		await expect(page.getByRole("button", { name: "Télécharger tous les posts" })).toBeEnabled();
 	});
 
-	test("a year without reading, show or broadcast says so", async ({ page }) => {
+	test("a year without reading, show, broadcast or comic says so", async ({ page }) => {
 		await page.goto("/reports/wrapped/2010");
 		await expect(page.getByText("Aucune lecture en 2010.")).toBeVisible();
 		await expect(page.getByText("Aucun spectacle en 2010.")).toBeVisible();
 		await expect(page.getByText("Aucune émission en 2010.")).toBeVisible();
+		await expect(page.getByText("Aucune lecture BD en 2010.")).toBeVisible();
 	});
 });

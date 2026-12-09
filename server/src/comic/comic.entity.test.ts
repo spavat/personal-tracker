@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { toContributorRows, toReading, toWork, type WorkRow } from "./comic.entity.js";
+import {
+	buildReport,
+	type ReportReadingRow,
+	toContributorRows,
+	toReading,
+	toWork,
+	type WorkRow,
+} from "./comic.entity.js";
 
 const reading = {
 	id: "r1",
@@ -101,5 +108,124 @@ describe("toContributorRows", () => {
 			{ role: "writer", entityId: "c", creditedAs: null, order: 1 },
 			{ role: "artist", entityId: "a", creditedAs: null, order: 1 },
 		]);
+	});
+});
+
+describe("buildReport", () => {
+	const onePiece: ReportReadingRow = {
+		workId: "op",
+		title: "One Piece",
+		kind: "manga",
+		demographic: "shonen",
+		status: "in-progress",
+		coverKey: "personal-tracker/comic/work/op.ab12.avif",
+		language: "fr",
+		unit: "volume",
+		date: "2026-05-10",
+	};
+	const saga: ReportReadingRow = {
+		...onePiece,
+		workId: "saga",
+		title: "Saga",
+		kind: "comic",
+		demographic: null,
+		status: "abandoned",
+		coverKey: null,
+		language: "en",
+		unit: "issue",
+	};
+
+	it("counts the readings by unit, a reread again, and the distinct works and days", () => {
+		const report = buildReport([
+			onePiece,
+			{ ...onePiece, date: "2026-05-11" },
+			// read again
+			{ ...onePiece, date: "2026-05-11" },
+			{ ...onePiece, unit: "chapter", date: "2026-06-01" },
+			saga,
+		]);
+
+		expect(report.summary).toEqual({
+			units: { volume: 3, chapter: 1, issue: 1, episode: 0 },
+			works: 2,
+			days: 3,
+		});
+	});
+
+	it("weighs a volume as 10 chapters, an issue or an episode as 1", () => {
+		const report = buildReport([
+			onePiece,
+			{ ...onePiece, unit: "chapter" },
+			saga,
+			{ ...saga, workId: "lore", title: "Lore Olympus", kind: "webtoon", unit: "episode" },
+		]);
+
+		expect(report.kindDistribution).toEqual([
+			{ name: "manga", weight: 11, percent: 85 },
+			{ name: "comic", weight: 1, percent: 8 },
+			{ name: "webtoon", weight: 1, percent: 8 },
+		]);
+		expect(report.languageDistribution).toEqual([
+			{ name: "fr", weight: 11, percent: 85 },
+			{ name: "en", weight: 2, percent: 15 },
+		]);
+	});
+
+	it("shares the demographics over the manga only, without one as an empty name", () => {
+		const report = buildReport([
+			onePiece,
+			{ ...onePiece, workId: "frieren", demographic: null },
+			{ ...onePiece, workId: "tomie", demographic: "seinen" },
+			{ ...onePiece, workId: "tomie", demographic: "seinen" },
+			saga,
+		]);
+
+		expect(report.demographicDistribution).toEqual([
+			{ name: "seinen", weight: 20, percent: 50 },
+			{ name: "", weight: 10, percent: 25 },
+			{ name: "shonen", weight: 10, percent: 25 },
+		]);
+	});
+
+	it("ranks the works by weight, with their units, cover and most read language", () => {
+		const report = buildReport([
+			saga,
+			{ ...saga, language: "fr", unit: "volume" },
+			onePiece,
+			{ ...onePiece, unit: "chapter" },
+		]);
+
+		expect(report.works).toEqual([
+			{
+				id: "op",
+				title: "One Piece",
+				kind: "manga",
+				cover: "/images/comic/work/op?v=ab12",
+				status: "in-progress",
+				language: "fr",
+				weight: 11,
+				units: { volume: 1, chapter: 1, issue: 0, episode: 0 },
+			},
+			{
+				id: "saga",
+				title: "Saga",
+				kind: "comic",
+				cover: null,
+				status: "abandoned",
+				language: "fr",
+				weight: 11,
+				units: { volume: 1, chapter: 0, issue: 1, episode: 0 },
+			},
+		]);
+	});
+
+	it("answers empty shares without reading", () => {
+		expect(buildReport([])).toEqual({
+			summary: { units: { volume: 0, chapter: 0, issue: 0, episode: 0 }, works: 0, days: 0 },
+			kindDistribution: [],
+			demographicDistribution: [],
+			languageDistribution: [],
+			works: [],
+		});
 	});
 });

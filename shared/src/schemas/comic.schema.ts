@@ -1,7 +1,7 @@
 import * as z from "zod";
 
 import { CreditSchema, SaveCreditSchema } from "./book.schema";
-import { GenericListSchema, LanguageCodeSchema, UUIDParamsSchema } from "./common.schema";
+import { GenericListSchema, LanguageCodeSchema, PeriodQSSchema, UUIDParamsSchema } from "./common.schema";
 
 // Comic: manga, US comics, bandes dessinées and webtoons. A work has editions (language, publisher, format…);
 // each reading is one unit (volume, chapter, issue, episode) read on a day on an edition.
@@ -260,3 +260,52 @@ export const EntityWorksResponseSchema = z.array(
 	z.object({ role: EntityComicRoleSchema, works: z.array(WorkOverviewSchema) }),
 );
 export type EntityWorksResponse = z.infer<typeof EntityWorksResponseSchema>;
+
+//
+// REPORT (a year's wrapped)
+//
+// The readings are compared in chapter-equivalents (`weight`): a volume weighs 10, a chapter, an issue or an episode 1.
+// A reading read again counts again.
+export const ReportRequestSchema = PeriodQSSchema;
+
+// the readings by unit
+export const UnitCountsSchema = z.object({
+	volume: z.number(),
+	chapter: z.number(),
+	issue: z.number(),
+	episode: z.number(),
+});
+export type UnitCounts = z.infer<typeof UnitCountsSchema>;
+
+// a share of the weight, as a rounded percent; sorted by weight, then name
+const WeightShareSchema = z.object({ name: z.string(), weight: z.number(), percent: z.number() });
+
+export const ReportResponseSchema = z.object({
+	summary: z.object({
+		units: UnitCountsSchema,
+		// the distinct works read
+		works: z.number(),
+		// the days with at least one reading
+		days: z.number(),
+	}),
+	kindDistribution: z.array(WeightShareSchema),
+	// the manga only, a percent of their weight; "" = no demographic
+	demographicDistribution: z.array(WeightShareSchema),
+	// the language of the edition read
+	languageDistribution: z.array(WeightShareSchema),
+	// by weight, then title
+	works: z.array(
+		z.object({
+			id: z.uuid(),
+			title: z.string(),
+			kind: ComicKindSchema,
+			cover: z.string().nullable(),
+			status: ComicStatusSchema,
+			// the language read the most in the period
+			language: z.string(),
+			weight: z.number(),
+			units: UnitCountsSchema,
+		}),
+	),
+});
+export type ReportResponse = z.infer<typeof ReportResponseSchema>;

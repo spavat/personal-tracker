@@ -8,6 +8,7 @@ import {
 	type EditionFormat,
 	type Reading,
 	type ReadingUnit,
+	type UnitCounts,
 } from "@personal-tracker/shared/comic";
 
 import { languageName } from "../../utils";
@@ -103,6 +104,14 @@ export function getReadingSummary(readings: Array<Pick<Reading, "unit">>): strin
 		})
 		.filter(Boolean)
 		.join(" ");
+}
+
+// "3 volumes · 40 chapitres", the units not read left out
+export function formatUnitCounts(units: UnitCounts): string {
+	return (Object.keys(UNIT_LABELS) as Array<ReadingUnit>)
+		.filter((unit) => units[unit] > 0)
+		.map((unit) => `${units[unit].toLocaleString("fr-FR")} ${UNIT_LABELS[unit][units[unit] > 1 ? 1 : 0]}`)
+		.join(" · ");
 }
 
 type MergeableReading = Pick<Reading, "id" | "unit" | "number"> & Partial<Pick<Reading, "editionId" | "date">>;
