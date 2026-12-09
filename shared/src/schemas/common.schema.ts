@@ -26,9 +26,16 @@ export const NumberIdParamsSchema = z.object({
 });
 
 // A node's id in each outside source it was found in (core.external_id, see .scratch/reading-book-openlibrary/spec.md)
-export const ExternalSourceSchema = z.enum(["openLibrary"]);
+// deezer, wikidata: an entity's artist on Deezer, its item on Wikidata (see .scratch/entity-completion/spec.md)
+export const ExternalSourceSchema = z.enum(["openLibrary", "deezer", "wikidata"]);
 export type ExternalSource = z.infer<typeof ExternalSourceSchema>;
-export const ExternalIdsSchema = z.object({ openLibrary: z.string().trim().nonempty() }).partial();
+export const ExternalIdsSchema = z
+	.object({
+		openLibrary: z.string().trim().nonempty(),
+		deezer: z.string().trim().nonempty(),
+		wikidata: z.string().trim().nonempty(),
+	})
+	.partial();
 export type ExternalIds = z.infer<typeof ExternalIdsSchema>;
 
 // ISO 639-1, lowercase: "fr", "en", "ja"

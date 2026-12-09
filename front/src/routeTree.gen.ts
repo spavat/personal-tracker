@@ -66,6 +66,7 @@ import { Route as ComicWorkWorkIdRouteImport } from './routes/comic/work/$workId
 import { Route as ContextTagsListIndexRouteImport } from './routes/context-tags/_list.index'
 import { Route as ContextTagsListAddRouteImport } from './routes/context-tags/_list.add'
 import { Route as EntitiesEntityIdDetailsRouteImport } from './routes/entities/$entityId/_details'
+import { Route as EntitiesCompleteIndexRouteImport } from './routes/entities/complete/index'
 import { Route as EntitiesMergeIndexRouteImport } from './routes/entities/merge/index'
 import { Route as GameHistoryIndexRouteImport } from './routes/game/history/index'
 import { Route as GameHistoryYearRouteImport } from './routes/game/history/$year'
@@ -519,6 +520,11 @@ const ContextTagsListAddRoute = ContextTagsListAddRouteImport.update({
 const EntitiesEntityIdDetailsRoute = EntitiesEntityIdDetailsRouteImport.update({
   id: '/$entityId/_details',
   path: '/$entityId',
+  getParentRoute: () => EntitiesRoute,
+} as any)
+const EntitiesCompleteIndexRoute = EntitiesCompleteIndexRouteImport.update({
+  id: '/complete/',
+  path: '/complete/',
   getParentRoute: () => EntitiesRoute,
 } as any)
 const EntitiesMergeIndexRoute = EntitiesMergeIndexRouteImport.update({
@@ -1547,6 +1553,7 @@ export interface FileRoutesByFullPath {
   '/broadcast/watchlist/': typeof BroadcastWatchlistIndexRoute
   '/comic/history/': typeof ComicHistoryIndexRoute
   '/context-tags/': typeof ContextTagsListIndexRoute
+  '/entities/complete/': typeof EntitiesCompleteIndexRoute
   '/entities/merge/': typeof EntitiesMergeIndexRoute
   '/game/history/': typeof GameHistoryIndexRoute
   '/game/merge/': typeof GameMergeIndexRoute
@@ -1749,6 +1756,7 @@ export interface FileRoutesByTo {
   '/broadcast/sync': typeof BroadcastSyncIndexRoute
   '/broadcast/watchlist': typeof BroadcastWatchlistIndexRoute
   '/comic/history': typeof ComicHistoryIndexRoute
+  '/entities/complete': typeof EntitiesCompleteIndexRoute
   '/entities/merge': typeof EntitiesMergeIndexRoute
   '/game/history': typeof GameHistoryIndexRoute
   '/game/merge': typeof GameMergeIndexRoute
@@ -1977,6 +1985,7 @@ export interface FileRoutesById {
   '/broadcast/watchlist/': typeof BroadcastWatchlistIndexRoute
   '/comic/history/': typeof ComicHistoryIndexRoute
   '/context-tags/_list/': typeof ContextTagsListIndexRoute
+  '/entities/complete/': typeof EntitiesCompleteIndexRoute
   '/entities/merge/': typeof EntitiesMergeIndexRoute
   '/game/history/': typeof GameHistoryIndexRoute
   '/game/merge/': typeof GameMergeIndexRoute
@@ -2206,6 +2215,7 @@ export interface FileRouteTypes {
     | '/broadcast/watchlist/'
     | '/comic/history/'
     | '/context-tags/'
+    | '/entities/complete/'
     | '/entities/merge/'
     | '/game/history/'
     | '/game/merge/'
@@ -2408,6 +2418,7 @@ export interface FileRouteTypes {
     | '/broadcast/sync'
     | '/broadcast/watchlist'
     | '/comic/history'
+    | '/entities/complete'
     | '/entities/merge'
     | '/game/history'
     | '/game/merge'
@@ -2635,6 +2646,7 @@ export interface FileRouteTypes {
     | '/broadcast/watchlist/'
     | '/comic/history/'
     | '/context-tags/_list/'
+    | '/entities/complete/'
     | '/entities/merge/'
     | '/game/history/'
     | '/game/merge/'
@@ -3197,6 +3209,13 @@ declare module '@tanstack/react-router' {
       path: '/$entityId'
       fullPath: '/entities/$entityId'
       preLoaderRoute: typeof EntitiesEntityIdDetailsRouteImport
+      parentRoute: typeof EntitiesRoute
+    }
+    '/entities/complete/': {
+      id: '/entities/complete/'
+      path: '/complete'
+      fullPath: '/entities/complete/'
+      preLoaderRoute: typeof EntitiesCompleteIndexRouteImport
       parentRoute: typeof EntitiesRoute
     }
     '/entities/merge/': {
@@ -4792,12 +4811,14 @@ const EntitiesEntityIdDetailsRouteWithChildren =
 interface EntitiesRouteChildren {
   EntitiesIndexRoute: typeof EntitiesIndexRoute
   EntitiesEntityIdDetailsRoute: typeof EntitiesEntityIdDetailsRouteWithChildren
+  EntitiesCompleteIndexRoute: typeof EntitiesCompleteIndexRoute
   EntitiesMergeIndexRoute: typeof EntitiesMergeIndexRoute
 }
 
 const EntitiesRouteChildren: EntitiesRouteChildren = {
   EntitiesIndexRoute: EntitiesIndexRoute,
   EntitiesEntityIdDetailsRoute: EntitiesEntityIdDetailsRouteWithChildren,
+  EntitiesCompleteIndexRoute: EntitiesCompleteIndexRoute,
   EntitiesMergeIndexRoute: EntitiesMergeIndexRoute,
 }
 

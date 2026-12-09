@@ -411,7 +411,7 @@ export const coreNode = core.table("node", {
 	label: text().notNull(),
 });
 
-export const coreExternalSource = core.enum("external_source", ["openLibrary"]);
+export const coreExternalSource = core.enum("external_source", ["openLibrary", "deezer", "wikidata"]);
 
 // A node's id in an outside source (Open Library…): one per source, and an outside id names a single node
 export const coreExternalId = core.table(

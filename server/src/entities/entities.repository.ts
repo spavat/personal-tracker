@@ -1,7 +1,8 @@
-import type { EntityKind } from "@personal-tracker/shared/entity";
+import type { ExternalIds, ExternalSource } from "@personal-tracker/shared/common";
+import type { EntityCompletionList, EntityKind } from "@personal-tracker/shared/entity";
 
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, eq, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 
 import { contains } from "../database/contains.query.js";
 import { DRIZZLE } from "../database/database.tokens.js";
@@ -10,8 +11,11 @@ import {
 	changeEntityKind,
 	createEntity,
 	type EntityWorkMedium,
+	findTakenExternalId,
 	moveNodeLinks,
 	renameNode,
+	setExternalIds,
+	toExternalIds,
 	type Tx,
 } from "../database/node.query.js";
 import { coreEntity, coreEntityWork, coreExternalId, coreNode } from "../database/schema.js";
@@ -39,6 +43,8 @@ export type EntityFields = {
 	urls: string[];
 	// a work's medium, null for another kind
 	medium: EntityWorkMedium;
+	// left out = unchanged
+	externalIds?: ExternalIds;
 };
 
 // People, groups, organizations and works (core_entity), credited by the books, the shows, the programs…
@@ -58,6 +64,32 @@ export class EntitiesRepository {
 				),
 			)
 			.orderBy(asc(sql`coalesce(${coreEntity.sortName}, ${coreEntity.name})`));
+	}
+
+	// The entities to complete (kind `unknown`, or another kind without portrait), by name, with their external ids
+	async findForCompletion(list: EntityCompletionList) {
+		const rows = await this.db
+			.select({
+				...ENTITY_COLUMNS,
+				externalIds: sql<{ source: ExternalSource; externalId: string }[]>`coalesce(
+					(select json_agg(json_build_object('source', ${coreExternalId.source}, 'externalId', ${coreExternalId.externalId}))
+					from ${coreExternalId} where ${coreExternalId.nodeId} = ${coreEntity.id}),
+					'[]'::json)`,
+			})
+			.from(coreEntity)
+			.leftJoin(coreEntityWork, eq(coreEntityWork.id, coreEntity.id))
+			.where(
+				list === "unknown"
+					? eq(coreEntity.kind, "unknown")
+					: and(ne(coreEntity.kind, "unknown"), isNull(coreEntity.pictureKey)),
+			)
+			.orderBy(asc(sql`coalesce(${coreEntity.sortName}, ${coreEntity.name})`));
+		return rows.map((row) => ({ ...row, externalIds: toExternalIds(row.externalIds) }));
+	}
+
+	// The first of these external ids held by another node than this entity
+	findTakenExternalId(externalIds: ExternalIds, entityId?: string) {
+		return findTakenExternalId(this.db, externalIds, entityId);
 	}
 
 	// The entities of this kind named exactly like one of these names, case and accents ignored, each with the
@@ -133,12 +165,18 @@ export class EntitiesRepository {
 		await tx.delete(coreNode).where(eq(coreNode.id, remove.id));
 	}
 
-	create(entity: EntityFields) {
-		return this.db.transaction((tx) => createEntity(tx, entity));
+	create({ externalIds, ...entity }: EntityFields) {
+		return this.db.transaction(async (tx) => {
+			const created = await createEntity(tx, entity);
+			if (externalIds) {
+				await setExternalIds(tx, entity.id, externalIds);
+			}
+			return created;
+		});
 	}
 
 	// undefined when no entity has this id. Another kind moves the entity to it (see changeEntityKind).
-	update({ id, kind, name, sortName, realName, pictureKey, urls, medium }: EntityFields) {
+	update({ id, kind, name, sortName, realName, pictureKey, urls, medium, externalIds }: EntityFields) {
 		return this.db.transaction(async (tx) => {
 			const [current] = await tx.select({ kind: coreEntity.kind }).from(coreEntity).where(eq(coreEntity.id, id));
 			if (!current) {
@@ -159,6 +197,9 @@ export class EntitiesRepository {
 				return undefined;
 			}
 			await renameNode(tx, id, name);
+			if (externalIds) {
+				await setExternalIds(tx, id, externalIds);
+			}
 			return { ...entity, medium: workMedium };
 		});
 	}

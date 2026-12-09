@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { DeezerClient } from "./deezer.client.js";
 import type { EntitiesRepository } from "./entities.repository.js";
 import type { PortraitStorage } from "./portrait.storage.js";
+import type { WikidataClient } from "./wikidata.client.js";
 
-import { NotFoundError } from "../common/errors.js";
+import { ConflictError, NotFoundError, UpstreamError } from "../common/errors.js";
 import { EntitiesService } from "./entities.service.js";
 
 const ID = "0b9c1a2e-5d3f-4c8a-9e7b-1f2a3b4c5d6e";
@@ -24,14 +26,22 @@ function build(current?: { pictureKey: string | null; kind?: "person" | "organiz
 		findById: vi.fn().mockResolvedValue(stored),
 		create: vi.fn((fields) => Promise.resolve(fields)),
 		update: vi.fn((fields) => Promise.resolve(fields)),
+		findTakenExternalId: vi.fn().mockResolvedValue(undefined),
 	};
 	const portraits = {
 		isOwnUrl: (value: string) => value.startsWith("/images/entity/"),
 		upload: vi.fn().mockResolvedValue(NEW_KEY),
 		deleteObject: vi.fn().mockResolvedValue(undefined),
 	};
-	const service = new EntitiesService(repo as unknown as EntitiesRepository, portraits as unknown as PortraitStorage);
-	return { repo, portraits, service };
+	const deezer = { searchArtists: vi.fn().mockResolvedValue([]) };
+	const wikidata = { searchItems: vi.fn().mockResolvedValue([]) };
+	const service = new EntitiesService(
+		repo as unknown as EntitiesRepository,
+		portraits as unknown as PortraitStorage,
+		deezer as unknown as DeezerClient,
+		wikidata as unknown as WikidataClient,
+	);
+	return { repo, portraits, deezer, wikidata, service };
 }
 
 describe("EntitiesService.save", () => {
@@ -82,5 +92,62 @@ describe("EntitiesService.save", () => {
 		const { repo, service } = build({ pictureKey: null, kind: "organization" });
 		await service.update(ID, CARROLL);
 		expect(repo.update).toHaveBeenCalledWith(expect.objectContaining({ id: ID, kind: "person" }));
+	});
+});
+
+describe("EntitiesService external ids", () => {
+	it("saves the external ids with the entity", async () => {
+		const { repo, service } = build({ pictureKey: null });
+		await service.update(ID, { ...CARROLL, externalIds: { deezer: "58707", wikidata: "Q55128479" } });
+		expect(repo.findTakenExternalId).toHaveBeenCalledWith({ deezer: "58707", wikidata: "Q55128479" }, ID);
+		expect(repo.update).toHaveBeenCalledWith(
+			expect.objectContaining({ externalIds: { deezer: "58707", wikidata: "Q55128479" } }),
+		);
+	});
+
+	it("409s on an id held by another entity, before uploading anything", async () => {
+		const { repo, portraits, service } = build({ pictureKey: null });
+		repo.findTakenExternalId.mockResolvedValue({ source: "deezer", externalId: "58707" });
+		await expect(
+			service.update(ID, { ...CARROLL, picture: "https://example.org/a.jpg", externalIds: { deezer: "58707" } }),
+		).rejects.toBeInstanceOf(ConflictError);
+		expect(portraits.upload).not.toHaveBeenCalled();
+		expect(repo.update).not.toHaveBeenCalled();
+	});
+
+	it("409s on an id saved elsewhere meanwhile, and deletes the portrait just uploaded", async () => {
+		const { repo, portraits, service } = build({ pictureKey: null });
+		repo.update.mockRejectedValue(
+			new Error("insert failed", { cause: { code: "23505", constraint: "external_id_source_external_id_key" } }),
+		);
+		await expect(
+			service.update(ID, { ...CARROLL, picture: "https://example.org/a.jpg", externalIds: { deezer: "58707" } }),
+		).rejects.toBeInstanceOf(ConflictError);
+		expect(portraits.deleteObject).toHaveBeenCalledWith(NEW_KEY);
+	});
+});
+
+describe("EntitiesService picture suggestions", () => {
+	const DANAKIL = { id: "58707", name: "Danakil", picture: "https://e/x.jpg", fans: 1, link: "https://d/58707" };
+
+	it("searches a source by the entity's name", async () => {
+		const { deezer, wikidata, service } = build({ pictureKey: null });
+		deezer.searchArtists.mockResolvedValue([DANAKIL]);
+		expect(await service.deezerSuggestions(ID)).toEqual([DANAKIL]);
+		expect(deezer.searchArtists).toHaveBeenCalledWith("Lewis Carroll");
+		expect(wikidata.searchItems).not.toHaveBeenCalled();
+	});
+
+	it("passes on the source's failure (502)", async () => {
+		const { wikidata, service } = build({ pictureKey: null });
+		wikidata.searchItems.mockRejectedValue(
+			new UpstreamError("upstream_unavailable", "down", { service: "wikidata" }),
+		);
+		await expect(service.wikidataSuggestions(ID)).rejects.toBeInstanceOf(UpstreamError);
+	});
+
+	it("404s on an unknown entity", async () => {
+		const { service } = build();
+		await expect(service.wikidataSuggestions(ID)).rejects.toBeInstanceOf(NotFoundError);
 	});
 });

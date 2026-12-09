@@ -46,6 +46,16 @@ describe("entities routes", () => {
 		expect(ctx.db.select).toHaveBeenCalled();
 	});
 
+	it("GET /completion runs the completion query", async () => {
+		const res = await ctx.app.inject({ method: "GET", url: "/entities/completion?list=unknown" });
+		expect(res.statusCode).toBe(200);
+		expect(ctx.db.select).toHaveBeenCalled();
+	});
+
+	it("GET /completion rejects an unknown list", async () => {
+		expect((await ctx.app.inject({ method: "GET", url: "/entities/completion?list=all" })).statusCode).toBe(400);
+	});
+
 	it("GET / rejects an unknown kind", async () => {
 		expect((await ctx.app.inject({ method: "GET", url: "/entities?kind=robot" })).statusCode).toBe(400);
 	});

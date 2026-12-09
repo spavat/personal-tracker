@@ -1,12 +1,16 @@
-import type { EntityKind, SaveEntityBody } from "@personal-tracker/shared/entity";
+import type { ExternalIds } from "@personal-tracker/shared/common";
+import type { EntityCompletionList, EntityKind, SaveEntityBody } from "@personal-tracker/shared/entity";
 
 import { Injectable, Logger } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 
-import { NotFoundError } from "../common/errors.js";
+import { ConflictError, NotFoundError } from "../common/errors.js";
+import { isExternalIdTaken } from "../database/node.query.js";
+import { DeezerClient } from "./deezer.client.js";
 import { EntitiesRepository } from "./entities.repository.js";
 import { toEntityView } from "./entity.entity.js";
 import { PortraitStorage } from "./portrait.storage.js";
+import { WikidataClient } from "./wikidata.client.js";
 
 @Injectable()
 export class EntitiesService {
@@ -15,11 +19,31 @@ export class EntitiesService {
 	constructor(
 		private readonly repo: EntitiesRepository,
 		private readonly portraits: PortraitStorage,
+		private readonly deezer: DeezerClient,
+		private readonly wikidata: WikidataClient,
 	) {}
 
 	async list(query: { kind?: EntityKind; search?: string }) {
 		this.logger.log("list");
 		return (await this.repo.findAll(query)).map(toEntityView);
+	}
+
+	async completion(list: EntityCompletionList) {
+		this.logger.log(`completion ${list}`);
+		return (await this.repo.findForCompletion(list)).map(toEntityView);
+	}
+
+	// searched by the entity's name (502 when the source fails)
+	async deezerSuggestions(id: string) {
+		this.logger.log("deezer suggestions");
+		const entity = (await this.repo.findById(id)) ?? notFound();
+		return this.deezer.searchArtists(entity.name);
+	}
+
+	async wikidataSuggestions(id: string) {
+		this.logger.log("wikidata suggestions");
+		const entity = (await this.repo.findById(id)) ?? notFound();
+		return this.wikidata.searchItems(entity.name);
 	}
 
 	create(body: SaveEntityBody) {
@@ -39,6 +63,7 @@ export class EntitiesService {
 		if (id && !current) {
 			return undefined;
 		}
+		await this.assertExternalIdsFree(entity.externalIds, id);
 		const entityId = id ?? randomUUID();
 
 		// left out or the URL given by the server = unchanged, another source = new portrait, null = none
@@ -50,7 +75,15 @@ export class EntitiesService {
 		}
 
 		const fields = { ...entity, id: entityId, pictureKey };
-		const saved = current ? await this.repo.update(fields) : await this.repo.create(fields);
+		let saved: Awaited<ReturnType<EntitiesRepository["update"]>>;
+		try {
+			saved = current ? await this.repo.update(fields) : await this.repo.create(fields);
+		} catch (error) {
+			if (pictureKey && pictureKey !== current?.pictureKey) {
+				await this.deletePortrait(pictureKey);
+			}
+			throw externalIdTakenOr(error);
+		}
 		if (!saved) {
 			if (pictureKey && pictureKey !== current?.pictureKey) {
 				await this.deletePortrait(pictureKey);
@@ -62,6 +95,14 @@ export class EntitiesService {
 			await this.deletePortrait(current.pictureKey);
 		}
 		return toEntityView(saved);
+	}
+
+	// an outside id names a single entity (409 external_id_taken)
+	private async assertExternalIdsFree(externalIds: ExternalIds | undefined, id?: string) {
+		const taken = externalIds && (await this.repo.findTakenExternalId(externalIds, id));
+		if (taken) {
+			throw new ConflictError("external_id_taken", "the external id is already on another node", taken);
+		}
 	}
 
 	// A portrait left behind in S3 is harmless: its deletion never fails the request
@@ -76,4 +117,11 @@ export class EntitiesService {
 
 function notFound(): never {
 	throw new NotFoundError("entity");
+}
+
+// a save that lost the race for an external id (checked free, then saved elsewhere first) answers as the check would
+function externalIdTakenOr(error: unknown) {
+	return isExternalIdTaken(error)
+		? new ConflictError("external_id_taken", "the external id was saved on another node meanwhile", {})
+		: error;
 }

@@ -18,6 +18,7 @@ import { linkEntityItem, renderEntityResultItem } from "./search-fn";
 const links = [
 	{ link: "/entities", label: "Liste" },
 	{ link: "/entities/merge", label: "Fusionner", ownerOnly: true },
+	{ link: "/entities/complete", label: "Compléter", ownerOnly: true },
 ];
 
 export default function AppEntities() {

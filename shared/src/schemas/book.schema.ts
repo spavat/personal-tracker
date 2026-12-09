@@ -400,7 +400,8 @@ export type GetReportResponse = z.infer<typeof GetReportResponseSchema>;
 // LOOKUP: a book or an edition found in an outside source (Open Library…), to fill in the forms.
 // See .scratch/reading-book-openlibrary/spec.md
 //
-export const LookupSourceSchema = ExternalSourceSchema;
+// the outside sources of books (deezer and wikidata name entities)
+export const LookupSourceSchema = ExternalSourceSchema.extract(["openLibrary"]);
 export type LookupSource = z.infer<typeof LookupSourceSchema>;
 
 // An ISBN-10 or ISBN-13 without its hyphens and spaces ("978-2-07-036002-4" → "9782070360024"), else null

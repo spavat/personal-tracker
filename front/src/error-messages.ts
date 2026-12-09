@@ -97,6 +97,8 @@ const DUPLICATE_ITEMS: Record<string, string> = {
 };
 const EXTERNAL_SOURCE_NAMES: Record<string, string> = {
 	openLibrary: "Open Library",
+	deezer: "Deezer",
+	wikidata: "Wikidata",
 	feed: "de flux", // a broadcast episode's RSS guid / YouTube id
 };
 const SYNC_IN_PROGRESS: Record<string, string> = {
@@ -110,21 +112,23 @@ const TEXTS: Record<ErrorBody["code"], Text> = {
 		DEPENDENTS[`${params.resource}.${params.dependent}`]?.(params) ?? "Suppression impossible : élément utilisé",
 	sync_in_progress: ({ service }) => SYNC_IN_PROGRESS[service] ?? "Une synchronisation est déjà en cours",
 	upstream_unavailable: ({ service, status, reason }) =>
-		service === "feed"
-			? "Impossible de récupérer les derniers épisodes"
-			: service === "catalog"
-				? "Impossible de lire le flux du catalogue"
-				: service === "extract"
-					? "Impossible d'extraire les informations du lien"
-					: service === "openLibrary"
-						? status
-							? `Open Library a répondu ${status}`
-							: reason === "unexpected_body"
-								? "Open Library a donné une réponse illisible"
-								: "Open Library est injoignable"
-						: status
-							? `${service} a répondu ${status}`
-							: `${service} n'est pas configuré`,
+		reason === "rate_limited"
+			? `${EXTERNAL_SOURCE_NAMES[service] ?? service} refuse trop de recherches : réessayer dans une minute`
+			: service === "feed"
+				? "Impossible de récupérer les derniers épisodes"
+				: service === "catalog"
+					? "Impossible de lire le flux du catalogue"
+					: service === "extract"
+						? "Impossible d'extraire les informations du lien"
+						: service === "openLibrary"
+							? status
+								? `Open Library a répondu ${status}`
+								: reason === "unexpected_body"
+									? "Open Library a donné une réponse illisible"
+									: "Open Library est injoignable"
+							: status
+								? `${service} a répondu ${status}`
+								: `${service} n'est pas configuré`,
 	invalid_image: ({ resource }) => INVALID_IMAGE[resource] ?? "Image illisible",
 	invalid_reference: (params) => INVALID_REFERENCE[params.resource]?.(params) ?? "Référence inconnue",
 	cycle: ({ resource }) => CYCLE[resource] ?? "Un élément ne peut pas se contenir lui-même",

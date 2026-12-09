@@ -37,5 +37,149 @@
 				}
 			}
 		}
+
+		/* the completion page: a batch of entities, each with its picture suggestions */
+		.complete-toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem 1rem;
+			margin-bottom: 1rem;
+		}
+		.complete-lists {
+			display: flex;
+			gap: 0.5rem;
+			a.active {
+				font-weight: bold;
+				text-decoration: underline;
+			}
+		}
+		.completion-head {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: end;
+			gap: 0.5rem 1rem;
+			/* the selects right after the name, aligned from one row to the next */
+			h3 {
+				width: 14rem;
+				overflow-wrap: anywhere;
+			}
+		}
+		/* a short line between two entities */
+		.completion-separator {
+			width: 40%;
+			margin: 1.5rem auto;
+			border: none;
+			border-top: 1px solid #555;
+		}
+		.completion-sources {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem 1rem;
+			width: 100%;
+		}
+		.completion-candidates {
+			display: flex;
+			flex-wrap: wrap;
+			flex: 1;
+			min-width: 0;
+			gap: 0.5rem;
+			.candidate {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.25rem;
+				width: 9rem;
+				padding: 0.5rem;
+				text-align: center;
+				position: relative;
+				border: 3px solid transparent;
+				/* the portrait chosen: accent border and tint, a ring around the image, a check in the corner */
+				&.picked {
+					border-color: var(--accent-color, #4a9eff);
+					background: color-mix(in srgb, var(--accent-color, #4a9eff) 18%, transparent);
+					> img {
+						outline: 3px solid var(--accent-color, #4a9eff);
+						outline-offset: 2px;
+					}
+					&::after {
+						content: "✓";
+						position: absolute;
+						top: 0.25rem;
+						right: 0.25rem;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						width: 1.5rem;
+						height: 1.5rem;
+						border-radius: 50%;
+						background: var(--accent-color, #4a9eff);
+						color: white;
+						font-weight: bold;
+					}
+				}
+				/* the tile's own image only (not the cropper's) */
+				> img {
+					width: 100%;
+					aspect-ratio: 1;
+					object-fit: cover;
+					border-radius: 50%;
+				}
+				.candidate-name {
+					font-weight: bold;
+					overflow-wrap: anywhere;
+				}
+			}
+			/* the portrait set by hand: a tile like the suggestions */
+			.candidate.manual {
+				border-style: dashed;
+				border-color: #555;
+				&.picked {
+					border-style: solid;
+					border-color: var(--accent-color, #4a9eff);
+				}
+				&.drag-over {
+					border-color: var(--accent-color, #4a9eff);
+				}
+				/* a wider tile while cropping, still in the row of suggestions */
+				&.cropping {
+					width: 18rem;
+					border-style: solid;
+					.image-cropper {
+						width: 100%;
+					}
+					.crop-area {
+						height: 220px;
+					}
+				}
+				.manual-placeholder {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					width: 100%;
+					aspect-ratio: 1;
+					border-radius: 50%;
+					font-size: 2rem;
+					background: color-mix(in srgb, currentColor 8%, transparent);
+				}
+				/* "parcourir" and its hidden file input (not the cropper's labels) */
+				> .smalltext > label {
+					text-decoration: underline;
+					cursor: pointer;
+					input {
+						display: none;
+					}
+				}
+				> input[type="text"] {
+					width: 100%;
+					min-width: 0;
+				}
+				.manual-actions {
+					display: flex;
+					gap: 0.25rem;
+				}
+			}
+		}
 	}
 }

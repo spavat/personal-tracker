@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { SearchQSSchema, SortQSSchema } from "./common.schema";
+import { ExternalIdsSchema, SearchQSSchema, SortQSSchema } from "./common.schema";
 
 // People, groups and organizations shared by every module (authors, translators, publishers, artists…), and works
 // credited as such (a soundtrack's movie, a cast recording's show, a compilation series). `unknown`: not known to be a
@@ -37,17 +37,51 @@ export const EntityListResponseSchema = z.array(EntitySchema);
 // Creates the entity when no id is given. Another kind on update moves the entity to it (its credits are kept, the
 // fields of its former kind are lost).
 // `picture`: the URL given by the server or left out = unchanged, another URL or a data URI = new portrait,
-// null = no portrait. `medium` is ignored on another kind than `work`.
+// null = no portrait. `medium` is ignored on another kind than `work`. `externalIds` (its Deezer artist, its
+// Wikidata item): left out = unchanged, given = replaces them all.
 export const SaveEntityBodyRequestSchema = EntitySchema.omit({ id: true }).extend({
 	sortName: EntitySchema.shape.sortName.default(null),
 	medium: EntitySchema.shape.medium.default(null),
 	realName: EntitySchema.shape.realName.default(null),
 	picture: EntitySchema.shape.picture.optional(),
 	urls: EntitySchema.shape.urls.default([]),
+	externalIds: ExternalIdsSchema.optional(),
 });
 export type SaveEntityBody = z.infer<typeof SaveEntityBodyRequestSchema>;
 export const SaveEntityResponseSchema = EntitySchema;
 export const EntityParamsRequestSchema = z.object({ id: z.uuid() });
+
+//
+// COMPLETION: the entities to complete (see .scratch/entity-completion/spec.md)
+//
+// unknown: of kind `unknown`; picture: of another kind, without portrait
+export const EntityCompletionListSchema = z.enum(["unknown", "picture"]);
+export type EntityCompletionList = z.infer<typeof EntityCompletionListSchema>;
+export const EntityCompletionQuerystringRequestSchema = z.object({ list: EntityCompletionListSchema });
+export const EntityCompletionItemSchema = EntitySchema.extend({ externalIds: ExternalIdsSchema });
+export type EntityCompletionItem = z.infer<typeof EntityCompletionItemSchema>;
+export const EntityCompletionResponseSchema = z.array(EntityCompletionItemSchema);
+
+// The pictures found for an entity's name, one source per route: Deezer artists (searched for every row), Wikidata
+// items with an image (searched on demand: its search refuses frequent anonymous calls)
+export const DeezerSuggestionSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	picture: z.url(),
+	fans: z.number(),
+	link: z.url(),
+});
+export const WikidataSuggestionSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	description: z.string().nullable(),
+	picture: z.url(),
+	link: z.url(),
+});
+export type DeezerSuggestion = z.infer<typeof DeezerSuggestionSchema>;
+export type WikidataSuggestion = z.infer<typeof WikidataSuggestionSchema>;
+export const DeezerSuggestionsResponseSchema = z.array(DeezerSuggestionSchema);
+export const WikidataSuggestionsResponseSchema = z.array(WikidataSuggestionSchema);
 
 //
 // DIRECTORY
