@@ -9,6 +9,8 @@ const CREATE_LABEL: Record<EntityKind, (name: string) => string> = {
 	person: (name) => `Créer la personne « ${name} »`,
 	group: (name) => `Créer le groupe « ${name} »`,
 	organization: (name) => `Créer l'organisation « ${name} »`,
+	work: (name) => `Créer l'œuvre « ${name} »`,
+	unknown: (name) => `Créer « ${name} » (personne ou groupe)`,
 };
 
 type EntitySearchSelectProps = {
@@ -26,7 +28,8 @@ export default function EntitySearchSelect({ kind, value, onChange, ...props }: 
 	const { data = [] } = useQuery(entitiesQuery(kind));
 
 	const createMutation = useMutation({
-		mutationFn: (name: string) => saveEntity({ kind, name, sortName: null, realName: null, urls: [] }),
+		mutationFn: (name: string) =>
+			saveEntity({ kind, name, sortName: null, realName: null, urls: [], medium: null }),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["entities", kind] }),
 	});
 

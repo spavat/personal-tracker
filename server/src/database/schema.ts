@@ -401,6 +401,7 @@ export const coreNodeType = core.enum("node_type", [
 	"show_place",
 	"comic_work",
 	"comic_series",
+	"album",
 ]);
 
 export const coreNode = core.table("node", {
@@ -453,9 +454,10 @@ export const coreLink = core.table(
 	],
 );
 
-export const coreEntityKind = core.enum("entity_kind", ["person", "group", "organization"]);
+export const coreEntityKind = core.enum("entity_kind", ["person", "group", "organization", "work", "unknown"]);
 
-// People, groups and organizations (supertype). The kind-specific fields live in the core.entity_<kind> tables.
+// People, groups, organizations, works credited as such, and artists not known to be a person or a group
+// (supertype). The kind-specific fields live in the core.entity_<kind> tables.
 export const coreEntity = core.table(
 	"entity",
 	{
@@ -473,7 +475,7 @@ export const coreEntity = core.table(
 	(table) => [unique("entity_id_kind_key").on(table.id, table.kind), index().on(table.kind)],
 );
 
-function entitySubtypeConstraints(name: string, kind: "person" | "group" | "organization") {
+function entitySubtypeConstraints(name: string, kind: (typeof coreEntityKind.enumValues)[number]) {
 	return (table: { id: AnyPgColumn; kind: AnyPgColumn }) => [
 		foreignKey({
 			name: `${name}_entity_fkey`,
@@ -515,6 +517,30 @@ export const coreEntityOrganization = core.table(
 		dissolvedOn: date(),
 	},
 	entitySubtypeConstraints("entity_organization", "organization"),
+);
+
+export const coreEntityWorkMedium = core.enum("entity_work_medium", ["show", "movie", "game", "series", "compilation"]);
+
+// A work credited as an artist (a soundtrack's movie or game, a cast recording's show, a compilation series), recorded
+// without the work's own node: only what was consumed is recorded. See .scratch/music-postgres/spec.md
+export const coreEntityWork = core.table(
+	"entity_work",
+	{
+		id: uuid().primaryKey(),
+		kind: coreEntityKind().default("work").notNull(),
+		medium: coreEntityWorkMedium(),
+	},
+	entitySubtypeConstraints("entity_work", "work"),
+);
+
+// Not known to be a person or a group yet (most music artists): no field of its own
+export const coreEntityUnknown = core.table(
+	"entity_unknown",
+	{
+		id: uuid().primaryKey(),
+		kind: coreEntityKind().default("unknown").notNull(),
+	},
+	entitySubtypeConstraints("entity_unknown", "unknown"),
 );
 
 // Book: a book has editions (language, translators, cover…), models (tables of contents) shared by
@@ -1008,4 +1034,77 @@ export const comicSeriesItem = comic.table(
 		// a work or a sub-series
 		check("series_item_one_kind_check", sql`num_nonnulls(${table.workId}, ${table.childSeriesId}) = 1`),
 	],
+);
+
+// Music: an album (or EP, the unit: songs are not tracked) credited to the entities of its "album artist" tag, and its
+// listenings. See .scratch/music-postgres/spec.md
+export const music = snakeCase.schema("music");
+
+// Two levels: a genre and the group it counts under in the stats (a group has no parent)
+export const musicGenre = music.table(
+	"genre",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		name: text().notNull().unique(),
+		parentId: uuid().references((): AnyPgColumn => musicGenre.id, { onDelete: "set null" }),
+	},
+	(table) => [index().on(table.parentId), check("genre_not_self_check", sql`${table.parentId} <> ${table.id}`)],
+);
+
+export const musicAlbum = music.table(
+	"album",
+	{
+		id: uuid()
+			.primaryKey()
+			.references(() => coreNode.id, { onDelete: "cascade" }),
+		title: text().notNull(),
+		// "1997" or "2023-12-01": the lexical order is the chronological one
+		releaseDate: text(),
+		// minutes, the whole album
+		duration: integer().notNull(),
+		genreId: uuid()
+			.notNull()
+			.references(() => musicGenre.id),
+		// left out of the artist rankings
+		compilation: boolean().default(false).notNull(),
+	},
+	(table) => [
+		index().on(table.genreId),
+		check("album_release_date_check", sql`${table.releaseDate} ~ '^[0-9]{4}(-[0-9]{2}-[0-9]{2})?$'`),
+	],
+);
+
+export const musicAlbumArtist = music.table(
+	"album_artist",
+	{
+		albumId: uuid()
+			.notNull()
+			.references(() => musicAlbum.id, { onDelete: "cascade" }),
+		entityId: uuid()
+			.notNull()
+			.references(() => coreEntity.id),
+		// name printed on this album when it differs from the entity's
+		creditedAs: text(),
+		order: integer().default(0).notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.albumId, table.entityId] }), index().on(table.entityId)],
+);
+
+// One listening of an album on a day
+export const musicListening = music.table(
+	"listening",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		albumId: uuid()
+			.notNull()
+			.references(() => musicAlbum.id, { onDelete: "cascade" }),
+		date: date().notNull(),
+		// minutes listened; NULL = the whole album
+		duration: integer(),
+		contextTags: text().array().default([]).notNull(),
+		createdAt: localTimestamp()
+			.default(sql`now()`)
+			.notNull(),
+	},
+	(table) => [index().on(table.albumId), index().on(table.date)],
 );

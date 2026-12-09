@@ -51,6 +51,7 @@ function EntityEditor({ entity, onDone }: { entity: Entity; onDone: (kind: Entit
 					sortName: sortName.trim() || null,
 					realName: entity.realName,
 					urls: entity.urls,
+					medium: entity.medium,
 				},
 				entity.id,
 			),

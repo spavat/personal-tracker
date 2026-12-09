@@ -438,4 +438,46 @@ export const relations = defineRelations(schema, (r) => ({
 			to: r.comicSeries.id,
 		}),
 	},
+	musicGenre: {
+		parent: r.one.musicGenre({
+			from: r.musicGenre.parentId,
+			to: r.musicGenre.id,
+			alias: "genre_parent",
+		}),
+		children: r.many.musicGenre({
+			from: r.musicGenre.id,
+			to: r.musicGenre.parentId,
+			alias: "genre_parent",
+		}),
+	},
+	musicAlbum: {
+		genre: r.one.musicGenre({
+			from: r.musicAlbum.genreId,
+			to: r.musicGenre.id,
+		}),
+		artists: r.many.musicAlbumArtist({
+			from: r.musicAlbum.id,
+			to: r.musicAlbumArtist.albumId,
+		}),
+		listenings: r.many.musicListening({
+			from: r.musicAlbum.id,
+			to: r.musicListening.albumId,
+		}),
+	},
+	musicAlbumArtist: {
+		album: r.one.musicAlbum({
+			from: r.musicAlbumArtist.albumId,
+			to: r.musicAlbum.id,
+		}),
+		entity: r.one.coreEntity({
+			from: r.musicAlbumArtist.entityId,
+			to: r.coreEntity.id,
+		}),
+	},
+	musicListening: {
+		album: r.one.musicAlbum({
+			from: r.musicListening.albumId,
+			to: r.musicAlbum.id,
+		}),
+	},
 }));

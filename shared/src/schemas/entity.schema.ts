@@ -2,9 +2,14 @@ import * as z from "zod";
 
 import { SearchQSSchema, SortQSSchema } from "./common.schema";
 
-// People, groups and organizations shared by every module (authors, translators, publishers, artists…)
-export const EntityKindSchema = z.enum(["person", "group", "organization"]);
+// People, groups and organizations shared by every module (authors, translators, publishers, artists…), and works
+// credited as such (a soundtrack's movie, a cast recording's show, a compilation series). `unknown`: not known to be a
+// person or a group yet (most music artists).
+export const EntityKindSchema = z.enum(["person", "group", "organization", "work", "unknown"]);
 export type EntityKind = z.infer<typeof EntityKindSchema>;
+// what a `work` entity is
+export const EntityWorkMediumSchema = z.enum(["show", "movie", "game", "series", "compilation"]);
+export type EntityWorkMedium = z.infer<typeof EntityWorkMediumSchema>;
 
 export const EntitySchema = z.object({
 	id: z.uuid(),
@@ -14,6 +19,7 @@ export const EntitySchema = z.object({
 	realName: z.string().trim().nonempty().nullable(),
 	picture: z.string().nullable(),
 	urls: z.array(z.url()),
+	medium: EntityWorkMediumSchema.nullable(),
 });
 export type Entity = z.infer<typeof EntitySchema>;
 
@@ -31,9 +37,10 @@ export const EntityListResponseSchema = z.array(EntitySchema);
 // Creates the entity when no id is given. Another kind on update moves the entity to it (its credits are kept, the
 // fields of its former kind are lost).
 // `picture`: the URL given by the server or left out = unchanged, another URL or a data URI = new portrait,
-// null = no portrait
+// null = no portrait. `medium` is ignored on another kind than `work`.
 export const SaveEntityBodyRequestSchema = EntitySchema.omit({ id: true }).extend({
 	sortName: EntitySchema.shape.sortName.default(null),
+	medium: EntitySchema.shape.medium.default(null),
 	realName: EntitySchema.shape.realName.default(null),
 	picture: EntitySchema.shape.picture.optional(),
 	urls: EntitySchema.shape.urls.default([]),

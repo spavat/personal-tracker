@@ -10,6 +10,8 @@ import {
 	coreEntityGroup,
 	coreEntityOrganization,
 	coreEntityPerson,
+	coreEntityUnknown,
+	coreEntityWork,
 	coreExternalId,
 	coreLink,
 	coreNode,
@@ -18,12 +20,22 @@ import {
 export type Tx = Parameters<Parameters<Drizzle["transaction"]>[0]>[0];
 export type NodeType = (typeof coreNode.$inferInsert)["type"];
 export type EntityKind = (typeof coreEntity.$inferInsert)["kind"];
+export type EntityWorkMedium = (typeof coreEntityWork.$inferSelect)["medium"];
 
 const ENTITY_SUBTYPE_TABLE = {
 	person: coreEntityPerson,
 	group: coreEntityGroup,
 	organization: coreEntityOrganization,
+	work: coreEntityWork,
+	unknown: coreEntityUnknown,
 } as const;
+
+// The subtype row of an entity: a work keeps its medium, the other kinds have no field set at creation
+function insertEntitySubtype(tx: Tx, id: string, kind: EntityKind, medium: EntityWorkMedium = null) {
+	return kind === "work"
+		? tx.insert(coreEntityWork).values({ id, medium })
+		: tx.insert(ENTITY_SUBTYPE_TABLE[kind]).values({ id });
+}
 
 // Every linkable row is created with its node, in the caller's transaction, with the same id.
 export async function createNode(tx: Tx, { type, label, id }: { type: NodeType; label: string; id?: string }) {
@@ -45,6 +57,7 @@ export async function createEntity(
 		realName = null,
 		pictureKey = null,
 		urls = [],
+		medium = null,
 		id,
 	}: {
 		kind: EntityKind;
@@ -53,6 +66,8 @@ export async function createEntity(
 		realName?: string | null;
 		pictureKey?: string | null;
 		urls?: string[];
+		// a work's medium, ignored for another kind
+		medium?: EntityWorkMedium;
 		id?: string;
 	},
 ) {
@@ -69,17 +84,23 @@ export async function createEntity(
 			pictureKey: coreEntity.pictureKey,
 			urls: coreEntity.urls,
 		});
-	await tx.insert(ENTITY_SUBTYPE_TABLE[kind]).values({ id: entityId });
-	return entity;
+	await insertEntitySubtype(tx, entityId, kind, medium);
+	return { ...entity, medium: kind === "work" ? medium : null };
 }
 
 // Moves an entity to another kind: its subtype row (and the fields specific to its former kind) is replaced. The
 // credits point to the entity, not to its kind: they stay.
-export async function changeEntityKind(tx: Tx, id: string, from: EntityKind, to: EntityKind) {
+export async function changeEntityKind(
+	tx: Tx,
+	id: string,
+	from: EntityKind,
+	to: EntityKind,
+	medium: EntityWorkMedium = null,
+) {
 	// the subtype row references (id, kind): it goes before the kind changes
 	await tx.delete(ENTITY_SUBTYPE_TABLE[from]).where(eq(ENTITY_SUBTYPE_TABLE[from].id, id));
 	await tx.update(coreEntity).set({ kind: to }).where(eq(coreEntity.id, id));
-	await tx.insert(ENTITY_SUBTYPE_TABLE[to]).values({ id });
+	await insertEntitySubtype(tx, id, to, medium);
 }
 
 type ExternalIdRow = { source: ExternalSource; externalId: string };

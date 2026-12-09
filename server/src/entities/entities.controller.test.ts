@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { coreEntity, coreEntityPerson, coreNode } from "../database/schema.js";
+import { coreEntity, coreEntityPerson, coreEntityWork, coreNode } from "../database/schema.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { buildTestApp } from "../test-support/test-app.js";
 import { EntitiesModule } from "./entities.module.js";
@@ -15,10 +15,14 @@ const CARROLL = {
 	sortName: "Carroll, Lewis",
 	realName: "Charles Lutwidge Dodgson",
 	urls: ["https://fr.wikipedia.org/wiki/Lewis_Carroll"],
+	medium: null,
 };
 // as stored: the portrait is a key, given as a URL
 const CARROLL_ROW = { ...CARROLL, pictureKey: null };
 const CARROLL_VIEW = { ...CARROLL, picture: null };
+// a work credited as an artist (a cast recording)
+const WICKED = { ...CARROLL, kind: "work", name: "Wicked", sortName: null, realName: null, urls: [], medium: "show" };
+const WICKED_ROW = { ...WICKED, pictureKey: null };
 
 async function buildApp(builderResult?: unknown) {
 	const { db } = makeFakeDrizzle({ builderResult });
@@ -85,6 +89,52 @@ describe("entities routes", () => {
 		expect(res.statusCode).toBe(200);
 		expect(res.json()).toEqual(CARROLL_VIEW);
 		expect(ctx.db.update.mock.calls.map((call: unknown[]) => call[0])).toEqual([coreEntity, coreNode]);
+		expect(ctx.db.insert).not.toHaveBeenCalled();
+	});
+
+	it("POST / creates a work with its medium", async () => {
+		await ctx.app.close();
+		ctx = await buildApp([WICKED_ROW]);
+		const { id: _id, ...body } = WICKED;
+		const res = await ctx.app.inject({ method: "POST", url: "/entities", payload: body });
+		expect(res.statusCode).toBe(201);
+		expect(res.json()).toEqual({ ...WICKED, picture: null });
+		expect(ctx.db.insert).toHaveBeenLastCalledWith(coreEntityWork);
+	});
+
+	it("POST / rejects an unknown medium", async () => {
+		const res = await ctx.app.inject({
+			method: "POST",
+			url: "/entities",
+			payload: { kind: "work", name: "Wicked", medium: "opera" },
+		});
+		expect(res.statusCode).toBe(400);
+	});
+
+	it("POST / ignores a medium on another kind than work", async () => {
+		await ctx.app.close();
+		ctx = await buildApp([CARROLL_ROW]);
+		const { id: _id, ...body } = CARROLL;
+		const res = await ctx.app.inject({ method: "POST", url: "/entities", payload: { ...body, medium: "show" } });
+		expect(res.statusCode).toBe(201);
+		expect(res.json()).toMatchObject({ medium: null });
+	});
+
+	it("PUT /:id updates a work's medium in place", async () => {
+		await ctx.app.close();
+		ctx = await buildApp([WICKED_ROW]);
+		const res = await ctx.app.inject({
+			method: "PUT",
+			url: `/entities/${ID}`,
+			payload: { ...WICKED, medium: "movie" },
+		});
+		expect(res.statusCode).toBe(200);
+		expect(res.json()).toMatchObject({ kind: "work", medium: "movie" });
+		expect(ctx.db.update.mock.calls.map((call: unknown[]) => call[0])).toEqual([
+			coreEntityWork,
+			coreEntity,
+			coreNode,
+		]);
 		expect(ctx.db.insert).not.toHaveBeenCalled();
 	});
 

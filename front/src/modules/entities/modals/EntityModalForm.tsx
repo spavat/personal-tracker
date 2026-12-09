@@ -1,4 +1,4 @@
-import type { EntityKind } from "@personal-tracker/shared/entity";
+import type { EntityKind, EntityWorkMedium } from "@personal-tracker/shared/entity";
 
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -10,10 +10,12 @@ import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
 import { entityDetailsQuery } from "../api";
 import PortraitField from "../components/PortraitField";
-import { KIND_LABELS } from "../constants";
+import { KIND_LABELS, MEDIUM_LABELS } from "../constants";
 
 type EntityFormData = {
 	kind: EntityKind;
+	// a work's medium, "" = none
+	medium: EntityWorkMedium | "";
 	name: string;
 	sortName: string;
 	realName: string;
@@ -40,6 +42,7 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 		// data is loaded before the modal opens: applied once, never overwritten by a background refetch
 		defaultValues: {
 			kind: entity.kind,
+			medium: entity.medium ?? "",
 			name: entity.name,
 			sortName: entity.sortName ?? "",
 			realName: entity.realName ?? "",
@@ -57,6 +60,7 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 			saveEntity(
 				{
 					kind: data.kind,
+					medium: data.kind === "work" ? data.medium || null : null,
 					name: data.name.trim(),
 					sortName: data.sortName.trim() || null,
 					realName: data.realName.trim() || null,
@@ -114,6 +118,19 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 									</span>
 								)}
 							</label>
+							{kind === "work" && (
+								<label className="form-field">
+									<span>Support</span>
+									<select {...register("medium")}>
+										<option value="">—</option>
+										{Object.entries(MEDIUM_LABELS).map(([value, label]) => (
+											<option key={value} value={value}>
+												{label}
+											</option>
+										))}
+									</select>
+								</label>
+							)}
 							<label className="form-field">
 								<span>Nom de tri</span>
 								<input

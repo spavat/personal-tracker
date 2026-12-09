@@ -48,6 +48,7 @@ describe("directory routes", () => {
 				realName: null,
 				pictureKey: null,
 				urls: [],
+				medium: null,
 				spectacleIds: [],
 				ids: [],
 			},

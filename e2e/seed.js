@@ -1614,7 +1614,7 @@ async function resetDb() {
 			const conn = new Client({ connectionString: testPostgresUrl(workerIndex()) });
 			await conn.connect();
 			const { rows } = await conn.query(
-				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'book', 'broadcast', 'comic')",
+				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'book', 'broadcast', 'comic', 'music')",
 			);
 			// One statement for every table, so foreign keys between them don't get in the way.
 			// A request of the still-open page can deadlock with it (40P01): Postgres cancels one side, retry.

@@ -18,6 +18,7 @@
 		"import-strava": "node --env-file-if-exists=.env dist/scripts/import-strava.js",
 		"move-book-covers": "node --env-file-if-exists=.env dist/scripts/move-book-covers.js",
 		"migrate-comic": "node --env-file-if-exists=.env dist/scripts/migrate-comic.js",
+		"migrate-music": "node --env-file-if-exists=.env dist/scripts/migrate-music.js",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

@@ -7,7 +7,7 @@ import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { entityDetailsQuery } from "../api";
 import EntityPortrait from "../components/EntityPortrait";
-import { KIND_LABELS, MODULE_NAME } from "../constants";
+import { KIND_LABELS, MEDIUM_LABELS, MODULE_NAME } from "../constants";
 import BooksSection from "../sections/BooksSection";
 import BroadcastSection from "../sections/BroadcastSection";
 import ComicSection from "../sections/ComicSection";
@@ -55,6 +55,7 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 					</div>
 					<span className="subtitle">
 						{KIND_LABELS[entity.kind]}
+						{entity.medium && <> · {MEDIUM_LABELS[entity.medium]}</>}
 						{entity.sortName && <> · {entity.sortName}</>}
 						{entity.realName && <> · Nom réel : {entity.realName}</>}
 					</span>

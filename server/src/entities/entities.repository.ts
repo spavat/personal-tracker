@@ -6,10 +6,18 @@ import { and, asc, eq, notInArray, or, sql } from "drizzle-orm";
 import { contains } from "../database/contains.query.js";
 import { DRIZZLE } from "../database/database.tokens.js";
 import { Drizzle } from "../database/drizzle.js";
-import { changeEntityKind, createEntity, moveNodeLinks, renameNode, type Tx } from "../database/node.query.js";
-import { coreEntity, coreExternalId, coreNode } from "../database/schema.js";
+import {
+	changeEntityKind,
+	createEntity,
+	type EntityWorkMedium,
+	moveNodeLinks,
+	renameNode,
+	type Tx,
+} from "../database/node.query.js";
+import { coreEntity, coreEntityWork, coreExternalId, coreNode } from "../database/schema.js";
 
-const ENTITY_COLUMNS = {
+// the columns of core_entity, returned by its writes
+const ENTITY_ROW_COLUMNS = {
 	id: coreEntity.id,
 	kind: coreEntity.kind,
 	name: coreEntity.name,
@@ -18,6 +26,8 @@ const ENTITY_COLUMNS = {
 	pictureKey: coreEntity.pictureKey,
 	urls: coreEntity.urls,
 };
+// with a work's medium: the reads left join core_entity_work
+const ENTITY_COLUMNS = { ...ENTITY_ROW_COLUMNS, medium: coreEntityWork.medium };
 
 export type EntityFields = {
 	id: string;
@@ -27,9 +37,11 @@ export type EntityFields = {
 	realName: string | null;
 	pictureKey: string | null;
 	urls: string[];
+	// a work's medium, null for another kind
+	medium: EntityWorkMedium;
 };
 
-// People, groups and organizations (core_entity), credited by the books and the shows
+// People, groups, organizations and works (core_entity), credited by the books, the shows, the programs…
 @Injectable()
 export class EntitiesRepository {
 	constructor(@Inject(DRIZZLE) private readonly db: Drizzle) {}
@@ -38,6 +50,7 @@ export class EntitiesRepository {
 		return this.db
 			.select(ENTITY_COLUMNS)
 			.from(coreEntity)
+			.leftJoin(coreEntityWork, eq(coreEntityWork.id, coreEntity.id))
 			.where(
 				and(
 					kind ? eq(coreEntity.kind, kind) : undefined,
@@ -76,7 +89,11 @@ export class EntitiesRepository {
 	}
 
 	async findById(id: string) {
-		const [entity] = await this.db.select(ENTITY_COLUMNS).from(coreEntity).where(eq(coreEntity.id, id));
+		const [entity] = await this.db
+			.select(ENTITY_COLUMNS)
+			.from(coreEntity)
+			.leftJoin(coreEntityWork, eq(coreEntityWork.id, coreEntity.id))
+			.where(eq(coreEntity.id, id));
 		return entity;
 	}
 
@@ -121,25 +138,28 @@ export class EntitiesRepository {
 	}
 
 	// undefined when no entity has this id. Another kind moves the entity to it (see changeEntityKind).
-	update({ id, kind, name, sortName, realName, pictureKey, urls }: EntityFields) {
+	update({ id, kind, name, sortName, realName, pictureKey, urls, medium }: EntityFields) {
 		return this.db.transaction(async (tx) => {
 			const [current] = await tx.select({ kind: coreEntity.kind }).from(coreEntity).where(eq(coreEntity.id, id));
 			if (!current) {
 				return undefined;
 			}
+			const workMedium = kind === "work" ? medium : null;
 			if (current.kind !== kind) {
-				await changeEntityKind(tx, id, current.kind, kind);
+				await changeEntityKind(tx, id, current.kind, kind, workMedium);
+			} else if (kind === "work") {
+				await tx.update(coreEntityWork).set({ medium: workMedium }).where(eq(coreEntityWork.id, id));
 			}
 			const [entity] = await tx
 				.update(coreEntity)
 				.set({ name, sortName, realName, pictureKey, urls })
 				.where(eq(coreEntity.id, id))
-				.returning(ENTITY_COLUMNS);
+				.returning(ENTITY_ROW_COLUMNS);
 			if (!entity) {
 				return undefined;
 			}
 			await renameNode(tx, id, name);
-			return entity;
+			return { ...entity, medium: workMedium };
 		});
 	}
 }

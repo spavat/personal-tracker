@@ -12,6 +12,7 @@ const entity = (id: string, name: string) => ({
 	realName: null,
 	pictureKey: null,
 	urls: [],
+	medium: null,
 });
 const NO_CREDITS = { show: new Map(), books: [], comics: [], programs: [], episodes: [] };
 
