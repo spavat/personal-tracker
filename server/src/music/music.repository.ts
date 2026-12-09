@@ -9,6 +9,7 @@ import { DRIZZLE } from "../database/database.tokens.js";
 import { Drizzle } from "../database/drizzle.js";
 import { createNode, renameNode, type Tx } from "../database/node.query.js";
 import { coreEntity, coreNode, musicAlbum, musicAlbumArtist, musicGenre, musicListening } from "../database/schema.js";
+import { portraitUrl } from "../entities/entity.entity.js";
 
 // An album with its genre and its artists, in order
 const ALBUM_WITH = {
@@ -18,7 +19,11 @@ const ALBUM_WITH = {
 
 type AlbumRow = typeof musicAlbum.$inferSelect & {
 	genre: { name: string; parent: { name: string } | null } | null;
-	artists: Array<{ entityId: string; creditedAs: string | null; entity: { name: string; kind: EntityKind } | null }>;
+	artists: Array<{
+		entityId: string;
+		creditedAs: string | null;
+		entity: { name: string; kind: EntityKind; pictureKey: string | null } | null;
+	}>;
 };
 type ListeningRow = Pick<typeof musicListening.$inferSelect, "id" | "date" | "duration" | "contextTags" | "createdAt">;
 
@@ -39,6 +44,7 @@ function toAlbum({ id, title, releaseDate, duration, compilation, genreId, genre
 			creditedAs,
 			name: entity!.name,
 			kind: entity!.kind,
+			picture: portraitUrl(entityId, entity!.pictureKey),
 		})),
 	};
 }

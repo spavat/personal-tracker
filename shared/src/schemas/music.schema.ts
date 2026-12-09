@@ -9,6 +9,8 @@ export const AlbumArtistSchema = z.object({
 	name: z.string(),
 	kind: EntityKindSchema,
 	creditedAs: z.string().nullable(),
+	// the entity's portrait URL
+	picture: z.string().nullable(),
 });
 export type AlbumArtist = z.infer<typeof AlbumArtistSchema>;
 export const artistName = (artist: AlbumArtist) => artist.creditedAs ?? artist.name;

@@ -1,5 +1,5 @@
 import { MusicListening } from "@personal-tracker/shared/music";
-import { Link, useNavigate, useLocation, Outlet } from "@tanstack/react-router";
+import { useNavigate, useLocation, Outlet } from "@tanstack/react-router";
 
 import PeriodSelector from "../../../components/display/PeriodSelector";
 import { HeaderPortal } from "../../../components/layout/HeaderPortal";
@@ -7,7 +7,7 @@ import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useMonthChanger } from "../../../hooks/use-month-changer";
 import { formatFullDay, formatMonth } from "../../../utils";
 import { listeningHistory } from "../api";
-import AlbumArtistLinks from "../components/AlbumArtistLinks";
+import CardListening from "../components/CardListening";
 
 export default function History({ period }: { period: string }) {
 	const navigate = useNavigate();
@@ -40,7 +40,6 @@ export default function History({ period }: { period: string }) {
 		{},
 	);
 	const hasListenings = listenings.length > 0;
-	let index = 1;
 	return (
 		<>
 			<HeaderPortal>
@@ -63,44 +62,17 @@ export default function History({ period }: { period: string }) {
 				</div>
 			)}
 
-			{hasListenings && (
-				<div className="grid">
-					{Object.entries(sortedListening).map(([day, values]) => (
-						<div key={day} className="card_item">
-							<h3>{formatFullDay(day)}</h3>
-							{values.map((listening) => {
-								let date = "????";
-								if (listening.album.releaseDate) {
-									date = listening.album.releaseDate.substring(0, 4);
-								}
-								return (
-									<span key={listening.id}>
-										<span>
-											<span className="monospace">#{index++}</span>{" "}
-											<b>
-												<AlbumArtistLinks album={listening.album} separator=", " />
-											</b>{" "}
-											-{" "}
-											<Link
-												to="/music/history/$period/album/$albumId"
-												params={{ period, albumId: listening.album.id }}
-												search={{ returnTo: location.pathname }}
-												replace
-												resetScroll={false}
-												mask={{ to: "/music/history/$period", params: { period } }}
-											>
-												{listening.album.title}
-											</Link>{" "}
-											-<i> {date}</i>
-										</span>{" "}
-										<br />
-									</span>
-								);
-							})}
+			{hasListenings &&
+				Object.entries(sortedListening).map(([day, values]) => (
+					<section key={day} className="history-day">
+						<h3>{formatFullDay(day)}</h3>
+						<div className="grid listenings">
+							{values.map((listening) => (
+								<CardListening key={listening.id} listening={listening} period={period} />
+							))}
 						</div>
-					))}
-				</div>
-			)}
+					</section>
+				))}
 
 			<Outlet />
 

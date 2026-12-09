@@ -22,7 +22,15 @@ const ALBUM = {
 	genreId: UUID,
 	genre: "prog rock",
 	compilation: false,
-	artists: [{ entityId: ENTITY_ID, name: "Rush", kind: "group", creditedAs: null }],
+	artists: [
+		{
+			entityId: ENTITY_ID,
+			name: "Rush",
+			kind: "group",
+			creditedAs: null,
+			picture: `/images/entity/${ENTITY_ID}?v=1a2b`,
+		},
+	],
 };
 // as the relational query reads it
 const ALBUM_ROW = {
@@ -34,7 +42,13 @@ const ALBUM_ROW = {
 	compilation: false,
 	genre: { id: UUID, name: "prog rock", parentId: null, parent: null },
 	artists: [
-		{ albumId: ALBUM_ID, entityId: ENTITY_ID, creditedAs: null, order: 0, entity: { name: "Rush", kind: "group" } },
+		{
+			albumId: ALBUM_ID,
+			entityId: ENTITY_ID,
+			creditedAs: null,
+			order: 0,
+			entity: { name: "Rush", kind: "group", pictureKey: "entity/rush.1a2b.avif" },
+		},
 	],
 };
 const LISTENING = { id: UUID, date: "2024-06-01", duration: null, contextTags: [], album: ALBUM };
