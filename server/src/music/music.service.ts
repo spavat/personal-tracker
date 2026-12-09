@@ -2,10 +2,8 @@ import type { SaveBodyRequestSchema } from "@personal-tracker/shared/music";
 import type { z } from "zod";
 
 import { Injectable, Logger } from "@nestjs/common";
-import { randomUUID } from "node:crypto";
 
 import { NotFoundError } from "../common/errors.js";
-import { cleanListening } from "./music.entity.js";
 import { MusicRepository } from "./music.repository.js";
 
 export type SaveListeningBody = z.infer<typeof SaveBodyRequestSchema>;
@@ -32,16 +30,12 @@ export class MusicService {
 
 	create(data: SaveListeningBody) {
 		this.logger.log("create");
-		return this.repo.insert({
-			id: randomUUID(),
-			created: Temporal.Now.plainDateTimeISO().toString(),
-			...cleanListening(data),
-		});
+		return this.repo.create(data);
 	}
 
 	async update(id: string, data: SaveListeningBody) {
 		this.logger.log("update");
-		return (await this.repo.update(id, cleanListening(data))) ?? notFound();
+		return (await this.repo.update(id, data)) ?? notFound();
 	}
 
 	async delete(id: string) {

@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { buildGenre, mapSubGenres } from "./genre.entity.js";
-import { cleanListening, getDaysBetween, getDaysForAverageCount, sortByDuration, sortByKey } from "./music.entity.js";
-
-describe("buildGenre", () => {
-	it("adds an id and keeps the input", () => {
-		const genre = buildGenre({ name: "Rock", genres: ["prog", "metal"] });
-		expect(genre).toMatchObject({ name: "Rock", genres: ["prog", "metal"] });
-		expect(genre.id).toEqual(expect.any(String));
-	});
-});
+import { mapSubGenres } from "./genre.entity.js";
+import { getDaysBetween, getDaysForAverageCount, sortByDuration, sortByKey } from "./music.entity.js";
 
 describe("mapSubGenres", () => {
 	it("maps every sub-genre to its main genre", () => {
@@ -18,15 +10,6 @@ describe("mapSubGenres", () => {
 			{ id: "g2", name: "Jazz", genres: ["bebop"] },
 		];
 		expect(mapSubGenres(groups)).toEqual({ prog: "Rock", metal: "Rock", bebop: "Jazz" });
-	});
-});
-
-describe("cleanListening", () => {
-	it("drops an empty contextTags array", () => {
-		expect(cleanListening({ album: "X", contextTags: [] })).toEqual({ album: "X" });
-	});
-	it("keeps a populated contextTags array", () => {
-		expect(cleanListening({ album: "X", contextTags: ["live"] })).toEqual({ album: "X", contextTags: ["live"] });
 	});
 });
 

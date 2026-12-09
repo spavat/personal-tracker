@@ -1085,6 +1085,137 @@ async function seedBroadcast(conn) {
 	}
 }
 
+// Music (Postgres `music` schema): genres (two groups), albums with their artists (`unknown` entities) and listenings
+// as [id, date, created, duration?, contextTags?]. An album's id is its oldest listening's, as the migration does.
+const MUSIC_GENRES = [
+	{ id: "71670aee-4a4a-414e-b2ab-a989ec728d72", name: "Rock", children: ["Grunge", "Hard Rock"] },
+	{ id: "41d1e519-8748-4fde-b9b2-3a86128ebbc5", name: "Electronic", children: ["Electro", "Techno"] },
+	{ name: "Soundtrack", children: [] },
+];
+const MUSIC_ALBUMS = [
+	{
+		title: "Discovery",
+		artists: ["Daft Punk"],
+		releaseDate: "2001-03-12",
+		duration: 61,
+		genre: "Electro",
+		listenings: [["2771d2af-6f01-4c9e-99bf-d413896107c4", "2026-10-20", "2026-10-20T21:00:00"]],
+	},
+	{
+		title: "OK Computer",
+		artists: ["Radiohead"],
+		releaseDate: "1997",
+		duration: 53,
+		genre: "Rock",
+		listenings: [
+			["f9857d94-83d2-4215-a9e3-4bcbbe9dbb15", "2026-09-01", "2026-09-01T10:00:00"],
+			["6a8c2278-ef50-4d98-8aca-2f9fff03df8c", "2026-10-20", "2026-10-20T08:00:00", null, ["train"]],
+		],
+	},
+	{
+		title: "Nevermind",
+		artists: ["Nirvana"],
+		releaseDate: "1991",
+		duration: 49,
+		genre: "Grunge",
+		listenings: [["413f7443-3348-45e3-9b36-137946625fad", "2026-10-05", "2026-10-05T10:00:00"]],
+	},
+	{
+		title: "Cross",
+		artists: ["Justice", "Mehdi"],
+		releaseDate: "2007",
+		duration: 48,
+		genre: "Techno",
+		listenings: [["c58d5dc2-3a71-4c22-9105-204970fdb2c0", "2026-09-14", "2026-09-14T20:00:00"]],
+	},
+	{
+		title: "Pulp Fiction OST",
+		artists: ["Various Artists"],
+		releaseDate: "1994",
+		duration: 41,
+		genre: "Soundtrack",
+		compilation: true,
+		listenings: [["bdc83012-75e1-4c07-b9b9-fe8fa3b8246c", "2026-09-14", "2026-09-14T10:00:00"]],
+	},
+	{
+		title: "Kid A",
+		artists: ["Radiohead"],
+		releaseDate: "2000",
+		duration: 50,
+		genre: "Rock",
+		listenings: [["d7169845-9918-46c2-bf66-70fb665cc750", "2026-09-02", "2026-09-02T10:00:00"]],
+	},
+	{
+		title: "In Utero",
+		artists: ["Nirvana"],
+		releaseDate: null,
+		duration: 41,
+		genre: "Grunge",
+		listenings: [["2af7ffd0-11d5-4c94-aa07-d947e0284b33", "2025-12-10", "2025-12-10T10:00:00"]],
+	},
+];
+
+/** @param {import("pg").Client} conn */
+async function seedMusic(conn) {
+	const genres = new Map();
+	async function genre(name, parentId = null, id = undefined) {
+		const {
+			rows: [row],
+		} = await conn.query(
+			`INSERT INTO music.genre (id, name, parent_id) VALUES (coalesce($1, gen_random_uuid()), $2, $3) RETURNING id`,
+			[id ?? null, name, parentId],
+		);
+		genres.set(name, row.id);
+		return row.id;
+	}
+	for (const group of MUSIC_GENRES) {
+		const parentId = await genre(group.name, null, group.id);
+		for (const child of group.children) await genre(child, parentId);
+	}
+
+	const artists = new Map();
+	async function artist(name) {
+		if (!artists.has(name)) {
+			const {
+				rows: [{ id }],
+			} = await conn.query(`INSERT INTO core.node (type, label) VALUES ('entity', $1) RETURNING id`, [name]);
+			await conn.query(`INSERT INTO core.entity (id, kind, name) VALUES ($1, 'unknown', $2)`, [id, name]);
+			await conn.query(`INSERT INTO core.entity_unknown (id) VALUES ($1)`, [id]);
+			artists.set(name, id);
+		}
+		return artists.get(name);
+	}
+
+	for (const album of MUSIC_ALBUMS) {
+		const albumId = album.listenings[0][0];
+		await conn.query(`INSERT INTO core.node (id, type, label) VALUES ($1, 'album', $2)`, [albumId, album.title]);
+		await conn.query(
+			`INSERT INTO music.album (id, title, release_date, duration, genre_id, compilation) VALUES ($1, $2, $3, $4, $5, $6)`,
+			[
+				albumId,
+				album.title,
+				album.releaseDate,
+				album.duration,
+				genres.get(album.genre),
+				album.compilation ?? false,
+			],
+		);
+		for (const [order, name] of album.artists.entries()) {
+			await conn.query(`INSERT INTO music.album_artist (album_id, entity_id, "order") VALUES ($1, $2, $3)`, [
+				albumId,
+				await artist(name),
+				order,
+			]);
+		}
+		for (const [id, date, created, duration = null, contextTags = []] of album.listenings) {
+			await conn.query(
+				`INSERT INTO music.listening (id, album_id, date, duration, context_tags, created_at) VALUES ($1, $2, $3, $4, $5, $6)`,
+				[id, albumId, date, duration, contextTags, created],
+			);
+		}
+	}
+}
+
 /** @param {import("pg").Client} conn */
 async function seedPostgres(conn) {
 	await conn.query(
@@ -1237,6 +1368,7 @@ async function seedPostgres(conn) {
 	await seedBooks(conn);
 	await seedBroadcast(conn);
 	await seedComics(conn);
+	await seedMusic(conn);
 
 	// Explicit ids don't move identity sequences (unlike MySQL AUTO_INCREMENT): restart them after the seed
 	await conn.query(`
@@ -1267,95 +1399,6 @@ function buildTrackPoints() {
 
 /** @param {import("mongodb").Db} db */
 async function seedMongo(db) {
-	await db.collection("music_listening").insertMany([
-		{
-			id: "2771d2af-6f01-4c9e-99bf-d413896107c4",
-			listeningDate: "2026-10-20",
-			artist: ["Daft Punk"],
-			album: "Discovery",
-			releaseDate: "2001-03-12",
-			duration: 61,
-			genre: "Electro",
-			created: "2026-10-20T21:00:00",
-		},
-		{
-			id: "6a8c2278-ef50-4d98-8aca-2f9fff03df8c",
-			listeningDate: "2026-10-20",
-			artist: ["Radiohead"],
-			album: "OK Computer",
-			releaseDate: "1997",
-			duration: 53,
-			genre: "Rock",
-			contextTags: ["train"],
-			created: "2026-10-20T08:00:00",
-		},
-		{
-			id: "413f7443-3348-45e3-9b36-137946625fad",
-			listeningDate: "2026-10-05",
-			artist: ["Nirvana"],
-			album: "Nevermind",
-			releaseDate: "1991",
-			duration: 49,
-			genre: "Grunge",
-			created: "2026-10-05T10:00:00",
-		},
-		{
-			id: "c58d5dc2-3a71-4c22-9105-204970fdb2c0",
-			listeningDate: "2026-09-14",
-			artist: ["Justice", "Mehdi"],
-			album: "Cross",
-			releaseDate: "2007",
-			duration: 48,
-			genre: "Techno",
-			created: "2026-09-14T20:00:00",
-		},
-		{
-			id: "bdc83012-75e1-4c07-b9b9-fe8fa3b8246c",
-			listeningDate: "2026-09-14",
-			artist: ["Various Artists"],
-			album: "Pulp Fiction OST",
-			releaseDate: "1994",
-			duration: 41,
-			genre: "Soundtrack",
-			compilation: true,
-			created: "2026-09-14T10:00:00",
-		},
-		{
-			id: "d7169845-9918-46c2-bf66-70fb665cc750",
-			listeningDate: "2026-09-02",
-			artist: ["Radiohead"],
-			album: "Kid A",
-			releaseDate: "2000",
-			duration: 50,
-			genre: "Rock",
-			created: "2026-09-02T10:00:00",
-		},
-		{
-			id: "f9857d94-83d2-4215-a9e3-4bcbbe9dbb15",
-			listeningDate: "2026-09-01",
-			artist: ["Radiohead"],
-			album: "OK Computer",
-			releaseDate: "1997",
-			duration: 53,
-			genre: "Rock",
-			created: "2026-09-01T10:00:00",
-		},
-		{
-			id: "2af7ffd0-11d5-4c94-aa07-d947e0284b33",
-			listeningDate: "2025-12-10",
-			artist: ["Nirvana"],
-			album: "In Utero",
-			releaseDate: "",
-			duration: 41,
-			genre: "Grunge",
-			created: "2025-12-10T10:00:00",
-		},
-	]);
-	await db.collection("music_genre").insertMany([
-		{ id: "71670aee-4a4a-414e-b2ab-a989ec728d72", name: "Rock", genres: ["Rock", "Grunge", "Hard Rock"] },
-		{ id: "41d1e519-8748-4fde-b9b2-3a86128ebbc5", name: "Electronic", genres: ["Electro", "Techno"] },
-	]);
-
 	await db.collection("game").insertMany([
 		{
 			id: "5dfe53af-2255-4e4b-b199-317cf075130d",

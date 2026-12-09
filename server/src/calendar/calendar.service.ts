@@ -221,7 +221,7 @@ export class CalendarService {
 				album: listening.album,
 				duration: listening.duration,
 				...((listening.contextTags?.length ?? 0) > 0 && { contextTags: listening.contextTags }),
-				created: listening.created,
+				created: listening.createdAt,
 			})) ?? [];
 		const broadcastItems =
 			programs?.flatMap((program) => {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import { BookRepository } from "../book/book.repository.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
 import { ComicRepository } from "../comic/comic.repository.js";
+import { MusicRepository } from "../music/music.repository.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { makeCursor, makeFakeMongo } from "../test-support/fake-mongo.js";
 import { buildTestApp } from "../test-support/test-app.js";
@@ -27,11 +28,13 @@ describe("home routes", () => {
 	let findBooks: MockInstance<BookRepository["findAll"]>;
 	let findLatestEpisodes: MockInstance<BroadcastRepository["findLatestEpisodes"]>;
 	let findComics: MockInstance<ComicRepository["findAll"]>;
+	let findListenings: MockInstance<MusicRepository["findAll"]>;
 
 	beforeEach(async () => {
 		findBooks = vi.spyOn(BookRepository.prototype, "findAll").mockResolvedValue([]);
 		findLatestEpisodes = vi.spyOn(BroadcastRepository.prototype, "findLatestEpisodes").mockResolvedValue([]);
 		findComics = vi.spyOn(ComicRepository.prototype, "findAll").mockResolvedValue([]);
+		findListenings = vi.spyOn(MusicRepository.prototype, "findAll").mockResolvedValue([] as never);
 		ctx = await buildApp();
 	});
 	afterEach(async () => {
@@ -71,10 +74,7 @@ describe("home routes", () => {
 			limit: 6,
 		});
 		expect(findLatestEpisodes).toHaveBeenCalledWith(6);
-		expect(ctx.collection("music_listening").find).toHaveBeenCalledWith(
-			{},
-			expect.objectContaining({ sort: { listeningDate: -1, created: -1 }, limit: 10 }),
-		);
+		expect(findListenings).toHaveBeenCalledWith({ limit: 10 });
 		expect((ctx.db.query as any).showPerformance.findMany).toHaveBeenCalledWith(
 			expect.objectContaining({
 				where: expect.objectContaining({ canceled: false }),
@@ -112,11 +112,9 @@ describe("home routes", () => {
 	});
 
 	it("GET /latest maps the listenings", async () => {
-		ctx.collection("music_listening").find.mockReturnValue(
-			makeCursor([
-				{ id: "l1", artist: ["Radiohead"], album: "OK Computer", listeningDate: "2026-11-10", duration: 53 },
-			]),
-		);
+		findListenings.mockResolvedValue([
+			{ id: "l1", artist: ["Radiohead"], album: "OK Computer", listeningDate: "2026-11-10", duration: 53 },
+		] as never);
 
 		const res = await ctx.app.inject({ method: "GET", url: "/home/latest" });
 		expect(res.json().music).toEqual([

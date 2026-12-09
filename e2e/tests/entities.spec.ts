@@ -31,7 +31,12 @@ test.describe("Entities - Répertoire", () => {
 
 		// cards by default: what each module credits the entity for
 		await expect(page.locator(".card_item.entity").filter({ hasText: "Lewis Carroll" })).toContainText("1 livre");
-		await expect(page.locator(".card_item.entity").filter({ hasText: "Pod Caster" })).toContainText("1 émission");
+		// the cards are a virtual grid: scrolled until the card is drawn
+		const podCaster = page.locator(".card_item.entity").filter({ hasText: "Pod Caster" });
+		await expect(async () => {
+			await page.mouse.wheel(0, 300);
+			await expect(podCaster).toContainText("1 émission", { timeout: 500 });
+		}).toPass();
 		// the owner also sees the entities credited nowhere yet
 		await expect(page.locator(".card_item.entity").filter({ hasText: artists.claire.name })).toBeVisible();
 

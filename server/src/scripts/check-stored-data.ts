@@ -15,7 +15,6 @@ import {
 	TagSchema,
 	TransactionRowSchema,
 } from "@personal-tracker/shared/money";
-import { MusicGenreSchema } from "@personal-tracker/shared/music";
 import {
 	ModelSchema,
 	PerformanceSchema,
@@ -48,7 +47,6 @@ const COLLECTIONS: Array<[collection: string, schema: z.ZodType]> = [
 	["broadcast", ProgramSchema],
 	["lifespan_object", LifespanObjectSchema],
 	["game", GameSchema],
-	["music_genre", MusicGenreSchema],
 ];
 // PostgreSQL table -> the schema of its rows (the relations are checked through their own table)
 const TABLES: Array<[name: string, table: PgTable, schema: z.ZodType]> = [

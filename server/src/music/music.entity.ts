@@ -1,14 +1,3 @@
-import type { MusicListening } from "@personal-tracker/shared/music";
-
-export type StoredListening = MusicListening & { created?: string };
-
-export function cleanListening<T extends { contextTags?: string[] }>(listening: T): T {
-	if (!listening.contextTags || listening.contextTags.length === 0) {
-		delete listening.contextTags;
-	}
-	return listening;
-}
-
 export interface StatsDuration {
 	key: string;
 	name: string;

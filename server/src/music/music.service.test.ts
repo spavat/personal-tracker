@@ -12,13 +12,13 @@ const musicRepo = {
 	findAll: vi.fn(),
 	searchListenings: vi.fn(),
 	findById: vi.fn(),
-	insert: vi.fn(),
+	create: vi.fn(),
 	update: vi.fn(),
 	delete: vi.fn(),
 };
 const genresRepo = {
 	findAll: vi.fn(),
-	insert: vi.fn(),
+	create: vi.fn(),
 	update: vi.fn(),
 	delete: vi.fn(),
 };
@@ -50,16 +50,15 @@ describe("GenresService", () => {
 		genres.list();
 		expect(genresRepo.findAll).toHaveBeenCalled();
 	});
-	it("create inserts a built genre", () => {
+	it("create forwards the group", () => {
 		genres.create({ name: "Rock", genres: ["prog"] });
-		expect(genresRepo.insert.mock.calls[0][0]).toMatchObject({ name: "Rock", genres: ["prog"] });
-		expect(genresRepo.insert.mock.calls[0][0].id).toEqual(expect.any(String));
+		expect(genresRepo.create).toHaveBeenCalledWith({ name: "Rock", genres: ["prog"] });
 	});
 	it("update updates an existing genre", async () => {
 		genresRepo.update.mockResolvedValue({ id: "g1" });
 		await genres.update("g1", { name: "Metal", genres: [] });
 		expect(genresRepo.update).toHaveBeenCalledWith("g1", { name: "Metal", genres: [] });
-		expect(genresRepo.insert).not.toHaveBeenCalled();
+		expect(genresRepo.create).not.toHaveBeenCalled();
 	});
 	it("delete forwards the id", () => {
 		genresRepo.delete.mockResolvedValue(true);
@@ -82,19 +81,16 @@ describe("MusicService", () => {
 		expect(musicRepo.findById).toHaveBeenCalledWith("l1");
 	});
 
-	it("update drops empty context tags", async () => {
-		musicRepo.update.mockResolvedValue({ id: "l1" });
-		await music.update("l1", { album: "X", contextTags: [] } as never);
+	it("update rejects with NotFoundError for an unknown listening", async () => {
+		musicRepo.update.mockResolvedValue(undefined);
+		await expect(music.update("l1", { album: "X" } as never)).rejects.toBeInstanceOf(NotFoundError);
 		expect(musicRepo.update).toHaveBeenCalledWith("l1", { album: "X" });
-		expect(musicRepo.insert).not.toHaveBeenCalled();
+		expect(musicRepo.create).not.toHaveBeenCalled();
 	});
 
-	it("create inserts a new listening with id and created", () => {
+	it("create forwards the listening and its album's fields", () => {
 		music.create({ album: "X" } as never);
-		const inserted = musicRepo.insert.mock.calls[0][0];
-		expect(inserted).toMatchObject({ album: "X" });
-		expect(inserted.id).toEqual(expect.any(String));
-		expect(inserted.created).toEqual(expect.any(String));
+		expect(musicRepo.create).toHaveBeenCalledWith({ album: "X" });
 	});
 
 	it("delete forwards the id", () => {

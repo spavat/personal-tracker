@@ -2,13 +2,15 @@ import type { NestNodeApplication } from "@nestjs/platform-node";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { makeCursor, makeFakeMongo } from "../test-support/fake-mongo.js";
+import { coreNode, musicGenre, musicListening } from "../database/schema.js";
+import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { buildTestApp } from "../test-support/test-app.js";
 import { MusicModule } from "./music.module.js";
 
 const UUID = "11111111-1111-4111-8111-111111111111";
 const OWNER = { user: { id: "owner" }, session: { id: "session" } };
 
+// a listening in the API shape
 const LISTENING = {
 	id: UUID,
 	listeningDate: "2024-06-01",
@@ -17,12 +19,19 @@ const LISTENING = {
 	releaseDate: "1981",
 	duration: 40,
 	genre: "prog rock",
+	contextTags: [],
+	compilation: false,
 };
+// as the repository reads it: with its creation time
+const LISTENING_ROW = { ...LISTENING, createdAt: "2024-06-01T10:00:00" };
+const { id: _id, ...BODY } = LISTENING;
 
-async function setup(session: unknown = OWNER) {
-	const { mongo, collection } = makeFakeMongo();
-	const app = await buildTestApp(MusicModule, { mongoDb: mongo.db, session });
-	return { app, listenings: collection("music_listening"), genres: collection("music_genre") };
+const tablesOf = (fn: { mock: { calls: unknown[][] } }) => fn.mock.calls.map((call) => call[0]);
+
+async function setup(session: unknown = OWNER, builderResult?: unknown) {
+	const { db } = makeFakeDrizzle({ builderResult });
+	const app = await buildTestApp(MusicModule, { drizzle: db, session });
+	return { app, db };
 }
 
 describe("MusicModule controllers", () => {
@@ -82,9 +91,7 @@ describe("MusicModule controllers", () => {
 
 	describe("listenings", () => {
 		it("GET /listenings strips the fields outside the response schema", async () => {
-			const ctx = await setup();
-			app = ctx.app;
-			ctx.listenings.find.mockReturnValueOnce(makeCursor([{ ...LISTENING, created: "2024-06-01T10:00:00" }]));
+			({ app } = await setup(OWNER, [LISTENING_ROW]));
 
 			const res = await app.inject({ method: "GET", url: "/music/listenings" });
 
@@ -92,24 +99,23 @@ describe("MusicModule controllers", () => {
 			expect(res.json()).toEqual([LISTENING]);
 		});
 
-		it("GET /search aggregates listenings", async () => {
-			const ctx = await setup();
+		it("GET /search reads the latest listening of each album", async () => {
+			const ctx = await setup(OWNER, [LISTENING_ROW]);
 			app = ctx.app;
 
-			expect((await app.inject({ method: "GET", url: "/music/search?search=rush" })).statusCode).toBe(200);
-			expect(ctx.listenings.aggregate).toHaveBeenCalledTimes(1);
+			const res = await app.inject({ method: "GET", url: "/music/search?search=rush" });
+			expect(res.statusCode).toBe(200);
+			expect(res.json()).toEqual([LISTENING]);
+			expect(ctx.db.selectDistinctOn).toHaveBeenCalledTimes(1);
 		});
 
-		it("GET /listenings/:id loads one listening without its Mongo _id", async () => {
-			const ctx = await setup();
-			app = ctx.app;
-			ctx.listenings.findOne.mockResolvedValueOnce({ _id: "mongo-id", ...LISTENING });
+		it("GET /listenings/:id loads one listening", async () => {
+			({ app } = await setup(OWNER, [LISTENING_ROW]));
 
 			const res = await app.inject({ method: "GET", url: `/music/listenings/${UUID}` });
 
 			expect(res.statusCode).toBe(200);
 			expect(res.json()).toEqual(LISTENING);
-			expect(ctx.listenings.findOne).toHaveBeenCalledWith({ id: UUID });
 		});
 
 		it("GET /listenings/:id 404s for an unknown listening", async () => {
@@ -121,75 +127,85 @@ describe("MusicModule controllers", () => {
 			expect(res.json()).toMatchObject({ statusCode: 404, code: "not_found", params: { resource: "listening" } });
 		});
 
-		it("POST / inserts a new listening and answers 201 with it", async () => {
-			const ctx = await setup();
+		it("POST / inserts a listening of its album and answers 201 with it", async () => {
+			const ctx = await setup(OWNER, [LISTENING_ROW]);
 			app = ctx.app;
-			const { id, ...body } = LISTENING;
 
-			const res = await app.inject({ method: "POST", url: "/music/listenings", payload: body });
+			const res = await app.inject({ method: "POST", url: "/music/listenings", payload: BODY });
 
 			expect(res.statusCode).toBe(201);
-			expect(ctx.listenings.insertOne).toHaveBeenCalledTimes(1);
-			expect(res.json()).toMatchObject({ ...body, id: expect.any(String) });
+			expect(res.json()).toEqual(LISTENING);
+			// the album, its genre and its artist exist (every select answers a row): only the listening is inserted
+			expect(tablesOf(ctx.db.insert)).toEqual([musicListening]);
 		});
 
 		it("PUT /:id answers 200 with the updated listening, 404 for an unknown id", async () => {
-			const ctx = await setup();
+			const ctx = await setup(OWNER, [LISTENING_ROW]);
 			app = ctx.app;
-			const { id, ...body } = LISTENING;
-			ctx.listenings.findOneAndUpdate.mockResolvedValueOnce(LISTENING);
 
-			const res = await app.inject({ method: "PUT", url: `/music/listenings/${UUID}`, payload: body });
+			const res = await app.inject({ method: "PUT", url: `/music/listenings/${UUID}`, payload: BODY });
 			expect(res.statusCode).toBe(200);
 			expect(res.json()).toEqual(LISTENING);
+			expect(tablesOf(ctx.db.update)).toContain(musicListening);
 
-			const unknown = await app.inject({ method: "PUT", url: `/music/listenings/${UUID}`, payload: body });
+			await app.close();
+			({ app } = await setup(OWNER, []));
+			const unknown = await app.inject({ method: "PUT", url: `/music/listenings/${UUID}`, payload: BODY });
 			expect(unknown.statusCode).toBe(404);
 		});
 
-		it("DELETE /:id removes a listening by id", async () => {
-			const ctx = await setup();
+		it("DELETE /:id removes a listening, 404 for an unknown id", async () => {
+			const ctx = await setup(OWNER, [{ albumId: UUID, id: UUID }]);
 			app = ctx.app;
 
 			const res = await app.inject({ method: "DELETE", url: `/music/listenings/${UUID}` });
-
 			expect(res.statusCode).toBe(204);
-			expect(ctx.listenings.deleteOne).toHaveBeenCalledWith({ id: UUID });
+			expect(tablesOf(ctx.db.delete)).toEqual([musicListening]);
+
+			await app.close();
+			({ app } = await setup(OWNER, []));
+			expect((await app.inject({ method: "DELETE", url: `/music/listenings/${UUID}` })).statusCode).toBe(404);
 		});
 	});
 
 	describe("genres", () => {
-		it("GET /genres lists the genre groups", async () => {
-			const ctx = await setup();
-			app = ctx.app;
+		const GROUP_ROW = { id: UUID, name: "Rock", children: ["Grunge", "Hard Rock"], used: true };
 
-			expect((await app.inject({ method: "GET", url: "/music/genres" })).statusCode).toBe(200);
-			expect(ctx.genres.find).toHaveBeenCalledTimes(1);
+		it("GET /genres lists the genre groups, a used main genre among its genres", async () => {
+			({ app } = await setup(OWNER, [GROUP_ROW]));
+
+			const res = await app.inject({ method: "GET", url: "/music/genres" });
+			expect(res.statusCode).toBe(200);
+			expect(res.json()).toEqual([{ id: UUID, name: "Rock", genres: ["Rock", "Grunge", "Hard Rock"] }]);
 		});
 
-		it("POST /genres inserts a new genre group", async () => {
-			const ctx = await setup();
+		it("POST /genres saves a genre group", async () => {
+			const ctx = await setup(OWNER, [GROUP_ROW]);
 			app = ctx.app;
 
 			const res = await app.inject({
 				method: "POST",
 				url: "/music/genres",
-				payload: { name: "Rock", genres: ["prog rock"] },
+				payload: { name: "Rock", genres: ["Grunge", "Hard Rock"] },
 			});
 
 			expect(res.statusCode).toBe(201);
-			expect(ctx.genres.insertOne).toHaveBeenCalledTimes(1);
+			expect(res.json()).toMatchObject({ id: UUID, name: "Rock" });
+			expect(tablesOf(ctx.db.update)).toContain(musicGenre);
 		});
 
-		it("DELETE /genres/:id removes a genre group, not a listening", async () => {
-			const ctx = await setup();
+		it("DELETE /genres/:id ungroups its genres, 404 for an unknown id", async () => {
+			const ctx = await setup(OWNER, [{ id: UUID }]);
 			app = ctx.app;
 
 			const res = await app.inject({ method: "DELETE", url: `/music/genres/${UUID}` });
-
 			expect(res.statusCode).toBe(204);
-			expect(ctx.genres.deleteOne).toHaveBeenCalledWith({ id: UUID });
-			expect(ctx.listenings.deleteOne).not.toHaveBeenCalled();
+			expect(tablesOf(ctx.db.update)).toEqual([musicGenre]);
+			expect(ctx.db.delete).not.toHaveBeenCalledWith(coreNode);
+
+			await app.close();
+			({ app } = await setup(OWNER, []));
+			expect((await app.inject({ method: "DELETE", url: `/music/genres/${UUID}` })).statusCode).toBe(404);
 		});
 	});
 });

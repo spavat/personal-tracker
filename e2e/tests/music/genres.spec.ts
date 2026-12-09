@@ -17,7 +17,8 @@ test.describe("Music - Genres", () => {
 
 	test("list shows the main genres", async ({ page }) => {
 		await page.goto("/music/genres");
-		await expect(genreRows(page).locator("td:nth-child(2)")).toHaveText([rock.name, electronic.name]);
+		// the main genres by name
+		await expect(genreRows(page).locator("td:nth-child(2)")).toHaveText([electronic.name, rock.name]);
 		await expect(genreRow(page, rock.name).locator(".badge")).toHaveText(["Rock", "Grunge", "Hard Rock"]);
 	});
 
@@ -32,7 +33,8 @@ test.describe("Music - Genres", () => {
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();
-		await expect(genreRow(page, "Cinéma").locator(".badge")).toHaveText(["Soundtrack", "Score"]);
+		// a group's genres by name
+		await expect(genreRow(page, "Cinéma").locator(".badge")).toHaveText(["Score", "Soundtrack"]);
 	});
 
 	test("the main genre name is required", async ({ page }) => {
@@ -55,7 +57,7 @@ test.describe("Music - Genres", () => {
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();
-		await expect(genreRow(page, "Rock & co").locator(".badge")).toHaveText(["Rock", "Hard Rock"]);
+		await expect(genreRow(page, "Rock & co").locator(".badge")).toHaveText(["Hard Rock", "Rock"]);
 
 		// Grunge is now a genre on its own in the stats
 		await page.goto("/music/stats/2026");

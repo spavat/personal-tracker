@@ -3,7 +3,6 @@ import type { MusicGenre } from "@personal-tracker/shared/music";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { NotFoundError } from "../common/errors.js";
-import { buildGenre } from "./genre.entity.js";
 import { GenresRepository } from "./genres.repository.js";
 
 @Injectable()
@@ -18,7 +17,7 @@ export class GenresService {
 
 	create(data: Omit<MusicGenre, "id">) {
 		this.logger.log("create");
-		return this.repo.insert(buildGenre(data));
+		return this.repo.create(data);
 	}
 
 	async update(id: string, data: Omit<MusicGenre, "id">) {
