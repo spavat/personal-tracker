@@ -7,17 +7,14 @@ import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { type ComponentProps, useRef } from "react";
 import { Controller, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form";
 
+import { KIND_LABELS } from "../../../components/entities/entity-kinds";
 import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
 import { CREATIVE_CATEGORY_LABELS } from "../constants";
 import { CreativeInput, CreativesForm } from "./CreativesForm.utils";
 
 const CATEGORIES = Object.entries(CREATIVE_CATEGORY_LABELS) as Array<[CreativeCategory, string]>;
 
-const KINDS: Array<{ value: EntityKind; label: string }> = [
-	{ value: "person", label: "Personne" },
-	{ value: "group", label: "Groupe" },
-	{ value: "organization", label: "Organisation" },
-];
+const KINDS: Array<EntityKind> = ["person", "group", "organization"];
 
 function CategorySelect(props: ComponentProps<"select">) {
 	return (
@@ -34,9 +31,9 @@ function CategorySelect(props: ComponentProps<"select">) {
 function KindSelect(props: ComponentProps<"select">) {
 	return (
 		<select {...props}>
-			{KINDS.map(({ value, label }) => (
+			{KINDS.map((value) => (
 				<option key={value} value={value}>
-					{label}
+					{KIND_LABELS[value]}
 				</option>
 			))}
 		</select>

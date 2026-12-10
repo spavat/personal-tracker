@@ -11,9 +11,10 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { saveEntity } from "../../../components/entities/entity-api";
+import { KIND_LABELS } from "../../../components/entities/entity-kinds";
 import MutationError from "../../../components/status/MutationError";
 import { deezerSuggestionsQuery, entityCompletionQuery, wikidataSuggestionsQuery } from "../api";
-import { KIND_LABELS, MEDIUM_LABELS } from "../constants";
+import { MEDIUM_LABELS } from "../constants";
 import KIND_SUGGESTIONS from "../kind-suggestions.json";
 import ManualPictureTile from "./ManualPictureTile";
 

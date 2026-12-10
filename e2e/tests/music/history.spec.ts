@@ -58,7 +58,7 @@ test.describe("Music - History", () => {
 		await page.getByRole("button", { name: "Ajouter une écoute" }).click();
 		const dialog = page.getByRole("dialog", { name: "Ajouter une écoute" });
 		await dialog.getByRole("button", { name: "Nouvel album" }).click();
-		await dialog.getByRole("textbox", { name: "Artiste 1", exact: true }).fill("Björk");
+		await dialog.getByRole("textbox", { name: "Artistes 1", exact: true }).fill("Björk");
 		await page.locator(".search-select-item", { hasText: "Créer « Björk »" }).click();
 		await dialog.getByRole("textbox", { name: "Titre" }).fill("Homogenic");
 		await dialog.getByRole("spinbutton", { name: "Durée de l'album (min)" }).fill("44");

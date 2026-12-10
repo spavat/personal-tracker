@@ -1,5 +1,3 @@
-import type { Entity } from "@personal-tracker/shared/entity";
-
 import {
 	type AlbumDetails,
 	type CreateListeningBody,
@@ -62,13 +60,6 @@ export const entityAlbumsQuery = (entityId: string) =>
 	queryOptions({
 		queryKey: ["music", "entities", entityId],
 		queryFn: () => fetchJson<EntityAlbum[]>(`${API_BASE_URL}/music/entities/${entityId}`),
-	});
-
-// Every entity, whatever its kind: an album's artist can be a person, a group, an organization, a work…
-export const artistsQuery = () =>
-	queryOptions({
-		queryKey: ["entities", "all"],
-		queryFn: () => fetchJson<Entity[]>(`${API_BASE_URL}/entities`),
 	});
 
 async function getListeningDetails(id: string) {

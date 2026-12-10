@@ -86,7 +86,7 @@ test.describe("Comic - List", () => {
 		await dialog.getByRole("combobox", { name: "Statut lecture" }).selectOption("Terminé");
 		await dialog.getByRole("combobox", { name: "Démographie" }).selectOption("Seinen");
 		// a first author row is there from the start
-		await pickEntity(dialog, "Auteur·ice 1", "Akira TORIYAMA");
+		await pickEntity(dialog, "Crédits 1", "Akira TORIYAMA");
 		await dialog.getByText("Ajouter un genre").click();
 		await dialog.locator('input[name="genres.0.value"]').fill("action");
 		await dialog.getByRole("button", { name: "Ajouter un lien" }).click();

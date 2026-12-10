@@ -2,6 +2,10 @@ import { EntityKindSchema } from "@personal-tracker/shared/entity";
 import { Game, GameContributorRoleSchema, GameSchema, GameStatusSchema } from "@personal-tracker/shared/game";
 import { z } from "zod";
 
+import type { CreditRole } from "../../../components/entities/CreditRows";
+
+import { ROLE_LABELS } from "../utils";
+
 type StoreIds = NonNullable<Game["storeIds"]>;
 export type StoreIdKey = keyof StoreIds;
 
@@ -22,7 +26,13 @@ const CreditRowSchema = z.object({
 });
 type CreditRow = z.infer<typeof CreditRowSchema>;
 
-export const NEW_CREDIT: CreditRow = { entityId: "", kind: "organization", role: "developer", creditedAs: "" };
+export const GAME_CREDIT_ROLES: Array<CreditRole> = [
+	{ value: "developer", label: ROLE_LABELS.developer, kind: "organization" },
+	{ value: "publisher", label: ROLE_LABELS.publisher, kind: "organization" },
+	{ value: "music", label: ROLE_LABELS.music, kind: "person" },
+	{ value: "writer", label: ROLE_LABELS.writer, kind: "person" },
+	{ value: "director", label: ROLE_LABELS.director, kind: "person" },
+];
 
 // storeIds is edited as a list of { key, value } rows (most games are owned on a single store)
 export const GameFormSchema = GameSchema.omit({ plays: true, storeIds: true, contributors: true, status: true })

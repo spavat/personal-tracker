@@ -1,6 +1,6 @@
 import type { EntityDirectoryItem } from "@personal-tracker/shared/entity";
 
-import { KIND_ICONS, KIND_LABELS } from "./constants";
+import { KIND_ICONS, KIND_LABELS } from "../../components/entities/entity-kinds";
 import { creditCounts } from "./utils";
 
 export function renderEntityResultItem(

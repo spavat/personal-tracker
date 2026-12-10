@@ -1,10 +1,10 @@
 import { GameStatusSchema } from "@personal-tracker/shared/game";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
+import CreditRows from "../../../components/entities/CreditRows";
 import { API_BASE_URL } from "../../../config";
 import { STATUS_LABELS } from "../utils";
-import CreditRows from "./CreditRows";
-import { STORE_ID_LABELS, type GameInputs } from "./GameForm.utils";
+import { GAME_CREDIT_ROLES, STORE_ID_LABELS, type GameInputs } from "./GameForm.utils";
 
 // a URL (Steam, GOG…) is stored by the server, which hands back its own /images/game/… URL
 const PICTURE_FIELDS = [
@@ -50,7 +50,7 @@ export default function GameForm() {
 						</select>
 					</label>
 
-					<CreditRows />
+					<CreditRows name="game.contributors" label="Crédits" roles={GAME_CREDIT_ROLES} />
 				</div>
 			</div>
 

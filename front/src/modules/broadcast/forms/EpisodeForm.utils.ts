@@ -1,6 +1,7 @@
+import type { CreditRole } from "../../../components/entities/CreditRows";
 import type { LinkInput } from "../../../components/links/NodeLinkRows.utils";
 
-import { type CreditInput, type CreditRole } from "./CreditRows";
+import { type CreditInput } from "./CreditRows";
 import { toSaveCredits } from "./CreditRows.utils";
 
 interface Item {

@@ -9,6 +9,12 @@ import type {
 	Work,
 } from "@personal-tracker/shared/comic";
 
+import { ContributorRoleSchema } from "@personal-tracker/shared/comic";
+
+import type { CreditRole } from "../../../components/entities/CreditRows";
+
+import { ROLE_LABELS } from "../utils";
+
 export type WorkFormData = {
 	kind: ComicKind;
 	title: string;
@@ -26,6 +32,11 @@ export type WorkFormData = {
 	// a new work only: its first edition, none without a language
 	edition: { language: string; publisherId: string; format: EditionFormat | "" };
 };
+
+export const COMIC_CREDIT_ROLES: Array<CreditRole> = ContributorRoleSchema.options.map((value) => ({
+	value,
+	label: ROLE_LABELS[value],
+}));
 
 export function toWorkFormData(work?: Work): WorkFormData {
 	return {

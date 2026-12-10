@@ -36,7 +36,7 @@ test.describe("Reading Book - Details", () => {
 	test("edit the book", async ({ page }) => {
 		const dialog = await openEditModal(page);
 		await expect(dialog.getByRole("textbox", { name: "Nom" })).toHaveValue(alice.book);
-		await expect(dialog.getByRole("textbox", { name: "Auteur·ice 1", exact: true })).toHaveValue("Lewis Carroll");
+		await expect(dialog.getByRole("textbox", { name: "Auteur·ices 1", exact: true })).toHaveValue("Lewis Carroll");
 		await expect(dialog.getByRole("textbox", { name: "Langue originale" })).toHaveValue("en");
 
 		await dialog.getByRole("textbox", { name: "Nom" }).fill("Alice in Wonderland");
@@ -91,15 +91,15 @@ test.describe("Reading Book - Details", () => {
 
 	test("add and remove an author", async ({ page }) => {
 		let dialog = await openEditModal(page);
-		await dialog.getByRole("button", { name: "Ajouter", exact: true }).click();
-		await pickEntity(dialog, "Auteur·ice 2", "John Tenniel");
+		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
+		await pickEntity(dialog, "Auteur·ices 2", "John Tenniel");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();
 		await expect(page.getByText("Auteur·ice: Lewis Carroll, John Tenniel")).toBeVisible();
 
 		dialog = await openEditModal(page);
 		await dialog.getByRole("button", { name: "Supprimer" }).first().click();
-		await expect(dialog.getByRole("textbox", { name: "Auteur·ice 1", exact: true })).toHaveValue("John Tenniel");
+		await expect(dialog.getByRole("textbox", { name: "Auteur·ices 1", exact: true })).toHaveValue("John Tenniel");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();
 		await expect(page.getByText("Auteur·ice: John Tenniel")).toBeVisible();

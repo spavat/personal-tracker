@@ -470,7 +470,8 @@ test.describe("Entities - links and portrait", () => {
 		await page.goto(`/book/book/${alice.id}`);
 		await page.getByRole("heading", { name: alice.book }).getByRole("button", { name: "Modifier" }).click();
 		const dialog = page.getByRole("dialog", { name: "Modifier le livre" });
-		await dialog.getByRole("textbox", { name: "Auteur·ice 1 crédité·e comme" }).fill("L. Carroll");
+		await dialog.getByRole("button", { name: "Auteur·ices 1 : détails" }).click();
+		await dialog.getByRole("textbox", { name: "Auteur·ices 1 crédité·e comme" }).fill("L. Carroll");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();
 

@@ -47,15 +47,15 @@ test.describe("Game - Game details", () => {
 
 	test("edit a game", async ({ page }) => {
 		const dialog = await openEditGame(page, starFarm);
-		await expect(dialog.getByRole("combobox", { name: "Crédit 2 : rôle" })).toHaveValue("publisher");
-		await pickEntity(dialog, "Crédit 2", "Farm Publishing");
+		await expect(dialog.getByRole("combobox", { name: "Crédits 2 : rôle" })).toHaveValue("publisher");
+		await pickEntity(dialog, "Crédits 2", "Farm Publishing");
 		// a music credit, printed under another name
 		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
-		await dialog.getByRole("combobox", { name: "Crédit 3 : rôle" }).selectOption("music");
-		await dialog.getByRole("combobox", { name: "Crédit 3 : type" }).selectOption("person");
-		await pickEntity(dialog, "Crédit 3", "Jane Composer");
-		await dialog.getByRole("button", { name: "Crédit 3 : détails" }).click();
-		await dialog.getByRole("textbox", { name: "Crédit 3 crédité·e comme" }).fill("J. Composer");
+		await dialog.getByRole("combobox", { name: "Crédits 3 : rôle" }).selectOption("music");
+		await dialog.getByRole("combobox", { name: "Crédits 3 : type" }).selectOption("person");
+		await pickEntity(dialog, "Crédits 3", "Jane Composer");
+		await dialog.getByRole("button", { name: "Crédits 3 : détails" }).click();
+		await dialog.getByRole("textbox", { name: "Crédits 3 crédité·e comme" }).fill("J. Composer");
 		await dialog.getByRole("combobox", { name: "Statut" }).selectOption("Abandonné");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 

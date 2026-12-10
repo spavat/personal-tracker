@@ -2,7 +2,7 @@ import type { EntityDirectoryItem } from "@personal-tracker/shared/entity";
 
 import { Link } from "@tanstack/react-router";
 
-import { KIND_LABELS } from "../constants";
+import { KIND_LABELS } from "../../../components/entities/entity-kinds";
 import { creditCounts } from "../utils";
 import EntityPortrait from "./EntityPortrait";
 

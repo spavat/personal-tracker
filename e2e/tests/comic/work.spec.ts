@@ -82,17 +82,17 @@ test.describe("Comic - Details", () => {
 	test("edit the work", async ({ page }) => {
 		const dialog = await openEditModal(page, frieren);
 		await expect(dialog.getByRole("textbox", { name: "Titre *", exact: true })).toHaveValue(frieren.title);
-		await expect(dialog.getByRole("combobox", { name: "Rôle 2" })).toHaveValue("artist");
-		await expect(dialog.getByRole("textbox", { name: "Auteur·ice 2", exact: true })).toHaveValue("Tsukasa ABE");
+		await expect(dialog.getByRole("combobox", { name: "Crédits 2 : rôle" })).toHaveValue("artist");
+		await expect(dialog.getByRole("textbox", { name: "Crédits 2", exact: true })).toHaveValue("Tsukasa ABE");
 		await expect(dialog.locator('input[name="genres.1.value"]')).toHaveValue("fantastique");
 
 		await dialog.getByRole("textbox", { name: "Titre *", exact: true }).fill("Sousou no Frieren");
 		await dialog.getByRole("textbox", { name: "Autre titre" }).fill("Frieren: Beyond Journey's End");
 		// Remove the "aventure" genre
 		await dialog.locator(".badge-edit").first().getByText("✕").click();
-		await dialog.getByRole("button", { name: "Ajouter un·e auteur·ice" }).click();
-		await dialog.getByRole("combobox", { name: "Rôle 3" }).selectOption("Couleurs");
-		await pickEntity(dialog, "Auteur·ice 3", "Someone");
+		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
+		await dialog.getByRole("combobox", { name: "Crédits 3 : rôle" }).selectOption("Couleurs");
+		await pickEntity(dialog, "Crédits 3", "Someone");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();
@@ -170,8 +170,8 @@ test.describe("Comic - Editions", () => {
 		await pickEntity(dialog, "Éditeur", "Glénat");
 		await dialog.getByRole("textbox", { name: "Nom de l'édition" }).fill("Perfect Edition");
 		await dialog.getByRole("combobox", { name: "Format" }).selectOption("Papier");
-		await dialog.getByRole("button", { name: "Ajouter un·e traducteur·ice" }).click();
-		await pickEntity(dialog, "Traducteur·ice 1", "Sylvain Chollet");
+		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
+		await pickEntity(dialog, "Traduction 1", "Sylvain Chollet");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();
 

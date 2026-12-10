@@ -71,7 +71,7 @@ test.describe("Reading Book - List", () => {
 		const dialog = page.getByRole("dialog", { name: "Ajouter un livre" });
 		await expect(dialog).toBeVisible();
 
-		await pickEntity(dialog, "Auteur·ice 1", "New Author");
+		await pickEntity(dialog, "Auteur·ices 1", "New Author");
 		await dialog.getByRole("textbox", { name: "Nom" }).fill("New Test Book");
 		await dialog.getByRole("textbox", { name: "Langue originale" }).fill("fr");
 		await dialog.getByRole("textbox", { name: "Pays" }).fill("fr");
@@ -90,7 +90,7 @@ test.describe("Reading Book - List", () => {
 		await page.goto("/book/list");
 		await page.getByRole("button", { name: "Ajouter un livre" }).click();
 		const dialog = page.getByRole("dialog", { name: "Ajouter un livre" });
-		await pickEntity(dialog, "Auteur·ice 1", "New Author");
+		await pickEntity(dialog, "Auteur·ices 1", "New Author");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog.getByText("Le nom est obligatoire")).toBeVisible();
@@ -113,7 +113,7 @@ test.describe("Reading Book - List", () => {
 		await page.goto("/book/list");
 		await page.getByRole("button", { name: "Ajouter un livre" }).click();
 		const dialog = page.getByRole("dialog", { name: "Ajouter un livre" });
-		await pickEntity(dialog, "Auteur·ice 1", "New Author");
+		await pickEntity(dialog, "Auteur·ices 1", "New Author");
 		await dialog.getByRole("textbox", { name: "Nom" }).fill("No Pages Book");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 

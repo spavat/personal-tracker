@@ -33,7 +33,7 @@ async function openEditModal(page: Page, album: string) {
 
 // Picks the entity of this name for an artist row (1-based), or creates it
 async function pickArtist(dialog: Locator, row: number, name: string, { create = false } = {}) {
-	const input = dialog.getByRole("textbox", { name: `Artiste ${row}`, exact: true });
+	const input = dialog.getByRole("textbox", { name: `Artistes ${row}`, exact: true });
 	await input.fill(name);
 	const items = dialog.page().locator(".search-select-item");
 	await (create ? items.filter({ hasText: `Créer « ${name} »` }) : items.getByText(name, { exact: true })).click();
@@ -136,9 +136,10 @@ test.describe("Music - List", () => {
 			newGenre: true,
 		});
 		// Second artist: an existing entity
-		await dialog.getByRole("button", { name: "Ajouter un artiste" }).click();
+		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
 		await pickArtist(dialog, 2, "Radiohead");
-		await dialog.getByRole("textbox", { name: "Artiste 2 crédité·e comme" }).fill("Thom & co");
+		await dialog.getByRole("button", { name: "Artistes 2 : détails" }).click();
+		await dialog.getByRole("textbox", { name: "Artistes 2 crédité·e comme" }).fill("Thom & co");
 		await dialog.getByRole("textbox", { name: "Date (ou année) de sortie" }).fill("1998-04-20");
 		await dialog.getByLabel("Date d'écoute").fill("2026-10-25");
 		await dialog.getByText("Ajouter un tag").click();
@@ -211,8 +212,8 @@ test.describe("Music - List", () => {
 		);
 		await expect(dialog.locator(".paste-notice")).toHaveText("Nouvel album");
 		// an existing entity is picked, an unknown name is left to search
-		await expect(dialog.getByRole("textbox", { name: "Artiste 1", exact: true })).toHaveValue("Radiohead");
-		await expect(dialog.getByRole("textbox", { name: "Artiste 2", exact: true })).toHaveAttribute(
+		await expect(dialog.getByRole("textbox", { name: "Artistes 1", exact: true })).toHaveValue("Radiohead");
+		await expect(dialog.getByRole("textbox", { name: "Artistes 2", exact: true })).toHaveAttribute(
 			"placeholder",
 			"Beth Gibbons",
 		);
@@ -221,7 +222,7 @@ test.describe("Music - List", () => {
 		// the genre of that name, case ignored
 		await expect(dialog.getByRole("textbox", { name: "Genre", exact: true })).toHaveValue("Rock");
 		// focused, the name to look for is typed in
-		await dialog.getByRole("textbox", { name: "Artiste 2", exact: true }).click();
+		await dialog.getByRole("textbox", { name: "Artistes 2", exact: true }).click();
 		await page.locator(".search-select-item", { hasText: "Créer « Beth Gibbons » (inconnu)" }).click();
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
@@ -262,7 +263,7 @@ test.describe("Music - List", () => {
 
 	test("edit a listening and its album", async ({ page }) => {
 		const dialog = await openEditModal(page, nevermind.album);
-		await expect(dialog.getByRole("textbox", { name: "Artiste 1", exact: true })).toHaveValue(nevermind.artist);
+		await expect(dialog.getByRole("textbox", { name: "Artistes 1", exact: true })).toHaveValue(nevermind.artist);
 		await expect(dialog.getByRole("textbox", { name: "Titre" })).toHaveValue(nevermind.album);
 
 		await dialog.getByRole("textbox", { name: "Titre" }).fill("Nevermind (Deluxe)");
@@ -280,7 +281,7 @@ test.describe("Music - List", () => {
 	test("edit the artists of an album listened to twice: both listenings follow", async ({ page }) => {
 		const dialog = await openEditModal(page, okComputer.album);
 		await expect(dialog.getByText("Modifier l'album modifie ses 2 écoutes.")).toBeVisible();
-		await dialog.getByRole("button", { name: "Ajouter un artiste" }).click();
+		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
 		await pickArtist(dialog, 2, "Nirvana");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 

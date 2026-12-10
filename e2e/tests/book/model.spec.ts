@@ -32,7 +32,7 @@ async function createBook(page: Page, name: string) {
 	await page.goto("/book/list");
 	await page.getByRole("button", { name: "Ajouter un livre" }).click();
 	const dialog = page.getByRole("dialog", { name: "Ajouter un livre" });
-	await pickEntity(dialog, "Auteur·ice 1", "Model Author");
+	await pickEntity(dialog, "Auteur·ices 1", "Model Author");
 	await dialog.getByRole("textbox", { name: "Nom" }).fill(name);
 	await dialog.getByRole("button", { name: "Enregistrer" }).click();
 	await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();

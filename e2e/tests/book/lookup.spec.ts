@@ -32,15 +32,15 @@ test.describe("Reading Book - Open Library lookup", () => {
 		await expect(dialog.getByRole("textbox", { name: "Nom" })).toHaveValue("Through the Looking-Glass");
 		await expect(dialog.getByRole("spinbutton", { name: "Année de publication" })).toHaveValue("1871");
 		// matched to the seeded person
-		await expect(dialog.getByRole("textbox", { name: "Auteur·ice 1", exact: true })).toHaveValue("Lewis Carroll");
+		await expect(dialog.getByRole("textbox", { name: "Auteur·ices 1", exact: true })).toHaveValue("Lewis Carroll");
 		// unknown: an empty picker looking for that name
-		const second = dialog.getByRole("textbox", { name: "Auteur·ice 2", exact: true });
+		const second = dialog.getByRole("textbox", { name: "Auteur·ices 2", exact: true });
 		await expect(second).toHaveValue("");
 		await expect(second).toHaveAttribute("placeholder", "John Tenniel");
 		await second.focus();
 		await expect(second).toHaveValue("John Tenniel");
 		await expect(page.locator(".search-select-item.create")).toHaveText(/Créer la personne « John Tenniel »/);
-		await pickEntity(dialog, "Auteur·ice 2", "John Tenniel");
+		await pickEntity(dialog, "Auteur·ices 2", "John Tenniel");
 
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
@@ -63,10 +63,10 @@ test.describe("Reading Book - Open Library lookup", () => {
 		await dialog.getByRole("button", { name: "Rechercher" }).click();
 		await dialog.getByRole("button", { name: "Choisir Through the Looking-Glass" }).click();
 		// focused, the picker holds the name to look for: picked once it is there
-		const second = dialog.getByRole("textbox", { name: "Auteur·ice 2", exact: true });
+		const second = dialog.getByRole("textbox", { name: "Auteur·ices 2", exact: true });
 		await second.focus();
 		await expect(second).toHaveValue("John Tenniel");
-		await pickEntity(dialog, "Auteur·ice 2", "John Tenniel");
+		await pickEntity(dialog, "Auteur·ices 2", "John Tenniel");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		const editionDialog = page.getByRole("dialog", { name: "Modifier l'édition" });

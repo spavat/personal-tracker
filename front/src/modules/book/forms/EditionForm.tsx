@@ -3,8 +3,9 @@ import type { LookupEdition } from "@personal-tracker/shared/book";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
+import CreditRows from "../../../components/entities/CreditRows";
 import EntitySearchSelect from "../../../components/entities/EntitySearchSelect";
 import ImageDropZone from "../../../components/form/ImageDropZone";
 import Modal from "../../../components/modal/Modal";
@@ -42,11 +43,11 @@ export default function EditionForm({
 	const edition = book.editions.find(({ id }) => id === editionId);
 	const hasReadings = (edition?.readings.length ?? 0) > 0;
 
-	const { control, register, handleSubmit, setValue } = useForm<EditionFormData>({
+	const form = useForm<EditionFormData>({
 		// data is loaded before the modal opens: applied once, never overwritten by a background refetch
 		defaultValues: toEditionFormData(edition, book.models[0]?.id),
 	});
-	const translators = useFieldArray({ control, name: "translators" });
+	const { control, register, handleSubmit, setValue } = form;
 	const [cover, language] = useWatch({ control, name: ["cover", "language"] });
 	// the publisher's name given by an Open Library edition, when no organization has it: looked for in the picker
 	const [publisherHint, setPublisherHint] = useState<string | undefined>();
@@ -95,190 +96,159 @@ export default function EditionForm({
 
 	const title = editionId ? "Modifier l'édition" : "Ajouter une édition";
 	return (
-		<form onSubmit={handleSubmit(onSubmit)}>
-			<Modal className={"modal form dialog-medium"} isOpen={true} onClose={closeModal} hasCloseBtn={true}>
-				<div className="dialog-header">
-					<h2 id="dialog-title">{title}</h2>
-				</div>
-				<div className="dialog-body">
-					<EditionLookup
-						workId={book.externalIds.openLibrary}
-						defaultLanguage={book.originalLanguage}
-						initialIsbn={isbn}
-						onPick={fillFromLookup}
-						onClear={clearLookup}
-					/>
-					<div className="panel">
-						<h3>Édition</h3>
-						<div className="form-grid">
-							<label className="form-field full-width">
-								<span>Titre de l'édition</span>
-								<input {...register("title")} type="text" placeholder={book.book} autoComplete="off" />
-							</label>
-							<div className="form-field">
-								<span>Éditeur</span>
-								<Controller
-									control={control}
-									name="publisherId"
-									render={({ field: { value, onChange } }) => (
-										<EntitySearchSelect
-											kind="organization"
-											value={value}
-											onChange={(entityId) => onChange(entityId ?? "")}
-											initialSearch={publisherHint}
-											aria-label="Éditeur"
-										/>
-									)}
-								/>
-							</div>
-							<label className="form-field">
-								<span>Collection</span>
-								<input {...register("collection")} type="text" placeholder="Folio Classique" />
-							</label>
-							<label className="form-field">
-								<span>Type</span>
-								<select {...register("type")}>
-									<option value="">—</option>
-									{Object.entries(EDITION_TYPE_LABELS).map(([value, label]) => (
-										<option key={value} value={value}>
-											{label}
-										</option>
-									))}
-								</select>
-							</label>
-							<label className="form-field">
-								<span>Langue</span>
-								<div>
+		<FormProvider {...form}>
+			<form onSubmit={handleSubmit(onSubmit)}>
+				<Modal className={"modal form dialog-medium"} isOpen={true} onClose={closeModal} hasCloseBtn={true}>
+					<div className="dialog-header">
+						<h2 id="dialog-title">{title}</h2>
+					</div>
+					<div className="dialog-body">
+						<EditionLookup
+							workId={book.externalIds.openLibrary}
+							defaultLanguage={book.originalLanguage}
+							initialIsbn={isbn}
+							onPick={fillFromLookup}
+							onClear={clearLookup}
+						/>
+						<div className="panel">
+							<h3>Édition</h3>
+							<div className="form-grid">
+								<label className="form-field full-width">
+									<span>Titre de l'édition</span>
 									<input
-										{...register("language")}
-										aria-label="Langue"
+										{...register("title")}
 										type="text"
-										maxLength={2}
-										pattern="[a-z]{2}"
-										title="Code ISO 639-1 en minuscules : fr, en, ja…"
+										placeholder={book.book}
 										autoComplete="off"
-									/>{" "}
-									{language && languageName(language)}
+									/>
+								</label>
+								<div className="form-field">
+									<span>Éditeur</span>
+									<Controller
+										control={control}
+										name="publisherId"
+										render={({ field: { value, onChange } }) => (
+											<EntitySearchSelect
+												kind="organization"
+												value={value}
+												onChange={(entityId) => onChange(entityId ?? "")}
+												initialSearch={publisherHint}
+												aria-label="Éditeur"
+											/>
+										)}
+									/>
 								</div>
-							</label>
-							<label className="form-field">
-								<span>Pages</span>
-								<input {...register("pages")} type="number" min={1} />
-							</label>
-							<label className="form-field">
-								<span>Modèle</span>
-								{/* the entries of its readings point to the chapters of its model */}
-								<select {...register("modelId")} disabled={hasReadings}>
-									<option value="">—</option>
-									{book.models.map((model) => (
-										<option key={model.id} value={model.id}>
-											{model.name}
-										</option>
-									))}
-								</select>
-								{hasReadings && (
-									<span className="smalltext">
-										Cette édition a des lectures : son modèle ne change plus.
-									</span>
-								)}
-							</label>
-							<label className="form-field">
-								<span>ISBN</span>
-								<input {...register("isbn")} type="text" autoComplete="off" />
-							</label>
-							<label className="form-field">
-								<span>Année</span>
-								<input {...register("year")} type="number" />
-							</label>
-							<div className="form-field full-width">
-								<span>Traduction</span>
-								{translators.fields.map((field, index) => (
-									<div key={field.id} className="full-fields-row">
-										<Controller
-											control={control}
-											name={`translators.${index}.entityId`}
-											render={({ field: { value, onChange } }) => (
-												<EntitySearchSelect
-													kind="person"
-													value={value}
-													onChange={(entityId) => onChange(entityId ?? "")}
-													aria-label={`Traducteur·ice ${index + 1}`}
-												/>
-											)}
-										/>
+								<label className="form-field">
+									<span>Collection</span>
+									<input {...register("collection")} type="text" placeholder="Folio Classique" />
+								</label>
+								<label className="form-field">
+									<span>Type</span>
+									<select {...register("type")}>
+										<option value="">—</option>
+										{Object.entries(EDITION_TYPE_LABELS).map(([value, label]) => (
+											<option key={value} value={value}>
+												{label}
+											</option>
+										))}
+									</select>
+								</label>
+								<label className="form-field">
+									<span>Langue</span>
+									<div>
 										<input
+											{...register("language")}
+											aria-label="Langue"
 											type="text"
-											{...register(`translators.${index}.creditedAs` as const)}
-											placeholder="Crédité·e comme"
-											aria-label={`Traducteur·ice ${index + 1} crédité·e comme`}
-										/>
-										<button
-											type="button"
-											onClick={() => translators.remove(index)}
-											title="Supprimer"
-										>
-											<i className="fa-regular fa-trash-can"></i>
-										</button>
+											maxLength={2}
+											pattern="[a-z]{2}"
+											title="Code ISO 639-1 en minuscules : fr, en, ja…"
+											autoComplete="off"
+										/>{" "}
+										{language && languageName(language)}
 									</div>
-								))}
-								<div>
-									<button
-										type="button"
-										onClick={() => translators.append({ entityId: "", creditedAs: "" })}
-										title="Ajouter un·e traducteur·ice"
-									>
-										<i className="fa-regular fa-plus"></i>
-									</button>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div className="panel">
-						<h3>Couverture</h3>
-						<div className="form-grid">
-							<div className="form-field full-width">
-								{/* the current cover, left of the zone that replaces it (dropped, picked or pasted) */}
-								<div className="cover-input">
-									{cover && <img src={coverSrc(cover)} alt="Couverture" className="cover-preview" />}
-									<ImageDropZone
-										onImage={async (file) =>
-											setValue("cover", await readImageFile(file), { shouldDirty: true })
-										}
-									/>
-								</div>
-								<div className="full-fields-row">
-									<input
-										{...register("cover")}
-										type="text"
-										placeholder="ou https://…"
-										aria-label="URL de la couverture"
-										autoComplete="off"
-										className="flex"
-									/>
-									{cover && (
-										<button
-											type="button"
-											onClick={() => setValue("cover", "", { shouldDirty: true })}
-											title="Retirer la couverture"
-										>
-											<i className="fa-regular fa-trash-can"></i>
-										</button>
+								</label>
+								<label className="form-field">
+									<span>Pages</span>
+									<input {...register("pages")} type="number" min={1} />
+								</label>
+								<label className="form-field">
+									<span>Modèle</span>
+									{/* the entries of its readings point to the chapters of its model */}
+									<select {...register("modelId")} disabled={hasReadings}>
+										<option value="">—</option>
+										{book.models.map((model) => (
+											<option key={model.id} value={model.id}>
+												{model.name}
+											</option>
+										))}
+									</select>
+									{hasReadings && (
+										<span className="smalltext">
+											Cette édition a des lectures : son modèle ne change plus.
+										</span>
 									)}
+								</label>
+								<label className="form-field">
+									<span>ISBN</span>
+									<input {...register("isbn")} type="text" autoComplete="off" />
+								</label>
+								<label className="form-field">
+									<span>Année</span>
+									<input {...register("year")} type="number" />
+								</label>
+								<CreditRows name="translators" label="Traduction" kind="person" />
+							</div>
+						</div>
+						<div className="panel">
+							<h3>Couverture</h3>
+							<div className="form-grid">
+								<div className="form-field full-width">
+									{/* the current cover, left of the zone that replaces it (dropped, picked or pasted) */}
+									<div className="cover-input">
+										{cover && (
+											<img src={coverSrc(cover)} alt="Couverture" className="cover-preview" />
+										)}
+										<ImageDropZone
+											onImage={async (file) =>
+												setValue("cover", await readImageFile(file), { shouldDirty: true })
+											}
+										/>
+									</div>
+									<div className="full-fields-row">
+										<input
+											{...register("cover")}
+											type="text"
+											placeholder="ou https://…"
+											aria-label="URL de la couverture"
+											autoComplete="off"
+											className="flex"
+										/>
+										{cover && (
+											<button
+												type="button"
+												onClick={() => setValue("cover", "", { shouldDirty: true })}
+												title="Retirer la couverture"
+											>
+												<i className="fa-regular fa-trash-can"></i>
+											</button>
+										)}
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-				<div className="dialog-footer">
-					<MutationError error={saveMutation.error} />
-					<button type="button" onClick={closeModal}>
-						Annuler
-					</button>
-					<button type="submit" className="main" disabled={saveMutation.isPending}>
-						Enregistrer
-					</button>
-				</div>
-			</Modal>
-		</form>
+					<div className="dialog-footer">
+						<MutationError error={saveMutation.error} />
+						<button type="button" onClick={closeModal}>
+							Annuler
+						</button>
+						<button type="submit" className="main" disabled={saveMutation.isPending}>
+							Enregistrer
+						</button>
+					</div>
+				</Modal>
+			</form>
+		</FormProvider>
 	);
 }

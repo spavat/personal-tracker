@@ -1,7 +1,7 @@
 import type { AlbumArtist } from "@personal-tracker/shared/music";
 
+import { KIND_ICONS } from "../../../components/entities/entity-kinds";
 import { API_BASE_URL } from "../../../config";
-import { KIND_ICONS } from "../../entities/constants";
 
 // An artist's portrait, or the icon of its kind without one
 function ArtistPicture({ artist, className }: { artist: AlbumArtist; className: string }) {

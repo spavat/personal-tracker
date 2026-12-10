@@ -62,7 +62,7 @@ test.describe("Game - List", () => {
 		await page.goto("/game/list");
 		await gameRow(page, ruins.name).getByRole("button", { name: "Modifier" }).click();
 		const dialog = page.getByRole("dialog", { name: "Modifier le jeu" });
-		await expect(dialog.getByRole("textbox", { name: "Crédit 2", exact: true })).toHaveValue("Indie Publishing");
+		await expect(dialog.getByRole("textbox", { name: "Crédits 2", exact: true })).toHaveValue("Indie Publishing");
 		await dialog.getByRole("combobox", { name: "Statut" }).selectOption("Terminé");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 

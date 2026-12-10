@@ -47,10 +47,10 @@ test.describe("Game - Add a play", () => {
 		await expect(dialog.getByRole("heading", { name: "Nouveau jeu" })).toBeVisible();
 		await dialog.getByRole("textbox", { name: "Nom" }).fill("Sky Tower");
 		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
-		await pickEntity(dialog, "Crédit 1", "Cloud Dev");
+		await pickEntity(dialog, "Crédits 1", "Cloud Dev");
 		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
-		await dialog.getByRole("combobox", { name: "Crédit 2 : rôle" }).selectOption("publisher");
-		await pickEntity(dialog, "Crédit 2", "Cloud Publishing");
+		await dialog.getByRole("combobox", { name: "Crédits 2 : rôle" }).selectOption("publisher");
+		await pickEntity(dialog, "Crédits 2", "Cloud Publishing");
 		await dialog.getByRole("textbox", { name: "Date *" }).fill("2026-10-03");
 		await dialog.getByRole("spinbutton", { name: "Durée (min)" }).fill("40");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();

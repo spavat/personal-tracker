@@ -12,6 +12,13 @@ export const entitiesQuery = (kind: EntityKind) =>
 		queryFn: () => fetchJson<Entity[]>(withQuery(`${API_BASE_URL}/entities`, { kind })),
 	});
 
+// Every entity, whatever its kind
+export const allEntitiesQuery = () =>
+	queryOptions({
+		queryKey: ["entities", "all"],
+		queryFn: () => fetchJson<Entity[]>(`${API_BASE_URL}/entities`),
+	});
+
 // `picture`: the URL given by the server or left out = unchanged, an image URL or a data URI = new, null = none
 export function saveEntity(entity: SaveEntityBody, id?: string) {
 	return saveJson<Entity>(`${API_BASE_URL}/entities`, id, entity);

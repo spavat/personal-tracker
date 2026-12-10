@@ -38,9 +38,10 @@ test.describe("Reading Book - Editions", () => {
 		await dialog.getByRole("textbox", { name: "Langue" }).fill("fr");
 		await dialog.getByRole("spinbutton", { name: "Pages" }).fill("220");
 		await dialog.getByRole("spinbutton", { name: "Année" }).fill("1994");
-		await dialog.getByRole("button", { name: "Ajouter un·e traducteur·ice" }).click();
-		await pickEntity(dialog, "Traducteur·ice 1", "Henri Parisot");
-		await dialog.getByRole("textbox", { name: "Traducteur·ice 1 crédité·e comme" }).fill("H. Parisot");
+		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
+		await pickEntity(dialog, "Traduction 1", "Henri Parisot");
+		await dialog.getByRole("button", { name: "Traduction 1 : détails" }).click();
+		await dialog.getByRole("textbox", { name: "Traduction 1 crédité·e comme" }).fill("H. Parisot");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();
 
@@ -106,7 +107,7 @@ test.describe("Reading Book - Editions", () => {
 		await page.getByRole("link", { name: "Liste" }).click();
 		await page.getByRole("button", { name: "Ajouter un livre" }).click();
 		const bookDialog = page.getByRole("dialog", { name: "Ajouter un livre" });
-		await pickEntity(bookDialog, "Auteur·ice 1", "Someone");
+		await pickEntity(bookDialog, "Auteur·ices 1", "Someone");
 		await bookDialog.getByRole("textbox", { name: "Nom" }).fill("Single Edition Book");
 		await bookDialog.getByRole("button", { name: "Enregistrer" }).click();
 

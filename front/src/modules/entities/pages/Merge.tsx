@@ -4,10 +4,11 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { KIND_LABELS } from "../../../components/entities/entity-kinds";
 import PageTitle from "../../../components/layout/PageTitle";
 import MutationError from "../../../components/status/MutationError";
 import { entityDetailsQuery, entityNamesQuery, mergeEntities } from "../api";
-import { KIND_LABELS, MODULE_NAME } from "../constants";
+import { MODULE_NAME } from "../constants";
 import { creditCounts } from "../utils";
 
 const summary = (entity: EntityDirectoryItem) =>

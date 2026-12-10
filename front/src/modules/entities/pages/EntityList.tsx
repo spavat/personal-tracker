@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import DisplaySelector from "../../../components/display/DisplaySelector";
 import VirtualGrid from "../../../components/display/VirtualGrid";
 import VirtualTable from "../../../components/display/VirtualTable";
+import { KIND_ICONS, KIND_LABELS } from "../../../components/entities/entity-kinds";
 import PageTitle from "../../../components/layout/PageTitle";
 import { PendingContent } from "../../../components/status/PendingContent";
 import { useStoredValue } from "../../../hooks/stored-value";
@@ -12,7 +13,7 @@ import { useDisplay } from "../../../hooks/use-display";
 import { useSortTable } from "../../../hooks/use-sort-table";
 import { entityDirectorySort } from "../api";
 import CardEntity from "../components/CardEntity";
-import { KIND_ICONS, KIND_LABELS, MODULE_NAME } from "../constants";
+import { MODULE_NAME } from "../constants";
 import { ROLE_FILTER_GROUPS } from "../utils";
 
 export default function EntityList() {

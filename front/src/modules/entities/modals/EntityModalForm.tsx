@@ -6,11 +6,12 @@ import { useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { saveEntity } from "../../../components/entities/entity-api";
+import { KIND_LABELS } from "../../../components/entities/entity-kinds";
 import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
 import { entityDetailsQuery } from "../api";
 import PortraitField from "../components/PortraitField";
-import { KIND_LABELS, MEDIUM_LABELS } from "../constants";
+import { MEDIUM_LABELS } from "../constants";
 
 type EntityFormData = {
 	kind: EntityKind;

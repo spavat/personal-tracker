@@ -6,7 +6,9 @@ import {
 	type Tracking,
 } from "@personal-tracker/shared/broadcast";
 
-import { type CreditInput, type CreditRole } from "./CreditRows";
+import type { CreditRole } from "../../../components/entities/CreditRows";
+
+import { type CreditInput } from "./CreditRows";
 import { toSaveCredits } from "./CreditRows.utils";
 
 interface Item {

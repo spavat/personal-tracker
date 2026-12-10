@@ -1,11 +1,5 @@
 @layer modules {
 	.music {
-		/**
-		* ALBUM FORM: the artist picker takes the room left by its kind and its printed name
-		*/
-		.artist-row input.credited-as {
-			width: 9em;
-		}
 		.album-summary,
 		.album-shared {
 			margin: 6px 0 0;

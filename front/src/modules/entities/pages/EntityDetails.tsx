@@ -2,12 +2,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
 import SiteLink from "../../../components/display/SiteLink";
+import { KIND_LABELS } from "../../../components/entities/entity-kinds";
 import PageTitle from "../../../components/layout/PageTitle";
 import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { entityDetailsQuery } from "../api";
 import EntityPortrait from "../components/EntityPortrait";
-import { KIND_LABELS, MEDIUM_LABELS, MODULE_NAME } from "../constants";
+import { MEDIUM_LABELS, MODULE_NAME } from "../constants";
 import BooksSection from "../sections/BooksSection";
 import BroadcastSection from "../sections/BroadcastSection";
 import ComicSection from "../sections/ComicSection";

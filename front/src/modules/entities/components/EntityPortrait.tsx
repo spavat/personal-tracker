@@ -1,7 +1,7 @@
 import type { Entity } from "@personal-tracker/shared/entity";
 
+import { KIND_ICONS } from "../../../components/entities/entity-kinds";
 import { API_BASE_URL } from "../../../config";
-import { KIND_ICONS } from "../constants";
 
 // The portrait, moving between the card and the details page; an icon of the kind without one.
 // lazy: in a list of cards; alt: on the details page (a card's portrait is decorative)

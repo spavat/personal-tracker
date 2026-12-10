@@ -5,10 +5,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Controller, FormProvider, SubmitHandler, useForm, useWatch } from "react-hook-form";
 
+import { allEntitiesQuery } from "../../../components/entities/entity-api";
 import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
 import { getCurrentOrPreviousDate, getDurationString } from "../../../utils";
-import { albumQuery, artistsQuery, createListening, genresQuery, searchAlbums } from "../api";
+import { albumQuery, createListening, genresQuery, searchAlbums } from "../api";
 import AlbumSearchSelect from "../components/AlbumSearchSelect";
 import AlbumFields from "../forms/AlbumFields";
 import ListeningFields from "../forms/ListeningFields";
@@ -121,7 +122,7 @@ export default function AddListeningModalForm({ albumId, returnTo }: { albumId?:
 			return;
 		}
 		const [entities, genres] = await Promise.all([
-			queryClient.fetchQuery(artistsQuery()),
+			queryClient.fetchQuery(allEntitiesQuery()),
 			queryClient.fetchQuery(genresQuery()),
 		]);
 		reset(

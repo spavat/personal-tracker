@@ -1099,6 +1099,14 @@
 		}
 	}
 
+	/* a credited entity edited under its row */
+	.credit-entity-editor {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0 0 8px;
+	}
+
 	/*
 	SIDEBAR
 	*/

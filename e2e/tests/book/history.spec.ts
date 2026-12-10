@@ -69,7 +69,7 @@ test.describe("Reading Book - History", () => {
 		await page.getByRole("button", { name: "Ajouter un livre" }).click();
 		const dialog = page.getByRole("dialog", { name: "Ajouter un livre" });
 		await expect(dialog).toBeVisible();
-		await pickEntity(dialog, "Auteur·ice 1", "History Author");
+		await pickEntity(dialog, "Auteur·ices 1", "History Author");
 		await dialog.getByRole("textbox", { name: "Nom" }).fill("History Book");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
