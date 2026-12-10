@@ -28,4 +28,28 @@ test.describe("Home", () => {
 		await expect(cards.nth(0).locator("b")).toHaveText(["Podcast épisode 0", "Podcast épisode 1"]);
 		await expect(cards.nth(3).locator("b")).toHaveText(["Episode 2"]);
 	});
+
+	test("the home page shows a card per latest listening, opening its album", async ({ page }) => {
+		await page.goto("/");
+
+		const cards = page.locator("section.music .card_item");
+		await expect(cards.locator(".title")).toHaveText([
+			"Discovery",
+			"OK Computer",
+			"Nevermind",
+			"Cross",
+			"Pulp Fiction OST",
+			"Kid A",
+			"OK Computer",
+			"In Utero",
+		]);
+		await expect(cards.first()).toContainText("Daft Punk");
+		await expect(cards.first()).toContainText("Discovery (2001)");
+
+		await cards.first().getByRole("link", { name: "Discovery" }).click();
+		const dialog = page.getByRole("dialog", { name: "Discovery" });
+		await expect(dialog.getByRole("heading", { name: "1 écoute" })).toBeVisible();
+		await dialog.getByRole("button", { name: "Close modal" }).click();
+		await expect(page).toHaveURL("/");
+	});
 });

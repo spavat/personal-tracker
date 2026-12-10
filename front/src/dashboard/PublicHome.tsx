@@ -10,9 +10,10 @@ import CardGame from "../modules/game/components/CardGame";
 import "../modules/book/module.css";
 import { latestQuery } from "../modules/home/api";
 import "../modules/comic/module.css";
+import CardListening from "../modules/music/components/CardListening";
+import "../modules/music/module.css";
 import CardPerformance from "../modules/show/components/CardPerformance";
 import "../modules/show/module.css";
-import { formatDate } from "../utils";
 
 // Home page of everyone; the owner also has MainDashboard (private data) on /dashboard
 export default function PublicHome() {
@@ -49,15 +50,13 @@ function Latest() {
 				</div>
 			</section>
 
-			<section>
+			<section className="music">
 				<h2>Dernières écoutes</h2>
-				<ul>
+				<div className="grid listenings">
 					{data.music.map((listening) => (
-						<li key={listening.id}>
-							{listening.artist.join(", ")} – {listening.album} ({formatDate(listening.date)})
-						</li>
+						<CardListening key={listening.id} listening={listening} />
 					))}
-				</ul>
+				</div>
 			</section>
 
 			<section className="comic">

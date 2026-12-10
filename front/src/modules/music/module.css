@@ -27,12 +27,8 @@
 		}
 
 		/**
-		* HISTORY: a heading per day, then a card per listening (3 or 4 a row, from the width)
+		* HISTORY (and home): a card per listening (3 or 4 a row, from the width)
 		*/
-		.history-day h3 {
-			margin: 1rem 0 0.25rem;
-			text-align: left;
-		}
 		.grid.listenings {
 			grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
 		}

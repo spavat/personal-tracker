@@ -111,25 +111,38 @@ describe("home routes", () => {
 		expect(res.json().game[0].header).toBe("/images/game/g1/header");
 	});
 
-	it("GET /latest maps the listenings", async () => {
-		findListenings.mockResolvedValue([
-			{
-				id: "l1",
-				date: "2026-11-10",
-				duration: null,
-				album: {
-					title: "OK Computer",
-					duration: 53,
-					// the name printed on the album
-					artists: [{ entityId: "e1", name: "Radiohead", creditedAs: null }],
-				},
+	it("GET /latest answers the listenings with their album", async () => {
+		const listening = {
+			id: "11111111-1111-4111-8111-111111111111",
+			date: "2026-11-10",
+			duration: null,
+			contextTags: ["train"],
+			album: {
+				id: "22222222-2222-4222-8222-222222222222",
+				title: "OK Computer",
+				releaseDate: "1997",
+				duration: 53,
+				genreId: "33333333-3333-4333-8333-333333333333",
+				genre: "Rock",
+				compilation: false,
+				artists: [
+					{
+						entityId: "44444444-4444-4444-8444-444444444444",
+						name: "Radiohead",
+						kind: "group",
+						creditedAs: null,
+						picture: null,
+					},
+				],
 			},
+		};
+		// genreGroup and createdAt: internal, left out of the answer
+		findListenings.mockResolvedValue([
+			{ ...listening, createdAt: new Date(), album: { ...listening.album, genreGroup: "Rock" } },
 		] as never);
 
 		const res = await ctx.app.inject({ method: "GET", url: "/home/latest" });
-		expect(res.json().music).toEqual([
-			{ id: "l1", artist: ["Radiohead"], album: "OK Computer", date: "2026-11-10" },
-		]);
+		expect(res.json().music).toEqual([listening]);
 	});
 
 	it("GET /latest serves the program profile through the image proxy, not its S3 key", async () => {

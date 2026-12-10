@@ -1,11 +1,10 @@
-import { MusicListening } from "@personal-tracker/shared/music";
 import { useNavigate, useLocation, Outlet } from "@tanstack/react-router";
 
 import PeriodSelector from "../../../components/display/PeriodSelector";
 import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useMonthChanger } from "../../../hooks/use-month-changer";
-import { formatFullDay, formatMonth } from "../../../utils";
+import { formatMonth } from "../../../utils";
 import { listeningHistory } from "../api";
 import CardListening from "../components/CardListening";
 
@@ -27,18 +26,6 @@ export default function History({ period }: { period: string }) {
 	});
 
 	const listenings = listQuery.data;
-	const sortedListening = listenings.reduce(
-		(agg: Record<string, Array<MusicListening>>, listening: MusicListening) => {
-			const day = listening.date;
-
-			if (!agg[day]) {
-				agg[day] = [];
-			}
-			agg[day].push(listening);
-			return agg;
-		},
-		{},
-	);
 	const hasListenings = listenings.length > 0;
 	return (
 		<>
@@ -62,17 +49,11 @@ export default function History({ period }: { period: string }) {
 				</div>
 			)}
 
-			{hasListenings &&
-				Object.entries(sortedListening).map(([day, values]) => (
-					<section key={day} className="history-day">
-						<h3>{formatFullDay(day)}</h3>
-						<div className="grid listenings">
-							{values.map((listening) => (
-								<CardListening key={listening.id} listening={listening} period={period} />
-							))}
-						</div>
-					</section>
+			<div className="grid listenings">
+				{listenings.map((listening) => (
+					<CardListening key={listening.id} listening={listening} />
 				))}
+			</div>
 
 			<Outlet />
 

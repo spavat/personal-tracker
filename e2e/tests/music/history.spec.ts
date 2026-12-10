@@ -5,10 +5,6 @@ import { expect, resetDb, test } from "../../fixtures";
 const now = new Date();
 const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-function days(page: Page) {
-	return page.locator(".history-day");
-}
-
 function cards(page: Page) {
 	return page.locator(".card_item.listening");
 }
@@ -23,15 +19,14 @@ test.describe("Music - History", () => {
 		await expect(page).toHaveURL(`/music/history/${currentMonth}`);
 	});
 
-	test("a card per album listened, under its day", async ({ page }) => {
+	test("a card per listening, the latest first", async ({ page }) => {
 		await page.goto("/music/history/2026-09");
-		await expect(days(page).locator("h3")).toHaveText(["lundi 14", "mercredi 2", "mardi 1"]);
 		// the same day: the last created first
-		await expect(days(page).first().locator(".card_item")).toHaveCount(2);
+		await expect(cards(page).locator(".title")).toHaveText(["Cross", "Pulp Fiction OST", "Kid A", "OK Computer"]);
 		const cross = cards(page).first();
 		await expect(cross).toContainText("Justice, Mehdi");
 		await expect(cross).toContainText("Cross (2007)");
-		await expect(cross).toContainText("48min");
+		await expect(cross).toContainText("📅 14/09/2026 ⏱️ 48min");
 		// the first artist's picture, the others small
 		await expect(cross.locator(".portrait-card")).toHaveCount(1);
 		await expect(cross.locator(".portrait-small")).toHaveCount(1);
@@ -45,15 +40,15 @@ test.describe("Music - History", () => {
 	test("an empty month", async ({ page }) => {
 		await page.goto("/music/history/2026-08");
 		await expect(page.getByText("Aucune écoute ce mois-ci.")).toBeVisible();
-		await expect(days(page)).toHaveCount(0);
+		await expect(cards(page)).toHaveCount(0);
 	});
 
 	test("navigate between months", async ({ page }) => {
 		await page.goto("/music/history/2026-10");
-		await expect(days(page)).toHaveCount(2);
+		await expect(cards(page)).toHaveCount(3);
 		await page.getByRole("button", { name: "Go to previous" }).click();
 		await expect(page).toHaveURL("/music/history/2026-09");
-		await expect(days(page)).toHaveCount(3);
+		await expect(cards(page)).toHaveCount(4);
 		await page.getByRole("button", { name: "Go to next" }).click();
 		await expect(page).toHaveURL("/music/history/2026-10");
 	});
@@ -74,8 +69,7 @@ test.describe("Music - History", () => {
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();
-		await expect(days(page).nth(1).locator(".card_item")).toHaveCount(2);
-		await expect(days(page).nth(1).locator(".card_item").first()).toContainText("Homogenic (1997)");
-		await expect(days(page).nth(1).locator(".card_item").nth(1)).toContainText("Nevermind (1991)");
+		await expect(cards(page).locator(".title")).toHaveText(["Discovery", "OK Computer", "Homogenic", "Nevermind"]);
+		await expect(cards(page).nth(2)).toContainText("📅 05/10/2026 ⏱️ 44min");
 	});
 });

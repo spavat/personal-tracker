@@ -2,15 +2,16 @@ import { listeningDuration, type MusicListening } from "@personal-tracker/shared
 import { Link, useLocation } from "@tanstack/react-router";
 
 import ContextTagBadge from "../../../components/display/ContextTagBadge";
-import { getDurationString } from "../../../utils";
+import { formatFullDate, getDurationString } from "../../../utils";
 import AlbumArtistLinks from "./AlbumArtistLinks";
 import AlbumArtistPictures from "./AlbumArtistPictures";
 
-// A listening of the history: its album's artists, title (opening its details over the history) and release year,
-// the time listened and its context tags
-export default function CardListening({ listening, period }: { listening: MusicListening; period: string }) {
+// A listening: its album's artists, title (opening its details over the history of its month) and release year, its
+// date and the time listened, its context tags
+export default function CardListening({ listening }: { listening: MusicListening }) {
 	const location = useLocation();
 	const { album } = listening;
+	const period = listening.date.substring(0, 7);
 
 	return (
 		<div className="card_item listening">
@@ -33,7 +34,7 @@ export default function CardListening({ listening, period }: { listening: MusicL
 					</Link>
 				</span>{" "}
 				({album.releaseDate?.substring(0, 4) ?? "????"})
-				<br />
+				<br />📅 <span className="monospace">{formatFullDate(listening.date)}</span> ⏱️{" "}
 				{getDurationString(listeningDuration(listening))}
 				{listening.duration !== null && (
 					<span className="partial" title="Écoute partielle">

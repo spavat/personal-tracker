@@ -3,7 +3,6 @@ import type { Program } from "@personal-tracker/shared/broadcast";
 import type { GameWithOverview } from "@personal-tracker/shared/game";
 
 import { Injectable, Logger } from "@nestjs/common";
-import { artistName } from "@personal-tracker/shared/music";
 
 import { BookRepository } from "../book/book.repository.js";
 import { BroadcastImagesStorage } from "../broadcast/broadcast-images.storage.js";
@@ -77,12 +76,7 @@ export class HomeService {
 				.filter((game) => game.latestRealPlayDate)
 				.map((game) => this.gameImages.resolveImages(game as GameWithOverview)),
 			show: performances.map(toPerformanceView),
-			music: (listenings ?? []).map((listening) => ({
-				id: listening.id,
-				artist: listening.album.artists.map(artistName),
-				album: listening.album.title,
-				date: listening.date,
-			})),
+			music: listenings ?? [],
 			broadcast: (programs ?? []).map((program) => this.broadcastImages.resolveImages(program as Program)),
 			comic: comics.filter((work) => work.lastReadingDate),
 			book: (books ?? []).filter((book) => book.lastReadDate) as BookOverview[],
