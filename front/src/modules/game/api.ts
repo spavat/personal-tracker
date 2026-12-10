@@ -46,6 +46,13 @@ export const gameListSort: SortListConfig<GameWithOverview> = {
 	queryFn: getGameListSorted,
 };
 
+// the games crediting an entity (its page), last played first; under ["game", "games"] so a game save refreshes it
+export const entityGamesQuery = (entityId: string) =>
+	queryOptions({
+		queryKey: ["game", "games", "entity", entityId],
+		queryFn: () => fetchJson<Array<GameWithOverview>>(`${API_BASE_URL}/game/entities/${entityId}`),
+	});
+
 async function getGameDetails(id: string) {
 	return fetchJson<Game>(`${API_BASE_URL}/game/games/${id}`);
 }

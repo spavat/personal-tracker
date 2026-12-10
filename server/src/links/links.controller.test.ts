@@ -105,7 +105,7 @@ describe("links routes", () => {
 
 	it("GET /nodes refuses an unknown type (400) and a visitor (401)", async () => {
 		ctx = await buildApp([]);
-		expect((await ctx.app.inject({ method: "GET", url: "/nodes?type=game" })).statusCode).toBe(400);
+		expect((await ctx.app.inject({ method: "GET", url: "/nodes?type=movie" })).statusCode).toBe(400);
 		await ctx.app.close();
 		ctx = await buildApp([], null);
 		expect((await ctx.app.inject({ method: "GET", url: "/nodes" })).statusCode).toBe(401);

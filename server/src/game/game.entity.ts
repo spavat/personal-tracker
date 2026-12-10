@@ -1,31 +1,6 @@
-import type { Game, GameCatchUp, GameOrigin, GamePlay } from "@personal-tracker/shared/game";
+import type { Game, GamePlay } from "@personal-tracker/shared/game";
 
 import { randomUUID } from "node:crypto";
-
-export interface PlayMongo {
-	id: string;
-	date: string;
-	duration?: number;
-	comment?: string;
-	created?: string;
-	origin?: GameOrigin;
-	auto?: boolean;
-	catchUp?: GameCatchUp;
-}
-
-export interface GameMongo {
-	id: string;
-	name: string;
-	developper: string;
-	editor: string;
-	complete?: boolean;
-	comment?: string;
-	links?: Array<{ name: string; link: string }>;
-	storeIds?: Game["storeIds"];
-	capsule?: string;
-	header?: string;
-	plays: Array<PlayMongo>;
-}
 
 export function buildPlay(input: Partial<GamePlay>): GamePlay {
 	return {
@@ -35,19 +10,9 @@ export function buildPlay(input: Partial<GamePlay>): GamePlay {
 	} as GamePlay;
 }
 
-export function cleanGame(game: any) {
-	if (!game.links || game.links.length === 0) {
-		delete game.links;
-	}
-	if (game.storeIds) {
-		const storeIds = Object.fromEntries(Object.entries(game.storeIds).filter(([, id]) => id));
-		if (Object.keys(storeIds).length > 0) {
-			game.storeIds = storeIds;
-		} else {
-			delete game.storeIds;
-		}
-	}
-	return game;
+// The store ids actually filled: an empty one is no id
+export function cleanStoreIds(storeIds: Game["storeIds"]): NonNullable<Game["storeIds"]> {
+	return Object.fromEntries(Object.entries(storeIds ?? {}).filter(([, id]) => id));
 }
 
 // A play saved by hand is a manual play: an auto (synced) play the user edits stops being replaced by the sync
@@ -55,7 +20,7 @@ export function toManualPlay<T extends { auto?: boolean }>(play: T): T {
 	return play.auto ? { ...play, auto: false } : play;
 }
 
-export function sortPlaysDesc(a: PlayMongo, b: PlayMongo) {
+export function sortPlaysDesc(a: GamePlay, b: GamePlay) {
 	if (b.date === a.date) {
 		return (b.created ?? "").localeCompare(a.created ?? "");
 	}

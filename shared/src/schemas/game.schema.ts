@@ -1,6 +1,8 @@
 import * as z from "zod";
 
+import { CreditSchema, SaveCreditSchema } from "./book.schema";
 import { OptionalPeriodQSSchema, SearchQSSchema, SortQSSchema } from "./common.schema";
+import { EntityKindSchema } from "./entity.schema";
 
 //
 // OBJECTS
@@ -33,6 +35,16 @@ export const GameCatchUpSchema = z.enum(["last-session", "acquired", "last-achie
 export type GameCatchUp = z.infer<typeof GameCatchUpSchema>;
 export const CATCH_UP_DATE = "1900-01-01";
 
+export const GameStatusSchema = z.enum(["in-progress", "paused", "complete", "abandoned"]);
+export type GameStatus = z.infer<typeof GameStatusSchema>;
+
+export const GameContributorRoleSchema = z.enum(["developer", "publisher", "music", "writer", "director"]);
+export type GameContributorRole = z.infer<typeof GameContributorRoleSchema>;
+// An entity credited on a game (developer, publisher…), in credit order within its role; its kind tells a studio from
+// a solo developer
+export const GameContributorSchema = CreditSchema.extend({ kind: EntityKindSchema, role: GameContributorRoleSchema });
+export type GameContributor = z.infer<typeof GameContributorSchema>;
+
 export const GamePlaySchema = z.object({
 	id: z.uuidv4(),
 	date: z.iso.date(),
@@ -50,11 +62,8 @@ export type GamePlay = z.infer<typeof GamePlaySchema>;
 export const GameSchema = z.object({
 	id: z.uuidv4(),
 	name: z.string().nonempty(),
-	developper: z.string().nonempty(),
-	editor: z.string().nonempty(),
-	complete: z.boolean().optional(),
-	comment: z.string().optional(),
-	links: z.array(z.object({ name: z.string(), link: z.url() })).optional(),
+	status: GameStatusSchema.nullable(),
+	contributors: z.array(GameContributorSchema),
 	// the game's id in each store it is owned on
 	storeIds: z
 		.object({
@@ -87,6 +96,11 @@ export type GameWithOverview = z.infer<typeof GameWithOverviewSchema>;
 export const GameListQuerystringRequestSchema = SortQSSchema.extend(SearchQSSchema.shape);
 
 //
+// GAMES OF AN ENTITY (its page), last played first
+//
+export const EntityGamesParamsRequestSchema = z.object({ entityId: z.uuid() });
+
+//
 // LIST PLAYS
 //
 export const PlayListQuerystringRequestSchema = OptionalPeriodQSSchema;
@@ -107,7 +121,9 @@ export const DetailsGameParamsRequestSchema = z.object({
 // Request
 // POST /games (with an optional first play), PUT /games/:id (the play is ignored)
 export const GameSaveBodyRequestSchema = z.object({
-	game: GameSchema.omit({ id: true, plays: true }),
+	game: GameSchema.omit({ id: true, plays: true, contributors: true }).extend({
+		contributors: z.array(SaveCreditSchema.extend({ role: GameContributorRoleSchema })).default([]),
+	}),
 	play: GamePlaySchema.omit({ id: true }).optional(),
 });
 export type GameSaveBodyRequestType = z.infer<typeof GameSaveBodyRequestSchema>;

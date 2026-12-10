@@ -4,7 +4,6 @@
 import type { PgTable } from "drizzle-orm/pg-core";
 
 import { ProgramSchema } from "@personal-tracker/shared/broadcast";
-import { GameSchema } from "@personal-tracker/shared/game";
 import { LifespanObjectSchema } from "@personal-tracker/shared/lifespan";
 import {
 	AccountHistorySchema,
@@ -46,7 +45,6 @@ import {
 const COLLECTIONS: Array<[collection: string, schema: z.ZodType]> = [
 	["broadcast", ProgramSchema],
 	["lifespan_object", LifespanObjectSchema],
-	["game", GameSchema],
 ];
 // PostgreSQL table -> the schema of its rows (the relations are checked through their own table)
 const TABLES: Array<[name: string, table: PgTable, schema: z.ZodType]> = [

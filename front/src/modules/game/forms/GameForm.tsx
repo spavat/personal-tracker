@@ -1,6 +1,9 @@
+import { GameStatusSchema } from "@personal-tracker/shared/game";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { API_BASE_URL } from "../../../config";
+import { STATUS_LABELS } from "../utils";
+import CreditRows from "./CreditRows";
 import { STORE_ID_LABELS, type GameInputs } from "./GameForm.utils";
 
 // a URL (Steam, GOG…) is stored by the server, which hands back its own /images/game/… URL
@@ -16,14 +19,6 @@ export default function GameForm() {
 		formState: { errors },
 	} = useFormContext<GameInputs>();
 	const [capsule, header] = useWatch({ control, name: ["game.capsule", "game.header"] });
-	const {
-		fields: fieldsLinks,
-		append: appendLink,
-		remove: removeLink,
-	} = useFieldArray({
-		control: control,
-		name: "game.links",
-	});
 	const {
 		fields: fieldsStoreIds,
 		append: appendStoreId,
@@ -44,25 +39,18 @@ export default function GameForm() {
 						{errors.game?.name && <span className="error">Le nom est obligatoire</span>}
 					</label>
 					<label className="form-field">
-						<span>Developpeur</span>
-						<input {...register("game.developper", { required: true })} type="text" autoComplete="off" />
-						{errors.game?.developper && <span className="error">Le développeur est obligatoire</span>}
-					</label>
-					<label className="form-field">
-						<span>Editeur</span>
-						<input {...register("game.editor", { required: true })} type="text" autoComplete="off" />
-						{errors.game?.editor && <span className="error">L'éditeur est obligatoire</span>}
-					</label>
-
-					<label className="form-field checkbox">
-						<input {...register("game.complete")} type="checkbox" />
-						<span>Terminé</span>
+						<span>Statut</span>
+						<select {...register("game.status")}>
+							<option value=""></option>
+							{GameStatusSchema.options.map((status) => (
+								<option key={status} value={status}>
+									{STATUS_LABELS[status]}
+								</option>
+							))}
+						</select>
 					</label>
 
-					<label className="form-field full-width">
-						<span>Commentaire</span>
-						<textarea {...register("game.comment")} />
-					</label>
+					<CreditRows />
 				</div>
 			</div>
 
@@ -121,33 +109,6 @@ export default function GameForm() {
 					))}
 					<button type="button" onClick={() => appendStoreId({ key: "steam", value: "" })}>
 						<i className="fa-regular fa-plus"></i> Ajouter un magasin
-					</button>
-				</div>
-			</div>
-
-			<div className="panel">
-				<h3>Liens</h3>
-				<div>
-					{fieldsLinks.map((field, index) => (
-						<div key={field.id} className="full-fields-row">
-							<input
-								style={{ width: "40%" }}
-								type="text"
-								{...register(`game.links.${index}.name` as const)}
-							/>
-							<input
-								type="text"
-								{...register(`game.links.${index}.link` as const)}
-								autoComplete="off"
-								className="flex"
-							/>
-							<button type="button" onClick={() => removeLink(index)} title="Supprimer">
-								<i className="fa-regular fa-trash-can"></i>
-							</button>
-						</div>
-					))}
-					<button type="button" onClick={() => appendLink({ name: "", link: "" })}>
-						<i className="fa-regular fa-plus"></i> Ajouter un lien
 					</button>
 				</div>
 			</div>

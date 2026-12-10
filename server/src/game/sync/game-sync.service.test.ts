@@ -2,28 +2,32 @@ import { CATCH_UP_DATE, type GameOrigin, type GameStore } from "@personal-tracke
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { GameImagesStorage } from "../game-images.storage.js";
-import type { GameMongo } from "../game.entity.js";
-import type { GameRepository } from "../game.repository.js";
+import type { CreditInput, GameInput, GameRepository } from "../game.repository.js";
 import type { StoreConnector, StoreGame } from "./connector.js";
 import type { CredentialRepository } from "./credential.repository.js";
 import type { Snapshot, SnapshotRepository } from "./snapshot.repository.js";
 import type { SteamStore } from "./steam-store.client.js";
+import type { SyncGame } from "./sync.entity.js";
 
 import { GameSyncService } from "./game-sync.service.js";
 import { GameEnricher } from "./game.enricher.js";
 
 // --- in-memory repositories, so a run and its replay can be compared on the resulting plays ---
 
-function memoryGames(initial: GameMongo[] = []) {
-	const games: GameMongo[] = structuredClone(initial);
+type MemoryGame = SyncGame & { contributors?: CreditInput[] };
+
+function memoryGames(initial: MemoryGame[] = []) {
+	const games: MemoryGame[] = structuredClone(initial);
 	const get = (id: string) => games.find((g) => g.id === id)!;
 	const repo = {
 		games,
 		findAllForSync: async () => structuredClone(games),
 		findById: async (id: string) => structuredClone(games.find((g) => g.id === id) ?? null),
-		insert: async (game: Record<string, unknown>) => void games.push(structuredClone(game) as unknown as GameMongo),
+		insert: async (id: string, { status: _status, ...game }: GameInput, plays = []) =>
+			void games.push(structuredClone({ ...game, id, plays })),
 		setStoreId: async (id: string, store: GameStore, storeGameId: string) => {
 			get(id).storeIds = { ...get(id).storeIds, [store]: storeGameId };
+			return true;
 		},
 		addToAutoPlay: async (id: string, play: any) => {
 			const existing = get(id).plays.find(
@@ -44,9 +48,18 @@ function memoryGames(initial: GameMongo[] = []) {
 				);
 			}
 		},
-		mergeInto: async (id: string, fields: Partial<GameMongo>) => void Object.assign(get(id), fields),
-		updateFields: async (id: string, fields: Partial<GameMongo>) => void Object.assign(get(id), fields),
-		deleteGame: async (id: string) => void games.splice(games.indexOf(get(id)), 1),
+		// what the SQL merge does when nothing collides: plays and store ids moved, missing pictures taken
+		merge: async (keepId: string, removeId: string) => {
+			const [keep, remove] = [get(keepId), get(removeId)];
+			Object.assign(keep, {
+				plays: [...keep.plays, ...remove.plays],
+				storeIds: { ...remove.storeIds, ...keep.storeIds },
+				capsule: keep.capsule ?? remove.capsule,
+				header: keep.header ?? remove.header,
+			});
+			games.splice(games.indexOf(remove), 1);
+		},
+		updatePictures: async (id: string, fields: Partial<SyncGame>) => void Object.assign(get(id), fields),
 	};
 	return repo as typeof repo & GameRepository;
 }
@@ -95,15 +108,13 @@ const steamGame = (storeGameId: string, name: string, minutes: number, extra: Pa
 	...extra,
 });
 
-const manualGame = (id: string, name: string, plays: Array<Partial<GameMongo["plays"][number]>> = []): GameMongo => ({
+const manualGame = (id: string, name: string, plays: Array<Partial<SyncGame["plays"][number]>> = []): MemoryGame => ({
 	id,
 	name,
-	developper: "Blobfish",
-	editor: "Blobfish",
 	plays: plays.map((p, i) => ({ id: `${id}-p${i}`, date: "2026-01-01", ...p })),
 });
 
-// no Steam search nor picture upload (no network): the game keeps the store's name and "Inconnu"
+// no Steam search nor picture upload (no network): the game keeps the store's name and has no credit
 const noEnrichment = {
 	findSteamId: async () => undefined,
 	forNewGame: async () => ({}),
@@ -211,8 +222,7 @@ describe("GameSyncService.import", () => {
 		});
 		expect(games.games[1]).toMatchObject({
 			name: "Hades II",
-			developper: "Inconnu",
-			editor: "Inconnu",
+			contributors: [],
 			storeIds: { steam: "1145350" },
 		});
 		expect(playsOf(games, "Hades II")).toEqual([
@@ -410,7 +420,7 @@ describe("GameSyncService.replay", () => {
 		const result = await sync([steam], games, snapshots).replay("steam", "2026-11-14");
 
 		expect(result).toEqual({ plays: 3, minutes: 65 });
-		const strip = (gs: GameMongo[]) =>
+		const strip = (gs: MemoryGame[]) =>
 			gs.map((g) => g.plays.map(({ date, origin, duration, auto }) => ({ date, origin, duration, auto })));
 		expect(strip(games.games)).toEqual(strip(afterRuns));
 	});
@@ -513,8 +523,8 @@ describe("store sync with Steam enrichment", () => {
 		const games = memoryGames();
 		const deps = enrichment({
 			"1942280": {
-				developer: "Blobfish",
-				publisher: "Blobfish",
+				developers: ["Blobfish"],
+				publishers: ["Blobfish", "Devolver"],
 				capsule: "https://steam/capsule.jpg",
 				header: "https://steam/header.jpg",
 			},
@@ -525,8 +535,11 @@ describe("store sync with Steam enrichment", () => {
 
 		const [game] = games.games;
 		expect(game).toMatchObject({
-			developper: "Blobfish",
-			editor: "Blobfish",
+			contributors: [
+				{ role: "developer", name: "Blobfish", creditedAs: null },
+				{ role: "publisher", name: "Blobfish", creditedAs: null },
+				{ role: "publisher", name: "Devolver", creditedAs: null },
+			],
 			capsule: `personal-tracker/game/${game.id}.capsule.avif`,
 			header: `personal-tracker/game/${game.id}.header.avif`,
 		});
@@ -555,7 +568,7 @@ describe("store sync with Steam enrichment", () => {
 	it("creates a GOG game with the Steam info of its exact name, and falls back on the store's image", async () => {
 		const games = memoryGames();
 		const deps = enrichment(
-			{ "292030": { developer: "CD PROJEKT RED", publisher: "CD PROJEKT RED" } },
+			{ "292030": { developers: ["CD PROJEKT RED"], publishers: ["CD PROJEKT RED"] } },
 			{ "The Witcher 3": "292030" },
 		);
 		const gog = fakeConnector("gog", ["gog"]);
@@ -572,7 +585,10 @@ describe("store sync with Steam enrichment", () => {
 		await sync([gog], games, memorySnapshots(), enricherOf(deps)).import("gog");
 
 		expect(games.games[0]).toMatchObject({
-			developper: "CD PROJEKT RED",
+			contributors: [
+				{ role: "developer", name: "CD PROJEKT RED", creditedAs: null },
+				{ role: "publisher", name: "CD PROJEKT RED", creditedAs: null },
+			],
 			storeIds: { steam: "292030", gog: "1495134320" },
 		});
 		expect(deps.uploads.map(([, field, source]) => [field, source])).toEqual([
@@ -588,7 +604,7 @@ describe("store sync with Steam enrichment", () => {
 
 		await sync([steam], games, memorySnapshots(), enricherOf(deps)).import("steam");
 
-		expect(games.games[0]).toMatchObject({ name: "Half-Life", developper: "Inconnu", editor: "Inconnu" });
+		expect(games.games[0]).toMatchObject({ name: "Half-Life", contributors: [] });
 		expect(games.games[0].capsule).toBeUndefined();
 	});
 });

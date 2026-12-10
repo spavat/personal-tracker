@@ -1,12 +1,17 @@
 import { Injectable, Logger } from "@nestjs/common";
 
-import type { GameMongo } from "../game.entity.js";
 import type { StoreGame } from "./connector.js";
 
 import { type GameImageField, GameImagesStorage } from "../game-images.storage.js";
 import { type SteamAppDetails, SteamStore } from "./steam-store.client.js";
 
-export type GameEnrichment = Partial<Pick<GameMongo, "developper" | "editor" | "capsule" | "header">>;
+// the names credited on a new game (found or created as entities by exact name) and its pictures (S3 keys)
+export interface GameEnrichment {
+	developers?: string[];
+	publishers?: string[];
+	capsule?: string;
+	header?: string;
+}
 
 /**
  * Info of a store game from Steam (developer, publisher, pictures): the game's own app on Steam, or the Steam app
@@ -36,18 +41,18 @@ export class GameEnricher {
 	/** Developer, publisher and pictures of a new game; `steamId`: its Steam app, when known. */
 	async forNewGame(gameId: string, storeGame: StoreGame, steamId?: string): Promise<GameEnrichment> {
 		const details = steamId ? await this.details(steamId) : null;
-		const developer = details?.developer ?? storeGame.developer;
-		const publisher = details?.publisher ?? storeGame.publisher;
+		const names = (steam: string[] | undefined, store: string | undefined) =>
+			steam?.length ? steam : store?.trim() ? [store.trim()] : [];
 		return {
-			...(developer ? { developper: developer } : {}),
-			...(publisher ? { editor: publisher } : {}),
+			developers: names(details?.developers, storeGame.developer),
+			publishers: names(details?.publishers, storeGame.publisher),
 			...(await this.pictures(gameId, details, storeGame)),
 		};
 	}
 
 	/** The pictures an existing game lacks. */
 	async missingPictures(
-		game: Pick<GameMongo, "id" | "capsule" | "header">,
+		game: { id: string; capsule?: string; header?: string },
 		storeGame: StoreGame,
 		steamId?: string,
 	): Promise<GameEnrichment> {

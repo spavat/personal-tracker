@@ -1,4 +1,5 @@
-import { Game, GameSchema } from "@personal-tracker/shared/game";
+import { EntityKindSchema } from "@personal-tracker/shared/entity";
+import { Game, GameContributorRoleSchema, GameSchema, GameStatusSchema } from "@personal-tracker/shared/game";
 import { z } from "zod";
 
 type StoreIds = NonNullable<Game["storeIds"]>;
@@ -12,10 +13,23 @@ export const STORE_ID_LABELS: Record<StoreIdKey, string> = {
 	ubisoftConnect: "Ubisoft Connect",
 };
 
+const CreditRowSchema = z.object({
+	// "" until an entity is picked: such a row is not saved
+	entityId: z.string(),
+	kind: EntityKindSchema,
+	role: GameContributorRoleSchema,
+	creditedAs: z.string(),
+});
+type CreditRow = z.infer<typeof CreditRowSchema>;
+
+export const NEW_CREDIT: CreditRow = { entityId: "", kind: "organization", role: "developer", creditedAs: "" };
+
 // storeIds is edited as a list of { key, value } rows (most games are owned on a single store)
-export const GameFormSchema = GameSchema.omit({ plays: true, storeIds: true })
+export const GameFormSchema = GameSchema.omit({ plays: true, storeIds: true, contributors: true, status: true })
 	.partial({ id: true })
 	.extend({
+		status: z.union([GameStatusSchema, z.literal("")]),
+		contributors: z.array(CreditRowSchema).optional(),
 		storeIds: z.array(z.object({ key: z.string(), value: z.string() })).optional(),
 	});
 
@@ -27,10 +41,22 @@ export interface GameInputs {
 export const toStoreIdRows = (storeIds: Game["storeIds"]) =>
 	Object.entries(storeIds ?? {}).map(([key, value]) => ({ key, value: value ?? "" }));
 
+export const toCreditRows = (contributors: Game["contributors"]): CreditRow[] =>
+	contributors.map(({ entityId, kind, role, creditedAs }) => ({
+		entityId,
+		kind,
+		role,
+		creditedAs: creditedAs ?? "",
+	}));
+
 export const onSubmitGame = (data: GameInputs) => {
-	const { storeIds, ...game } = GameFormSchema.parse(data.game);
+	const { storeIds, contributors, status, ...game } = GameFormSchema.parse(data.game);
 	return {
 		...game,
+		status: status || null,
+		contributors: (contributors ?? [])
+			.filter(({ entityId }) => entityId)
+			.map(({ entityId, role, creditedAs }) => ({ entityId, role, creditedAs: creditedAs.trim() || null })),
 		storeIds: (storeIds ?? []).reduce((acc: StoreIds, { key, value }) => {
 			if (key in STORE_ID_LABELS && value.trim()) {
 				acc[key as StoreIdKey] = value.trim();

@@ -115,6 +115,14 @@ export const EntityDirectoryItemSchema = EntitySchema.extend({
 	episode: z.object({ episodes: z.number(), host: z.number(), guest: z.number(), interviewee: z.number() }),
 	// the albums it is an artist of
 	music: z.object({ albums: z.number() }),
+	game: z.object({
+		games: z.number(),
+		developer: z.number(),
+		publisher: z.number(),
+		music: z.number(),
+		writer: z.number(),
+		director: z.number(),
+	}),
 });
 export type EntityDirectoryItem = z.infer<typeof EntityDirectoryItemSchema>;
 export const EntityDirectoryQuerystringRequestSchema = SortQSSchema.extend(SearchQSSchema.shape);

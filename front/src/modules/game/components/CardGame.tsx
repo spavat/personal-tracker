@@ -2,10 +2,11 @@ import { Game } from "@personal-tracker/shared/game";
 import { Link } from "@tanstack/react-router";
 
 import { API_BASE_URL } from "../../../config";
-import { getStatusIcon } from "../../comic/search-fn";
 import { formatPlayDate, formatPlayDay } from "../origins";
 import { formatPlayDuration } from "../time.utils";
+import { creditNames } from "../utils";
 import PlayDate from "./PlayDate";
+import StatusIcon from "./StatusIcon";
 
 export default function GameCardGame({ game }: { game: Game }) {
 	let lastPlayString = "";
@@ -19,18 +20,20 @@ export default function GameCardGame({ game }: { game: Game }) {
 		totalDuration = `⏱️ ${formatPlayDuration(duration) || "0min"}`;
 	}
 
-	const status = getStatusIcon({ status: game.complete ? "complete" : "in-progress" }, { color: false });
-
 	return (
 		<div key={`${game.name}`} className="card_item">
-			{game.complete && <span className="status complete">{status}</span>}
+			{game.status === "complete" && (
+				<span className="status complete">
+					<StatusIcon status={game.status} />
+				</span>
+			)}
 			{game.header && <img src={`${API_BASE_URL}${game.header}`} alt="" className="game-header-card" />}
 			<span className="title">
 				<Link to="/game/details/$gameId" params={{ gameId: game.id }}>
 					{game.name}
 				</Link>
 			</span>{" "}
-			- <span className="subtitle">{game.developper}</span>
+			- <span className="subtitle">{creditNames(game.contributors, "developer")}</span>
 			<br />
 			{lastPlayString} {totalDuration}
 			<details>
@@ -48,7 +51,6 @@ export default function GameCardGame({ game }: { game: Game }) {
 						);
 					})}
 				</ul>
-				{game.comment ? <b>{game.comment}</b> : <></>}
 			</details>
 		</div>
 	);

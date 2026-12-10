@@ -11,6 +11,7 @@ const BOOK_ROLES = ["author", "illustrator", "preface", "translator", "publisher
 const COMIC_ROLES = ["author", "writer", "artist", "colorist", "translator", "publisher"] as const;
 const PROGRAM_ROLES = ["host", "producer", "network"] as const;
 const EPISODE_ROLES = ["host", "guest", "interviewee"] as const;
+const GAME_ROLES = ["developer", "publisher", "music", "writer", "director"] as const;
 
 // Per entity: its distinct works over all its roles (`total`), and its works in each role (0 without it)
 export function countByRole<R extends string>(rows: RoleIds<R>[], roles: readonly R[]) {
@@ -42,6 +43,7 @@ export type Credits = {
 	episodes: RoleIds<(typeof EPISODE_ROLES)[number]>[];
 	// the albums of each artist (no role)
 	albums: Array<{ entityId: string; ids: string[] }>;
+	games: RoleIds<(typeof GAME_ROLES)[number]>[];
 };
 
 // The entities (in their order) with their credits counted module by module and role by role
@@ -50,6 +52,7 @@ export function toDirectoryItems(entities: EntityFields[], credits: Credits): En
 	const comics = countByRole(credits.comics, COMIC_ROLES);
 	const programs = countByRole(credits.programs, PROGRAM_ROLES);
 	const episodes = countByRole(credits.episodes, EPISODE_ROLES);
+	const games = countByRole(credits.games, GAME_ROLES);
 	const albums = new Map(credits.albums.map(({ entityId, ids }) => [entityId, new Set(ids).size]));
 	const none = <R extends string>(roles: readonly R[]) =>
 		({ total: 0, ...Object.fromEntries(roles.map((role) => [role, 0])) }) as { total: number } & Record<R, number>;
@@ -58,6 +61,7 @@ export function toDirectoryItems(entities: EntityFields[], credits: Credits): En
 		const { total: nbWorks, ...comicRoles } = comics.get(entity.id) ?? none(COMIC_ROLES);
 		const { total: nbPrograms, ...programRoles } = programs.get(entity.id) ?? none(PROGRAM_ROLES);
 		const { total: nbEpisodes, ...episodeRoles } = episodes.get(entity.id) ?? none(EPISODE_ROLES);
+		const { total: nbGames, ...gameRoles } = games.get(entity.id) ?? none(GAME_ROLES);
 		return {
 			...toEntityView(entity),
 			book: { books: nbBooks, ...bookRoles },
@@ -66,6 +70,7 @@ export function toDirectoryItems(entities: EntityFields[], credits: Credits): En
 			program: { programs: nbPrograms, ...programRoles },
 			episode: { episodes: nbEpisodes, ...episodeRoles },
 			music: { albums: albums.get(entity.id) ?? 0 },
+			game: { games: nbGames, ...gameRoles },
 		};
 	});
 }
@@ -79,6 +84,7 @@ const COUNTS: Record<string, (item: EntityDirectoryItem) => number> = {
 	programs: (item) => item.program.programs,
 	episodes: (item) => item.episode.episodes,
 	albums: (item) => item.music.albums,
+	games: (item) => item.game.games,
 };
 
 // Credited in at least one module (a visitor only sees these)

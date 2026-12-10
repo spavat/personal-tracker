@@ -6,6 +6,7 @@ import {
 	bookBook,
 	bookEdition,
 	coreEntity,
+	gameGameContributor,
 	musicAlbumArtist,
 } from "../database/schema.js";
 
@@ -31,6 +32,12 @@ export function nodeSubtitle(id: AnyColumn, type: AnyColumn) {
 			from ${musicAlbumArtist}
 			join ${coreEntity} on ${coreEntity.id} = ${musicAlbumArtist.entityId}
 			where ${musicAlbumArtist.albumId} = ${id}
+		)
+		when 'game' then (
+			select string_agg(coalesce(${gameGameContributor.creditedAs}, ${coreEntity.name}), ', ' order by ${gameGameContributor.order})
+			from ${gameGameContributor}
+			join ${coreEntity} on ${coreEntity.id} = ${gameGameContributor.entityId}
+			where ${gameGameContributor.gameId} = ${id} and ${gameGameContributor.role} = 'developer'
 		)
 	end`;
 }

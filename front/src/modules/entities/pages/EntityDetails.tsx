@@ -11,6 +11,7 @@ import { KIND_LABELS, MEDIUM_LABELS, MODULE_NAME } from "../constants";
 import BooksSection from "../sections/BooksSection";
 import BroadcastSection from "../sections/BroadcastSection";
 import ComicSection from "../sections/ComicSection";
+import GameSection from "../sections/GameSection";
 import MusicSection from "../sections/MusicSection";
 import ShowSection from "../sections/ShowSection";
 import { creditCounts } from "../utils";
@@ -78,6 +79,7 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 			{entity.comic.works > 0 && <ComicSection entityId={entityId} />}
 			{entity.program.programs + entity.episode.episodes > 0 && <BroadcastSection entityId={entityId} />}
 			{entity.music.albums > 0 && <MusicSection entityId={entityId} />}
+			{entity.game.games > 0 && <GameSection entityId={entityId} />}
 			<NodeLinksView nodeId={entityId} />
 
 			<Outlet />

@@ -1216,6 +1216,88 @@ async function seedMusic(conn) {
 	}
 }
 
+// Games (Postgres `game` schema): developers / publishers are `organization` entities, plays as
+// [id, date, created, duration?, comment?]
+const GAMES = [
+	{
+		id: "5dfe53af-2255-4e4b-b199-317cf075130d",
+		name: "Hollow Quest",
+		status: "complete",
+		developers: ["Cherry Team"],
+		publishers: ["Cherry Publishing"],
+		steam: "1001",
+		plays: [
+			["5e5c6012-5208-47a8-a873-d1a90d3892f3", "2025-12-20", "2025-12-20T20:00:00", 120],
+			["6468f840-249b-4134-bef5-ca37340866be", "2026-02-03", "2026-02-03T20:00:00", 90, "Boss final"],
+			["f9593ea1-994b-474d-b6e4-06c3a6c1ae1e", "2026-08-15", "2026-08-15T20:00:00", 45],
+		],
+	},
+	{
+		id: "309fa74a-15e4-4fea-8274-fe268a19e795",
+		name: "Star Farm",
+		status: null,
+		developers: ["Solo Dev"],
+		publishers: ["Solo Dev"],
+		plays: [["20231a72-fbe7-41c0-b418-883c4b118aa5", "2026-05-01", "2026-05-01T20:00:00"]],
+	},
+	{
+		id: "8b7bae29-5229-4f83-bf80-4a8d44dbb1d1",
+		name: "Ruins",
+		status: null,
+		developers: ["Indie"],
+		publishers: ["Indie Publishing"],
+		plays: [["85aae0ba-03ed-4f9a-b804-dbacc21ecc99", "2025-07-07", "2025-07-07T20:00:00", 60]],
+	},
+];
+
+/** @param {import("pg").Client} conn */
+async function seedGames(conn) {
+	const entities = new Map();
+	async function organization(name) {
+		if (!entities.has(name)) {
+			const {
+				rows: [{ id }],
+			} = await conn.query(`INSERT INTO core.node (type, label) VALUES ('entity', $1) RETURNING id`, [name]);
+			await conn.query(`INSERT INTO core.entity (id, kind, name) VALUES ($1, 'organization', $2)`, [id, name]);
+			await conn.query(`INSERT INTO core.entity_organization (id) VALUES ($1)`, [id]);
+			entities.set(name, id);
+		}
+		return entities.get(name);
+	}
+
+	for (const game of GAMES) {
+		await conn.query(`INSERT INTO core.node (id, type, label) VALUES ($1, 'game', $2)`, [game.id, game.name]);
+		await conn.query(`INSERT INTO game.game (id, name, status) VALUES ($1, $2, $3)`, [
+			game.id,
+			game.name,
+			game.status,
+		]);
+		if (game.steam) {
+			await conn.query(`INSERT INTO core.external_id (node_id, source, external_id) VALUES ($1, 'steam', $2)`, [
+				game.id,
+				game.steam,
+			]);
+		}
+		for (const [role, names] of [
+			["developer", game.developers],
+			["publisher", game.publishers],
+		]) {
+			for (const [order, name] of names.entries()) {
+				await conn.query(
+					`INSERT INTO game.game_contributor (game_id, entity_id, role, "order") VALUES ($1, $2, $3, $4)`,
+					[game.id, await organization(name), role, order],
+				);
+			}
+		}
+		for (const [id, date, created, duration = null, comment = null] of game.plays) {
+			await conn.query(
+				`INSERT INTO game.play (id, game_id, date, duration, comment, created_at) VALUES ($1, $2, $3, $4, $5, $6)`,
+				[id, game.id, date, duration, comment, created],
+			);
+		}
+	}
+}
+
 /** @param {import("pg").Client} conn */
 async function seedPostgres(conn) {
 	await conn.query(
@@ -1369,6 +1451,7 @@ async function seedPostgres(conn) {
 	await seedBroadcast(conn);
 	await seedComics(conn);
 	await seedMusic(conn);
+	await seedGames(conn);
 
 	// Explicit ids don't move identity sequences (unlike MySQL AUTO_INCREMENT): restart them after the seed
 	await conn.query(`
@@ -1399,59 +1482,6 @@ function buildTrackPoints() {
 
 /** @param {import("mongodb").Db} db */
 async function seedMongo(db) {
-	await db.collection("game").insertMany([
-		{
-			id: "5dfe53af-2255-4e4b-b199-317cf075130d",
-			name: "Hollow Quest",
-			developper: "Cherry Team",
-			editor: "Cherry Publishing",
-			complete: true,
-			links: [{ name: "Steam", link: "https://store.steampowered.com/app/1001/" }],
-			plays: [
-				{
-					id: "5e5c6012-5208-47a8-a873-d1a90d3892f3",
-					date: "2025-12-20",
-					duration: 120,
-					created: "2025-12-20T20:00:00",
-				},
-				{
-					id: "6468f840-249b-4134-bef5-ca37340866be",
-					date: "2026-02-03",
-					duration: 90,
-					comment: "Boss final",
-					created: "2026-02-03T20:00:00",
-				},
-				{
-					id: "f9593ea1-994b-474d-b6e4-06c3a6c1ae1e",
-					date: "2026-08-15",
-					duration: 45,
-					created: "2026-08-15T20:00:00",
-				},
-			],
-		},
-		{
-			id: "309fa74a-15e4-4fea-8274-fe268a19e795",
-			name: "Star Farm",
-			developper: "Solo Dev",
-			editor: "Solo Dev",
-			plays: [{ id: "20231a72-fbe7-41c0-b418-883c4b118aa5", date: "2026-05-01", created: "2026-05-01T20:00:00" }],
-		},
-		{
-			id: "8b7bae29-5229-4f83-bf80-4a8d44dbb1d1",
-			name: "Ruins",
-			developper: "Indie",
-			editor: "Indie Publishing",
-			plays: [
-				{
-					id: "85aae0ba-03ed-4f9a-b804-dbacc21ecc99",
-					date: "2025-07-07",
-					duration: 60,
-					created: "2025-07-07T20:00:00",
-				},
-			],
-		},
-	]);
-
 	// Out of name order
 	await db.collection("lifespan_category").insertMany([
 		{ id: "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e01", name: "Informatique", parentId: null },
@@ -1657,7 +1687,7 @@ async function resetDb() {
 			const conn = new Client({ connectionString: testPostgresUrl(workerIndex()) });
 			await conn.connect();
 			const { rows } = await conn.query(
-				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'book', 'broadcast', 'comic', 'music')",
+				"SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('money', 'show', 'core', 'book', 'broadcast', 'comic', 'music', 'game')",
 			);
 			// One statement for every table, so foreign keys between them don't get in the way.
 			// A request of the still-open page can deadlock with it (40P01): Postgres cancels one side, retry.

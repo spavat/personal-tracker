@@ -135,8 +135,8 @@ export default function Merge({ keepId, removeId }: { keepId?: string; removeId?
 					<h3>Résultat</h3>
 					<ul>
 						<li>
-							<b>{keep.name}</b> garde son nom, son développeur ({keep.developper}), son éditeur (
-							{keep.editor}), son statut, son commentaire et ses liens.
+							<b>{keep.name}</b> garde son nom et son statut. Il reçoit les crédits de{" "}
+							<b>{remove.name}</b> (développeur, éditeur…) et ses images quand il n'en a pas.
 						</li>
 						<li>
 							Il reçoit les {remove.playCount} partie{remove.playCount > 1 ? "s" : ""} de{" "}

@@ -22,6 +22,7 @@ const TYPES: Array<{ value: NodeType; label: string }> = [
 	{ value: "show_spectacle", label: "Spectacle" },
 	{ value: "show_place", label: "Lieu" },
 	{ value: "album", label: "Album" },
+	{ value: "game", label: "Jeu vidéo" },
 ];
 
 function LinkRow({ name, index, onRemove }: { name: string; index: number; onRemove: () => void }) {

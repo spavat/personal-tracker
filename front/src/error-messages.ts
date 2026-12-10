@@ -100,6 +100,11 @@ const EXTERNAL_SOURCE_NAMES: Record<string, string> = {
 	deezer: "Deezer",
 	wikidata: "Wikidata",
 	feed: "de flux", // a broadcast episode's RSS guid / YouTube id
+	steam: "Steam",
+	gog: "GOG",
+	epic: "Epic",
+	battleNet: "Battle.net",
+	ubisoftConnect: "Ubisoft Connect",
 };
 const SYNC_IN_PROGRESS: Record<string, string> = {
 	stores: "Une synchronisation des magasins est déjà en cours",

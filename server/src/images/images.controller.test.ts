@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
 import { ComicRepository } from "../comic/comic.repository.js";
+import { GameRepository } from "../game/game.repository.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { makeFakeMongo } from "../test-support/fake-mongo.js";
 import { buildTestApp, makeFakeStorage } from "../test-support/test-app.js";
@@ -38,7 +39,9 @@ async function setup(session: unknown = null) {
 			findCoverKey: vi.spyOn(ComicRepository.prototype, "findCoverKey").mockResolvedValue(undefined),
 		},
 		sport: collection("sport"),
-		game: collection("game"),
+		game: {
+			findPictures: vi.spyOn(GameRepository.prototype, "findPictures").mockResolvedValue(null),
+		},
 		media: table("showMedia"),
 	};
 }
@@ -163,22 +166,22 @@ describe("ImagesController", () => {
 
 			expect((await app.inject({ method: "GET", url: `/images/game/${ID}/poster` })).statusCode).toBe(400);
 			expect((await app.inject({ method: "GET", url: "/images/game/not-an-id/capsule" })).statusCode).toBe(400);
-			expect(ctx.game.findOne).not.toHaveBeenCalled();
+			expect(ctx.game.findPictures).not.toHaveBeenCalled();
 		});
 
 		it("404s when the game has no picture of that kind", async () => {
 			const ctx = await setup();
 			app = ctx.app;
-			ctx.game.findOne.mockResolvedValue({ id: ID, header: "personal-tracker/game/x.header.avif" });
+			ctx.game.findPictures.mockResolvedValue({ header: "personal-tracker/game/x.header.avif" });
 
 			expect((await app.inject({ method: "GET", url: `/images/game/${ID}/capsule` })).statusCode).toBe(404);
-			expect(ctx.game.findOne).toHaveBeenCalledWith({ id: ID });
+			expect(ctx.game.findPictures).toHaveBeenCalledWith(ID);
 		});
 
 		it("serves a picture for revalidation, 304 while it is unchanged", async () => {
 			const ctx = await setup();
 			app = ctx.app;
-			ctx.game.findOne.mockResolvedValue({ id: ID, capsule: "personal-tracker/game/x.capsule.avif" });
+			ctx.game.findPictures.mockResolvedValue({ capsule: "personal-tracker/game/x.capsule.avif" });
 			ctx.storage.get.mockImplementation(async () => s3Object("avif", { ETag: '"v1"' }));
 
 			const first = await app.inject({ method: "GET", url: `/images/game/${ID}/capsule` });

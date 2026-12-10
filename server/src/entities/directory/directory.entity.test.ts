@@ -14,7 +14,7 @@ const entity = (id: string, name: string) => ({
 	urls: [],
 	medium: null,
 });
-const NO_CREDITS = { show: new Map(), books: [], comics: [], programs: [], episodes: [], albums: [] };
+const NO_CREDITS = { show: new Map(), books: [], comics: [], programs: [], episodes: [], albums: [], games: [] };
 
 // an item credited only on `books` books (as author)
 function item(id: string, name: string, books = 0): EntityDirectoryItem {
@@ -59,6 +59,10 @@ describe("toDirectoryItems", () => {
 				{ entityId: "a", role: "host", ids: ["e1", "e2"] },
 			],
 			albums: [{ entityId: "b", ids: ["al1", "al2"] }],
+			games: [
+				{ entityId: "b", role: "developer", ids: ["g1", "g2"] },
+				{ entityId: "b", role: "publisher", ids: ["g1"] },
+			],
 		});
 		expect(ana).toMatchObject({
 			id: "a",
@@ -69,7 +73,10 @@ describe("toDirectoryItems", () => {
 			program: { programs: 2, host: 0, producer: 0, network: 2 },
 			episode: { episodes: 2, host: 2, guest: 1, interviewee: 0 },
 			music: { albums: 0 },
+			game: { games: 0, developer: 0, publisher: 0, music: 0, writer: 0, director: 0 },
 		});
+		// developer and publisher of the same game: one game
+		expect(bob.game).toEqual({ games: 2, developer: 2, publisher: 1, music: 0, writer: 0, director: 0 });
 		expect(bob.music).toEqual({ albums: 2 });
 		// author and illustrator of the same book: one book
 		expect(bob.book).toEqual({ books: 1, author: 1, illustrator: 1, preface: 0, translator: 0, publisher: 0 });
@@ -88,6 +95,12 @@ describe("hasCredits", () => {
 			albums: [{ entityId: "a", ids: ["al1"] }],
 		});
 		expect(hasCredits(artist)).toBe(true);
+		// a game's developer
+		const [studio] = toDirectoryItems([entity("a", "Ana")], {
+			...NO_CREDITS,
+			games: [{ entityId: "a", role: "developer", ids: ["g1"] }],
+		});
+		expect(hasCredits(studio)).toBe(true);
 	});
 });
 

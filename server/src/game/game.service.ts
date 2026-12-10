@@ -1,6 +1,5 @@
 import type {
 	GameListQuerystringRequestSchema,
-	GamePlay,
 	GamePlaySaveBodyRequestType,
 	GameSaveBodyRequestType,
 	PlayListQuerystringRequestSchema,
@@ -10,10 +9,11 @@ import type { z } from "zod";
 import { Injectable, Logger } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 
-import { NotFoundError } from "../common/errors.js";
+import { ConflictError, NotFoundError } from "../common/errors.js";
+import { isExternalIdTaken } from "../database/node.query.js";
 import { GAME_IMAGE_FIELDS, type GameImageField, GameImagesStorage } from "./game-images.storage.js";
-import { buildPlay, cleanGame, type GameMongo, sortPlaysDesc, toManualPlay } from "./game.entity.js";
-import { GameRepository } from "./game.repository.js";
+import { buildPlay, cleanStoreIds, sortPlaysDesc, toManualPlay } from "./game.entity.js";
+import { type GameInput, GameRepository, type GameWithPlaysRecord } from "./game.repository.js";
 
 export type GameListQuery = z.infer<typeof GameListQuerystringRequestSchema>;
 export type PlayListQuery = z.infer<typeof PlayListQuerystringRequestSchema>;
@@ -33,6 +33,18 @@ export class GameService {
 		return games.map((game) => this.images.resolveImages(game));
 	}
 
+	// the games crediting the entity, last played first
+	async listEntityGames(entityId: string) {
+		this.logger.log("listEntityGames");
+		const games = await this.repo.findAll({
+			search: "",
+			sortField: "latestPlayDate",
+			sortDirection: "desc",
+			entityId,
+		});
+		return games.map((game) => this.images.resolveImages(game));
+	}
+
 	async listPlays({ from, to }: PlayListQuery) {
 		this.logger.log("listPlays");
 		const games = await this.repo.findPlaysInRange({ from, to });
@@ -45,22 +57,22 @@ export class GameService {
 	}
 
 	// the game, with an optional first play
-	async create({ game: { ...game }, play }: GameSaveBodyRequestType) {
+	async create({ game, play }: GameSaveBodyRequestType) {
 		this.logger.log("create");
 		const id = randomUUID();
-		const created = await this.repo.insert({
-			id,
-			...cleanGame(await this.uploadPictures(id, game)),
-			plays: play ? [buildPlay(play)] : [],
-		});
+		await this.assertStoreIdsFree(game.storeIds);
+		const input = await this.uploadPictures(id, game);
+		const created = await this.repo.insert(id, input, play ? [buildPlay(play)] : []).catch(rethrowStoreIdTaken);
 		return this.toView(created);
 	}
 
 	// the game's fields only: its plays have their own routes
-	async update(id: string, { game: { ...game } }: GameSaveBodyRequestType) {
+	async update(id: string, { game }: GameSaveBodyRequestType) {
 		this.logger.log("update");
 		const current = (await this.repo.findById(id)) ?? gameNotFound();
-		const updated = await this.repo.update(id, cleanGame(await this.uploadPictures(id, game, current)));
+		await this.assertStoreIdsFree(game.storeIds, id);
+		const input = await this.uploadPictures(id, game, current);
+		const updated = await this.repo.update(id, input).catch(rethrowStoreIdTaken);
 		return this.toView(updated ?? gameNotFound());
 	}
 
@@ -76,10 +88,7 @@ export class GameService {
 	async updatePlay(gameId: string, playId: string, fields: GamePlaySaveBodyRequestType) {
 		this.logger.log("updatePlay");
 		// a play edited by hand stops being replaced by the store sync
-		if (!(await this.repo.updatePlay(gameId, toManualPlay({ ...fields, id: playId } as GamePlay)))) {
-			playNotFound();
-		}
-		return (await this.repo.findById(gameId))?.plays.find((p) => p.id === playId) ?? playNotFound();
+		return (await this.repo.updatePlay(gameId, playId, toManualPlay(fields))) ?? playNotFound();
 	}
 
 	async deletePlay(gameId: string, playId: string) {
@@ -89,20 +98,28 @@ export class GameService {
 		}
 	}
 
-	private toView({ _id, plays, ...game }: GameMongo & { _id?: unknown }) {
-		return { ...this.images.resolveImages(game), plays: plays?.toSorted(sortPlaysDesc) ?? [] };
+	private toView({ plays, ...game }: GameWithPlaysRecord) {
+		return { ...this.images.resolveImages(game), plays: plays.toSorted(sortPlaysDesc) };
+	}
+
+	// a store id names a single game (409 external_id_taken)
+	private async assertStoreIdsFree(storeIds: GameSaveBodyRequestType["game"]["storeIds"], id?: string) {
+		const taken = await this.repo.findTakenStoreId(cleanStoreIds(storeIds), id);
+		if (taken) {
+			throw new ConflictError("external_id_taken", "the store id is already on another game", taken);
+		}
 	}
 
 	/**
 	 * Pictures given as a URL (or data URI) are stored and replaced by their S3 key; one of our proxy URLs is the
 	 * picture already stored. An empty field removes the picture.
 	 */
-	private async uploadPictures<T extends Partial<Record<GameImageField, string>>>(
+	private async uploadPictures(
 		gameId: string,
-		game: T,
+		game: GameSaveBodyRequestType["game"],
 		current?: Partial<Record<GameImageField, string>> | null,
-	): Promise<T> {
-		const result: Partial<Record<GameImageField, string>> = { ...game };
+	): Promise<GameInput> {
+		const result: GameInput = { ...game, storeIds: cleanStoreIds(game.storeIds) };
 		for (const field of GAME_IMAGE_FIELDS) {
 			const value = game[field];
 			const key = !value
@@ -113,7 +130,7 @@ export class GameService {
 			if (key) result[field] = key;
 			else delete result[field];
 		}
-		return result as T;
+		return result;
 	}
 }
 
@@ -123,4 +140,11 @@ function gameNotFound(): never {
 
 function playNotFound(): never {
 	throw new NotFoundError("play");
+}
+
+// a save that lost the race for a store id (checked free, then saved on another game first) answers as the check would
+function rethrowStoreIdTaken(error: unknown): never {
+	throw isExternalIdTaken(error)
+		? new ConflictError("external_id_taken", "the store id was saved on another game meanwhile", {})
+		: error;
 }

@@ -3,23 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import { BookRepository } from "../book/book.repository.js";
 import { BroadcastRepository } from "../broadcast/broadcast.repository.js";
 import { ComicRepository } from "../comic/comic.repository.js";
+import { GameRepository } from "../game/game.repository.js";
 import { MusicRepository } from "../music/music.repository.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
-import { makeCursor, makeFakeMongo } from "../test-support/fake-mongo.js";
 import { buildTestApp } from "../test-support/test-app.js";
 import { HomeModule } from "./home.module.js";
 
 const OWNER = { user: { id: "owner" }, session: { id: "session" } };
 
 async function buildApp() {
-	const { mongo, collection } = makeFakeMongo();
 	const { db } = makeFakeDrizzle();
-	const app = await buildTestApp(HomeModule, { mongoDb: mongo.db, drizzle: db, session: OWNER });
-	return { app, collection, db };
-}
-
-function pipelineOf(collection: ReturnType<typeof makeFakeMongo>["collection"], name: string) {
-	return (collection(name).aggregate.mock.calls[0] as any)[0] as Record<string, unknown>[];
+	const app = await buildTestApp(HomeModule, { drizzle: db, session: OWNER });
+	return { app, db };
 }
 
 describe("home routes", () => {
@@ -29,12 +24,14 @@ describe("home routes", () => {
 	let findLatestEpisodes: MockInstance<BroadcastRepository["findLatestEpisodes"]>;
 	let findComics: MockInstance<ComicRepository["findAll"]>;
 	let findListenings: MockInstance<MusicRepository["findAll"]>;
+	let findGames: MockInstance<GameRepository["findAll"]>;
 
 	beforeEach(async () => {
 		findBooks = vi.spyOn(BookRepository.prototype, "findAll").mockResolvedValue([]);
 		findLatestEpisodes = vi.spyOn(BroadcastRepository.prototype, "findLatestEpisodes").mockResolvedValue([]);
 		findComics = vi.spyOn(ComicRepository.prototype, "findAll").mockResolvedValue([]);
 		findListenings = vi.spyOn(MusicRepository.prototype, "findAll").mockResolvedValue([] as never);
+		findGames = vi.spyOn(GameRepository.prototype, "findAll").mockResolvedValue([]);
 		ctx = await buildApp();
 	});
 	afterEach(async () => {
@@ -58,9 +55,14 @@ describe("home routes", () => {
 	it("GET /latest asks each domain for its most recent items, limited", async () => {
 		await ctx.app.inject({ method: "GET", url: "/home/latest" });
 
-		expect(pipelineOf(ctx.collection, "game")).toEqual(
-			expect.arrayContaining([{ $sort: { latestRealPlayDate: -1, latestCreatedDate: -1 } }, { $limit: 3 }]),
-		);
+		// with their plays, catch-ups left out by the repository
+		expect(findGames).toHaveBeenCalledWith({
+			search: "",
+			sortField: "latestRealPlayDate",
+			sortDirection: "desc",
+			limit: 3,
+			withPlays: true,
+		});
 		expect(findComics).toHaveBeenCalledWith({
 			withReadings: true,
 			sortField: "lastReadingDate",
@@ -84,28 +86,16 @@ describe("home routes", () => {
 		);
 	});
 
-	it("GET /latest keeps the game plays, without the catch-ups", async () => {
-		await ctx.app.inject({ method: "GET", url: "/home/latest" });
-
-		const pipeline = pipelineOf(ctx.collection, "game");
-		expect(pipeline).not.toContainEqual({ $project: { _id: 0, plays: 0 } });
-		expect(pipeline.at(-1)).toHaveProperty("$set.plays.$filter.cond", {
-			$eq: [{ $type: "$$play.catchUp" }, "missing"],
-		});
-	});
-
 	it("GET /latest serves the game pictures through the image proxy, not their S3 key", async () => {
-		ctx.collection("game").aggregate.mockReturnValue(
-			makeCursor([
-				{
-					id: "g1",
-					name: "Hades",
-					latestRealPlayDate: "2026-11-09",
-					plays: [],
-					header: "personal-tracker/game/g1.header.avif",
-				},
-			]),
-		);
+		findGames.mockResolvedValue([
+			{
+				id: "g1",
+				name: "Hades",
+				latestRealPlayDate: "2026-11-09",
+				plays: [],
+				header: "personal-tracker/game/g1.header.avif",
+			},
+		] as never);
 
 		const res = await ctx.app.inject({ method: "GET", url: "/home/latest" });
 		expect(res.json().game[0].header).toBe("/images/game/g1/header");
@@ -189,12 +179,10 @@ describe("home routes", () => {
 	});
 
 	it("GET /latest leaves out the games never played and the comics / books never read", async () => {
-		ctx.collection("game").aggregate.mockReturnValue(
-			makeCursor([
-				{ id: "g1", name: "Hades", latestRealPlayDate: "2026-11-09", plays: [] },
-				{ id: "g2", name: "Jamais joué", latestRealPlayDate: null, plays: [] },
-			]),
-		);
+		findGames.mockResolvedValue([
+			{ id: "g1", name: "Hades", latestRealPlayDate: "2026-11-09", plays: [] },
+			{ id: "g2", name: "Jamais joué", latestRealPlayDate: null, plays: [] },
+		] as never);
 		findComics.mockResolvedValue([
 			{ id: "w1", title: "Lu", lastReadingDate: "2026-10-01" },
 			{ id: "w2", title: "Jamais lu", lastReadingDate: null },

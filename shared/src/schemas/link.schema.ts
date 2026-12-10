@@ -14,6 +14,7 @@ export const NodeTypeSchema = z.enum([
 	"show_spectacle",
 	"show_place",
 	"album",
+	"game",
 ]);
 export type NodeType = z.infer<typeof NodeTypeSchema>;
 

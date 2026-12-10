@@ -1,6 +1,11 @@
-import { CATCH_UP_DATE, type GameCatchUp, type GameOrigin, type GameStore } from "@personal-tracker/shared/game";
-
-import type { GameMongo } from "../game.entity.js";
+import {
+	CATCH_UP_DATE,
+	type Game,
+	type GameCatchUp,
+	type GameOrigin,
+	type GamePlay,
+	type GameStore,
+} from "@personal-tracker/shared/game";
 
 const SYNC_TIME_ZONE = "Europe/Paris";
 // a play day D runs from D 04:00 to D+1 04:00 (Europe/Paris)
@@ -116,7 +121,7 @@ export function isRunDue(now: Temporal.Instant, lastFetchedAt?: string): boolean
 }
 
 /** A game as the sync sees it: what matching, catch-up and missing pictures need. */
-export type SyncGame = Pick<GameMongo, "id" | "name" | "storeIds" | "plays" | "capsule" | "header">;
+export type SyncGame = Pick<Game, "id" | "name" | "storeIds" | "capsule" | "header"> & { plays: GamePlay[] };
 
 /** The game a store game belongs to: same store id, else same name unless that game has another id in this store. */
 export function findGame(store: GameStore, storeGame: StoreTotal, games: SyncGame[]): SyncGame | undefined {

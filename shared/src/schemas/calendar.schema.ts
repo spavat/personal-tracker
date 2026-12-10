@@ -103,7 +103,7 @@ export const DailyComicSchema = z.object({
 export const DailyGameSchema = z.object({
 	id: z.uuid(),
 	name: z.string(),
-	developper: z.string(),
+	developer: z.string().nullable(),
 	plays: z.array(
 		z.object({
 			id: z.uuid(),

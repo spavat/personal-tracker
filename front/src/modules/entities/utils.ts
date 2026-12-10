@@ -44,6 +44,13 @@ const CREDIT_COUNTS = [
 		many: "albums",
 		count: (e: EntityDirectoryItem) => e.music.albums,
 	},
+	{
+		field: "games",
+		icon: "fa-gamepad",
+		one: "jeu vidéo",
+		many: "jeux vidéo",
+		count: (e: EntityDirectoryItem) => e.game.games,
+	},
 ] as const;
 
 // What the entity is credited for, module by module: only the counts above 0
@@ -98,5 +105,15 @@ export const ROLE_FILTER_GROUPS: Array<{ label: string; roles: RoleFilter[] }> =
 	{
 		label: "Musique",
 		roles: [{ value: "music-artist", label: "Artiste", test: (e) => e.music.albums > 0 }],
+	},
+	{
+		label: "Jeu vidéo",
+		roles: [
+			{ value: "game-developer", label: "Développement", test: (e) => e.game.developer > 0 },
+			{ value: "game-publisher", label: "Édition", test: (e) => e.game.publisher > 0 },
+			{ value: "game-music", label: "Musique", test: (e) => e.game.music > 0 },
+			{ value: "game-writer", label: "Scénario", test: (e) => e.game.writer > 0 },
+			{ value: "game-director", label: "Réalisation", test: (e) => e.game.director > 0 },
+		],
 	},
 ];

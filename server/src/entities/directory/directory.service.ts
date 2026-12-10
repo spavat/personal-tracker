@@ -8,6 +8,7 @@ import { BookRepository } from "../../book/book.repository.js";
 import { BroadcastRepository } from "../../broadcast/broadcast.repository.js";
 import { ComicRepository } from "../../comic/comic.repository.js";
 import { NotFoundError } from "../../common/errors.js";
+import { GameRepository } from "../../game/game.repository.js";
 import { MusicRepository } from "../../music/music.repository.js";
 import { ArtistsRepository } from "../../show/artists/artists.repository.js";
 import { EntitiesRepository } from "../entities.repository.js";
@@ -25,6 +26,7 @@ export class DirectoryService {
 		private readonly broadcast: BroadcastRepository,
 		private readonly comics: ComicRepository,
 		private readonly music: MusicRepository,
+		private readonly games: GameRepository,
 		private readonly portraits: PortraitStorage,
 	) {}
 
@@ -67,6 +69,7 @@ export class DirectoryService {
 			await this.broadcast.moveEntityCredits(tx, removeId, keepId);
 			await this.comics.moveEntityCredits(tx, removeId, keepId);
 			await this.music.moveEntityCredits(tx, removeId, keepId);
+			await this.games.moveEntityCredits(tx, removeId, keepId);
 			await this.entities.absorb(tx, keep, remove);
 		});
 		// the main entity kept its own portrait: the secondary's is left over
@@ -87,13 +90,14 @@ export class DirectoryService {
 
 	// entityId: the entities are only this one (the credits are then only read for it)
 	private async withCounts(entities: EntityFields[], entityId?: string) {
-		const [show, books, comics, { programs, episodes }, albums] = await Promise.all([
+		const [show, books, comics, { programs, episodes }, albums, games] = await Promise.all([
 			this.artists.countEntityCredits(entityId),
 			this.books.findEntityBookIds(entityId),
 			this.comics.findEntityWorkIds(entityId),
 			this.broadcast.findEntityCreditIds(entityId),
 			this.music.findEntityAlbumIds(entityId),
+			this.games.findEntityGameIds(entityId),
 		]);
-		return toDirectoryItems(entities, { show, books, comics, programs, episodes, albums });
+		return toDirectoryItems(entities, { show, books, comics, programs, episodes, albums, games });
 	}
 }

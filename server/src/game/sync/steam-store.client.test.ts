@@ -12,8 +12,8 @@ const BROTATO = {
 		data: {
 			type: "game",
 			name: "Brotato",
-			developers: ["Blobfish"],
-			publishers: ["Blobfish"],
+			developers: ["Blobfish", " "],
+			publishers: ["Blobfish", "Devolver "],
 			header_image:
 				"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1942280/h/header_alt_assets_4.jpg",
 			capsule_image:
@@ -37,11 +37,11 @@ afterEach(() => {
 });
 
 describe("SteamStore.details", () => {
-	it("gives the first developer and publisher, the 184x69 capsule and the header", async () => {
+	it("gives every developer and publisher (trimmed, blank ones left out), the 184x69 capsule and the header", async () => {
 		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(BROTATO)));
 		expect(await new SteamStore(noWait).details("1942280")).toEqual({
-			developer: "Blobfish",
-			publisher: "Blobfish",
+			developers: ["Blobfish"],
+			publishers: ["Blobfish", "Devolver"],
 			capsule: BROTATO["1942280"].data.capsule_imagev5,
 			header: BROTATO["1942280"].data.header_image,
 		});

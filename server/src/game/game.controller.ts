@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, SerializeOptions } from "@nestjs/common";
 import {
 	DetailsGameParamsRequestSchema,
+	EntityGamesParamsRequestSchema,
 	GameDeleteParamsRequestSchema,
 	type GameDeleteParamsRequestType,
 	GameListQuerystringRequestSchema,
@@ -30,6 +31,13 @@ export class GameController {
 	@SerializeOptions({ schema: GameWithOverviewSchema })
 	listGames(@Query({ schema: GameListQuerystringRequestSchema }) query: GameListQuery) {
 		return this.service.listGames(query);
+	}
+
+	@Get("entities/:entityId")
+	@Public()
+	@SerializeOptions({ schema: GameWithOverviewSchema })
+	listEntityGames(@Param({ schema: EntityGamesParamsRequestSchema }) { entityId }: { entityId: string }) {
+		return this.service.listEntityGames(entityId);
 	}
 
 	@Get("plays")

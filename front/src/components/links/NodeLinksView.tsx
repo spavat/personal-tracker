@@ -80,6 +80,12 @@ function NodeName({ node }: { node: NodeRef }) {
 				</Link>
 			);
 		}
+		case "game":
+			return (
+				<Link to="/game/details/$gameId" params={{ gameId: id }}>
+					{label}
+				</Link>
+			);
 		default:
 			return <>{label}</>;
 	}

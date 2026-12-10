@@ -50,6 +50,7 @@ test.describe("Entities - Répertoire", () => {
 			"0",
 			"0",
 			"0",
+			"0",
 		]);
 		// the kind as an icon before the name
 		await expect(entityRow(page, "Mock Radio").getByLabel("Organisation")).toBeVisible();
@@ -60,8 +61,20 @@ test.describe("Entities - Répertoire", () => {
 		await page.getByLabel("Affichage").selectOption("list");
 		await page.getByLabel("Rôle").selectOption("music-artist");
 		await expect(page.locator("table.entities tbody tr")).toHaveCount(6);
-		await expect(entityRow(page, "Radiohead").locator("td").last()).toHaveText("2");
+		await expect(entityRow(page, "Radiohead").locator("td").nth(-2)).toHaveText("2");
 		await expect(entityRow(page, "Lewis Carroll")).toHaveCount(0);
+	});
+
+	test("filter the list by game developers: their games counted", async ({ page }) => {
+		await page.goto("/entities");
+		await page.getByLabel("Affichage").selectOption("list");
+		await page.getByLabel("Rôle").selectOption("game-developer");
+		await expect(page.locator("table.entities tbody tr td:nth-child(2)")).toHaveText([
+			"Cherry Team",
+			"Indie",
+			"Solo Dev",
+		]);
+		await expect(entityRow(page, "Solo Dev").locator("td").last()).toHaveText("1");
 	});
 
 	test("filter the list by kind, stored", async ({ page }) => {

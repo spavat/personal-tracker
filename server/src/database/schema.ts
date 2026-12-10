@@ -402,6 +402,7 @@ export const coreNodeType = core.enum("node_type", [
 	"comic_work",
 	"comic_series",
 	"album",
+	"game",
 ]);
 
 export const coreNode = core.table("node", {
@@ -411,7 +412,16 @@ export const coreNode = core.table("node", {
 	label: text().notNull(),
 });
 
-export const coreExternalSource = core.enum("external_source", ["openLibrary", "deezer", "wikidata"]);
+export const coreExternalSource = core.enum("external_source", [
+	"openLibrary",
+	"deezer",
+	"wikidata",
+	"steam",
+	"gog",
+	"epic",
+	"battleNet",
+	"ubisoftConnect",
+]);
 
 // A node's id in an outside source (Open Library…): one per source, and an outside id names a single node
 export const coreExternalId = core.table(
@@ -1107,4 +1117,95 @@ export const musicListening = music.table(
 			.notNull(),
 	},
 	(table) => [index().on(table.albumId), index().on(table.date)],
+);
+
+export const game = snakeCase.schema("game");
+
+export const gameStatus = game.enum("status", ["in-progress", "paused", "complete", "abandoned"]);
+
+export const gameGame = game.table("game", {
+	id: uuid()
+		.primaryKey()
+		.references(() => coreNode.id, { onDelete: "cascade" }),
+	name: text().notNull(),
+	status: gameStatus(),
+	// S3 keys: small banner (184x69) and title image (460x215)
+	capsuleKey: text(),
+	headerKey: text(),
+});
+
+export const gameContributorRole = game.enum("contributor_role", [
+	"developer",
+	"publisher",
+	"music",
+	"writer",
+	"director",
+]);
+
+export const gameGameContributor = game.table(
+	"game_contributor",
+	{
+		gameId: uuid()
+			.notNull()
+			.references(() => gameGame.id, { onDelete: "cascade" }),
+		entityId: uuid()
+			.notNull()
+			.references(() => coreEntity.id),
+		role: gameContributorRole().notNull(),
+		// name printed on this game when it differs from the entity's ("CAPCOM Co., Ltd.")
+		creditedAs: text(),
+		order: integer().default(0).notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.gameId, table.entityId, table.role] }), index().on(table.entityId)],
+);
+
+export const gameOrigin = game.enum("origin", [
+	"steam",
+	"steam-deck",
+	"gog",
+	"epic",
+	"battle-net",
+	"ubisoft-connect",
+	"riot",
+	"itch-io",
+	"executable",
+	"ps5",
+	"switch",
+	"other",
+]);
+
+export const gameCatchUp = game.enum("catch_up", ["last-session", "acquired", "last-achievement", "unknown"]);
+
+export const gamePlay = game.table(
+	"play",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		gameId: uuid()
+			.notNull()
+			.references(() => gameGame.id, { onDelete: "cascade" }),
+		date: date().notNull(),
+		// minutes
+		duration: integer(),
+		comment: text(),
+		origin: gameOrigin(),
+		// written by the store sync; a manual edit turns it into a manual play
+		auto: boolean().default(false).notNull(),
+		// a store's lifetime total, not that day's play (see GameCatchUpSchema)
+		catchUp: gameCatchUp(),
+		createdAt: localTimestamp()
+			.default(sql`now()`)
+			.notNull(),
+	},
+	(table) => [
+		index().on(table.gameId),
+		index().on(table.date),
+		// the sync adds a run's minutes to the day's synced play of an origin (upsert target)
+		uniqueIndex("play_auto_day_key")
+			.on(table.gameId, table.date, table.origin)
+			.where(sql`${table.auto} AND ${table.catchUp} IS NULL`),
+		// a store's import keeps one catch-up per game
+		uniqueIndex("play_auto_catch_up_key")
+			.on(table.gameId, table.origin)
+			.where(sql`${table.auto} AND ${table.catchUp} IS NOT NULL`),
+	],
 );

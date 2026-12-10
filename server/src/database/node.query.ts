@@ -110,7 +110,10 @@ export function toExternalIds(rows: ExternalIdRow[]): ExternalIds {
 	return Object.fromEntries(rows.map(({ source, externalId }) => [source, externalId]));
 }
 
-function toRows(externalIds: ExternalIds) {
+// a node's ids by source: the ExternalIds of a book or entity, the storeIds of a game
+type ExternalIdsBySource = Partial<Record<ExternalSource, string>>;
+
+function toRows(externalIds: ExternalIdsBySource) {
 	return Object.entries(externalIds).flatMap(([source, externalId]) =>
 		externalId ? [{ source: source as ExternalSource, externalId }] : [],
 	);
@@ -125,7 +128,7 @@ export function isExternalIdTaken(error: unknown) {
 }
 
 // Replaces all the external ids of a node
-export async function setExternalIds(tx: Tx, nodeId: string, externalIds: ExternalIds) {
+export async function setExternalIds(tx: Tx, nodeId: string, externalIds: ExternalIdsBySource) {
 	await tx.delete(coreExternalId).where(eq(coreExternalId.nodeId, nodeId));
 	const rows = toRows(externalIds);
 	if (rows.length) {
@@ -170,7 +173,7 @@ export async function moveNodeLinks(tx: Tx, fromId: string, toId: string) {
 }
 
 // The first of these external ids already held by another node than `nodeId` (none: a node to create)
-export async function findTakenExternalId(db: Tx | Drizzle, externalIds: ExternalIds, nodeId?: string) {
+export async function findTakenExternalId(db: Tx | Drizzle, externalIds: ExternalIdsBySource, nodeId?: string) {
 	const rows = toRows(externalIds);
 	if (!rows.length) {
 		return undefined;

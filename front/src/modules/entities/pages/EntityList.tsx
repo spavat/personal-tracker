@@ -33,6 +33,7 @@ export default function EntityList() {
 			{ name: "Émissions", colName: "programs", isSortable: true, className: "cell-number col-count" },
 			{ name: "Épisodes", colName: "episodes", isSortable: true, className: "cell-number col-count" },
 			{ name: "Albums", colName: "albums", isSortable: true, className: "cell-number col-count" },
+			{ name: "Jeux", colName: "games", isSortable: true, className: "cell-number col-count" },
 		],
 	});
 
@@ -121,6 +122,9 @@ export default function EntityList() {
 								</td>
 								<td className="cell-number" data-label="Albums">
 									{entity.music.albums}
+								</td>
+								<td className="cell-number" data-label="Jeux">
+									{entity.game.games}
 								</td>
 							</>
 						)}

@@ -480,4 +480,34 @@ export const relations = defineRelations(schema, (r) => ({
 			to: r.musicAlbum.id,
 		}),
 	},
+	gameGame: {
+		contributors: r.many.gameGameContributor({
+			from: r.gameGame.id,
+			to: r.gameGameContributor.gameId,
+		}),
+		plays: r.many.gamePlay({
+			from: r.gameGame.id,
+			to: r.gamePlay.gameId,
+		}),
+		externalIds: r.many.coreExternalId({
+			from: r.gameGame.id,
+			to: r.coreExternalId.nodeId,
+		}),
+	},
+	gameGameContributor: {
+		game: r.one.gameGame({
+			from: r.gameGameContributor.gameId,
+			to: r.gameGame.id,
+		}),
+		entity: r.one.coreEntity({
+			from: r.gameGameContributor.entityId,
+			to: r.coreEntity.id,
+		}),
+	},
+	gamePlay: {
+		game: r.one.gameGame({
+			from: r.gamePlay.gameId,
+			to: r.gameGame.id,
+		}),
+	},
 }));

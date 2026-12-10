@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPlay, cleanGame, sortPlaysDesc as sortPlaysDescStrict, toManualPlay } from "./game.entity.js";
+import { buildPlay, cleanStoreIds, sortPlaysDesc as sortPlaysDescStrict, toManualPlay } from "./game.entity.js";
 
 // the fixtures below only carry the fields sortPlaysDesc actually reads
 const sortPlaysDesc = sortPlaysDescStrict as (
@@ -27,29 +27,13 @@ describe("buildPlay", () => {
 	});
 });
 
-describe("cleanGame", () => {
-	it("drops an empty links array", () => {
-		expect(cleanGame({ name: "Celeste", links: [] })).toEqual({ name: "Celeste" });
-	});
-
-	it("leaves a populated links array untouched", () => {
-		const game = { name: "Celeste", links: [{ name: "site", link: "https://x" }] };
-		expect(cleanGame(game)).toEqual(game);
-	});
-
-	it("is a no-op when links is absent", () => {
-		expect(cleanGame({ name: "Celeste" })).toEqual({ name: "Celeste" });
-	});
-
+describe("cleanStoreIds", () => {
 	it("drops empty store ids and keeps the filled ones", () => {
-		expect(cleanGame({ name: "Brotato", storeIds: { steam: "1942280", gog: "", epic: undefined } })).toEqual({
-			name: "Brotato",
-			storeIds: { steam: "1942280" },
-		});
+		expect(cleanStoreIds({ steam: "1942280", gog: "", epic: undefined })).toEqual({ steam: "1942280" });
 	});
 
-	it("drops storeIds when no id is filled", () => {
-		expect(cleanGame({ name: "Celeste", storeIds: { steam: "", gog: undefined } })).toEqual({ name: "Celeste" });
+	it("is empty without store ids", () => {
+		expect(cleanStoreIds(undefined)).toEqual({});
 	});
 });
 

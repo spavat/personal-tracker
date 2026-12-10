@@ -4,9 +4,11 @@ import { PendingContent } from "../../../components/status/PendingContent";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { useSortTable } from "../../../hooks/use-sort-table";
 import { gameListSort } from "../api";
+import StatusIcon from "../components/StatusIcon";
 import { formatPlayDate } from "../origins";
 import { steamStoreUrl } from "../stores";
 import { formatPlayDuration } from "../time.utils";
+import { creditNames } from "../utils";
 
 export default function GameList() {
 	const navigate = useNavigate();
@@ -16,10 +18,10 @@ export default function GameList() {
 		...gameListSort,
 		columnsList: [
 			{ name: "", isSortable: false, className: "cell-index" },
-			{ name: "Statut", colName: "complete", isSortable: true, className: "cell-icon" },
+			{ name: "Statut", colName: "status", isSortable: true, className: "cell-icon" },
 			{ name: "Jeu", colName: "name", isSortable: true, className: "cell-text" },
-			{ name: "Developpeur", colName: "developper", isSortable: true, className: "cell-text" },
-			{ name: "Editeur", colName: "editor", isSortable: true, className: "cell-text" },
+			{ name: "Développeur", colName: "developer", isSortable: true, className: "cell-text" },
+			{ name: "Éditeur", colName: "publisher", isSortable: true, className: "cell-text" },
 			{ name: "Liens", colName: "", isSortable: false, className: "cell-text" },
 			{ name: "Dernière partie", colName: "latestPlayDate", isSortable: true, className: "cell-date" },
 			{ name: "Parties", colName: "playCount", isSortable: true, className: "cell-number" },
@@ -40,7 +42,7 @@ export default function GameList() {
 							<tr key={game.id}>
 								<td className="cell-index">{i + 1}</td>
 								<td className="cell-icon">
-									{game.complete && <i className="complete fa-solid fa-circle-check"></i>}
+									<StatusIcon status={game.status} />
 								</td>
 								<td className="cell-text">
 									<Link to="/game/details/$gameId" params={{ gameId: game.id }}>
@@ -48,18 +50,13 @@ export default function GameList() {
 									</Link>
 								</td>
 								<td className="cell-text" data-label="Développeur">
-									{game.developper}
+									{creditNames(game.contributors, "developer")}
 								</td>
-								<td className="cell-text" data-label="Editeur">
-									{game.editor}
+								<td className="cell-text" data-label="Éditeur">
+									{creditNames(game.contributors, "publisher")}
 								</td>
 								<td className="cell-text" data-label="Lien">
 									{game.storeIds?.steam && <a href={steamStoreUrl(game.storeIds.steam)}>Steam</a>}
-									{(game.links ?? []).map(({ name, link }) => (
-										<Link key={name} to={link}>
-											{name}
-										</Link>
-									))}
 								</td>
 								<td className="cell-date" data-label="Dernière date">
 									{game.latestPlayDate && formatPlayDate(game.latestPlayDate)}

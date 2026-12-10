@@ -2,7 +2,7 @@ import type { NestNodeApplication } from "@nestjs/platform-node";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { makeFakeMongo } from "../test-support/fake-mongo.js";
+import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { buildTestApp } from "../test-support/test-app.js";
 import { GameModule } from "./game.module.js";
 
@@ -10,11 +10,14 @@ const GAME = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 const OWNER = { user: { id: "owner" }, session: { id: "session" } };
 
-async function setup(session: unknown = OWNER) {
-	const { mongo, collection } = makeFakeMongo();
-	const app = await buildTestApp(GameModule, { mongoDb: mongo.db, session });
-	return { app, games: collection("game"), snapshots: collection("game_sync_snapshot") };
+// builderResult: what every query resolves to (the game a play is added to, the play a delete removes…)
+async function setup(session: unknown = OWNER, builderResult?: unknown) {
+	const { db } = makeFakeDrizzle({ builderResult });
+	const app = await buildTestApp(GameModule, { drizzle: db, session });
+	return { app, db };
 }
+// a query resolving to no row
+const noRow = () => makeFakeDrizzle().db.select();
 
 describe("GameModule controllers", () => {
 	let app: NestNodeApplication;
@@ -28,8 +31,14 @@ describe("GameModule controllers", () => {
 
 		expect((await app.inject({ method: "GET", url: "/game/games" })).statusCode).toBe(200);
 		expect((await app.inject({ method: "GET", url: "/game/plays" })).statusCode).toBe(200);
+		expect((await app.inject({ method: "GET", url: `/game/entities/${OTHER}` })).statusCode).toBe(200);
 		expect((await app.inject({ method: "POST", url: "/game/games", payload: {} })).statusCode).toBe(401);
 		expect((await app.inject({ method: "GET", url: "/game/sync/status" })).statusCode).toBe(401);
+	});
+
+	it("GET /entities/:entityId rejects an id that is not a uuid", async () => {
+		({ app } = await setup());
+		expect((await app.inject({ method: "GET", url: "/game/entities/ubisoft" })).statusCode).toBe(400);
 	});
 
 	it("GET /games/:id answers 404 for an unknown game", async () => {
@@ -44,11 +53,27 @@ describe("GameModule controllers", () => {
 		const res = await app.inject({ method: "POST", url: "/game/games", payload: { play: { date: "2026-11-01" } } });
 
 		expect(res.statusCode).toBe(400);
-		expect(ctx.games.insertOne).not.toHaveBeenCalled();
+		expect(ctx.db.insert).not.toHaveBeenCalled();
+	});
+
+	it("rejects an unknown credit role or status with 400", async () => {
+		const ctx = await setup();
+		app = ctx.app;
+		const game = { name: "Celeste", status: null, contributors: [] };
+		const credit = { entityId: OTHER, role: "developer", creditedAs: null };
+
+		for (const payload of [
+			{ game: { ...game, status: "done" } },
+			{ game: { ...game, contributors: [{ ...credit, role: "composer" }] } },
+			{ game: { name: "Celeste", developper: "EXOK" } },
+		]) {
+			expect((await app.inject({ method: "POST", url: "/game/games", payload })).statusCode).toBe(400);
+		}
+		expect(ctx.db.insert).not.toHaveBeenCalled();
 	});
 
 	it("POST /games/:gameId/plays answers 201 with the play, 404 for an unknown game", async () => {
-		const ctx = await setup();
+		const ctx = await setup(OWNER, [{ id: GAME }]);
 		app = ctx.app;
 		const url = `/game/games/${GAME}/plays`;
 
@@ -56,21 +81,20 @@ describe("GameModule controllers", () => {
 		expect(res.statusCode).toBe(201);
 		expect(res.json()).toMatchObject({ id: expect.any(String), date: "2026-11-01", duration: 30 });
 
-		ctx.games.updateOne.mockResolvedValueOnce({ acknowledged: true, matchedCount: 0, modifiedCount: 0 });
+		ctx.db.select.mockImplementationOnce(noRow);
 		expect((await app.inject({ method: "POST", url, payload: { date: "2026-11-01" } })).statusCode).toBe(404);
 	});
 
-	it("DELETE /games/:gameId/plays/:playId pulls the play", async () => {
-		const ctx = await setup();
+	it("DELETE /games/:gameId/plays/:playId answers 204, 404 for an unknown play", async () => {
+		const ctx = await setup(OWNER, [{ id: OTHER }]);
 		app = ctx.app;
+		const url = `/game/games/${GAME}/plays/${OTHER}`;
 
-		const res = await app.inject({ method: "DELETE", url: `/game/games/${GAME}/plays/${OTHER}` });
+		expect((await app.inject({ method: "DELETE", url })).statusCode).toBe(204);
+		expect(ctx.db.delete).toHaveBeenCalled();
 
-		expect(res.statusCode).toBe(204);
-		expect(ctx.games.updateOne).toHaveBeenCalledWith(
-			{ id: GAME, "plays.id": OTHER },
-			{ $pull: { plays: { id: OTHER } } },
-		);
+		ctx.db.delete.mockImplementationOnce(noRow);
+		expect((await app.inject({ method: "DELETE", url })).statusCode).toBe(404);
 	});
 
 	describe("sync", () => {

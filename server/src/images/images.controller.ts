@@ -104,7 +104,7 @@ export class ImagesController {
 		@Headers("if-none-match") ifNoneMatch: string | undefined,
 		@Res({ passthrough: true }) response: ServerResponse,
 	) {
-		const key = (await this.games.findById(id))?.[field];
+		const key = (await this.games.findPictures(id))?.[field];
 		const object = await this.fetch(key);
 		response.setHeader("Cache-Control", "private, no-cache");
 		if (object.ETag) {

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { expect, resetDb, SEED, test } from "../../fixtures";
+import { expect, pickEntity, resetDb, SEED, test } from "../../fixtures";
 
 const { starFarm } = SEED.game;
 
@@ -46,8 +46,11 @@ test.describe("Game - Add a play", () => {
 		await dialog.getByRole("button", { name: "Créer nouveau" }).click();
 		await expect(dialog.getByRole("heading", { name: "Nouveau jeu" })).toBeVisible();
 		await dialog.getByRole("textbox", { name: "Nom" }).fill("Sky Tower");
-		await dialog.getByRole("textbox", { name: "Developpeur" }).fill("Cloud Dev");
-		await dialog.getByRole("textbox", { name: "Editeur" }).fill("Cloud Publishing");
+		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
+		await pickEntity(dialog, "Crédit 1", "Cloud Dev");
+		await dialog.getByRole("button", { name: "Ajouter un crédit" }).click();
+		await dialog.getByRole("combobox", { name: "Crédit 2 : rôle" }).selectOption("publisher");
+		await pickEntity(dialog, "Crédit 2", "Cloud Publishing");
 		await dialog.getByRole("textbox", { name: "Date *" }).fill("2026-10-03");
 		await dialog.getByRole("spinbutton", { name: "Durée (min)" }).fill("40");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
@@ -75,7 +78,5 @@ test.describe("Game - Add a play", () => {
 		await dialog.getByRole("button", { name: "Créer nouveau" }).click();
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog.getByText("Le nom est obligatoire")).toBeVisible();
-		await expect(dialog.getByText("Le développeur est obligatoire")).toBeVisible();
-		await expect(dialog.getByText("L'éditeur est obligatoire")).toBeVisible();
 	});
 });

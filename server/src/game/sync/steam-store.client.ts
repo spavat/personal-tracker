@@ -29,8 +29,8 @@ const StoreSearchSchema = z.object({
 });
 
 export interface SteamAppDetails {
-	developer?: string;
-	publisher?: string;
+	developers: string[];
+	publishers: string[];
 	capsule?: string;
 	header?: string;
 }
@@ -47,8 +47,8 @@ export class SteamStore {
 		if (!data) return null;
 		const capsule = data.capsule_imagev5 ?? data.capsule_image;
 		return {
-			...(data.developers?.[0] ? { developer: data.developers[0] } : {}),
-			...(data.publishers?.[0] ? { publisher: data.publishers[0] } : {}),
+			developers: (data.developers ?? []).map((name) => name.trim()).filter(Boolean),
+			publishers: (data.publishers ?? []).map((name) => name.trim()).filter(Boolean),
 			...(capsule ? { capsule } : {}),
 			...(data.header_image ? { header: data.header_image } : {}),
 		};

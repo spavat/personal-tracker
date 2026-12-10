@@ -19,6 +19,7 @@ describe("GameService", () => {
 		pushPlay: vi.fn(),
 		updatePlay: vi.fn(),
 		deletePlay: vi.fn(),
+		findTakenStoreId: vi.fn(),
 	};
 	const images = {
 		isOwnUrl: (value: string) => value.startsWith("/images/game/"),
@@ -48,14 +49,12 @@ describe("GameService", () => {
 	describe("getGame", () => {
 		it("sorts the plays most recent first", async () => {
 			repo.findById.mockResolvedValue({
-				_id: "mongo",
 				id: GAME,
 				plays: [{ date: "2024-01-01" }, { date: "2024-03-01" }],
 			});
 
 			const game = await service.getGame(GAME);
 
-			expect(game).not.toHaveProperty("_id");
 			expect(game.plays.map((p) => p.date)).toEqual(["2024-03-01", "2024-01-01"]);
 		});
 
@@ -66,23 +65,51 @@ describe("GameService", () => {
 	});
 
 	describe("create / update", () => {
-		it("inserts a new game with its pictures stored and its first play", async () => {
-			repo.insert.mockImplementation(async (game) => game);
+		it("inserts a new game with its pictures stored, its credits, filled store ids and first play", async () => {
+			repo.insert.mockImplementation(async (id, game) => ({ ...game, id, plays: [] }));
+			const credit = { entityId: GAME, role: "developer", creditedAs: null };
 			await service.create({
-				game: { name: "Celeste", developper: "EXOK", editor: "EXOK", capsule: "https://cdn/c.jpg", links: [] },
+				game: {
+					name: "Celeste",
+					status: null,
+					contributors: [credit],
+					storeIds: { steam: "504230", gog: "" },
+					capsule: "https://cdn/c.jpg",
+				},
 				play: { date: "2026-11-01", duration: 30 },
 			} as never);
 
-			const inserted = repo.insert.mock.calls[0][0];
-			expect(images.uploadFromSource).toHaveBeenCalledWith(inserted.id, "capsule", "https://cdn/c.jpg");
-			expect(inserted).toMatchObject({ name: "Celeste", capsule: `key/${inserted.id}.capsule` });
-			expect(inserted).not.toHaveProperty("links"); // empty list left out
-			expect(inserted.plays).toEqual([expect.objectContaining({ date: "2026-11-01", id: expect.any(String) })]);
+			const [id, inserted, plays] = repo.insert.mock.calls[0];
+			expect(images.uploadFromSource).toHaveBeenCalledWith(id, "capsule", "https://cdn/c.jpg");
+			expect(inserted).toMatchObject({
+				name: "Celeste",
+				contributors: [credit],
+				storeIds: { steam: "504230" },
+				capsule: `key/${id}.capsule`,
+			});
+			expect(plays).toEqual([expect.objectContaining({ date: "2026-11-01", id: expect.any(String) })]);
+		});
+
+		it("refuses a store id already on another game (409), before storing a picture", async () => {
+			repo.findTakenStoreId.mockResolvedValue({ source: "steam", externalId: "504230" });
+			await expect(
+				service.create({
+					game: {
+						name: "Celeste",
+						status: null,
+						contributors: [],
+						storeIds: { steam: "504230" },
+						capsule: "x",
+					},
+				} as never),
+			).rejects.toMatchObject({ code: "external_id_taken", params: { source: "steam" } });
+			expect(images.uploadFromSource).not.toHaveBeenCalled();
+			expect(repo.insert).not.toHaveBeenCalled();
 		});
 
 		it("keeps a stored picture sent back with its proxy URL, and drops an emptied one", async () => {
 			repo.findById.mockResolvedValue({ id: GAME, capsule: "stored/capsule.avif", header: "stored/header.avif" });
-			repo.update.mockResolvedValue({ id: GAME, name: "Celeste" });
+			repo.update.mockResolvedValue({ id: GAME, name: "Celeste", plays: [] });
 
 			await service.update(GAME, {
 				game: { name: "Celeste", capsule: `/images/game/${GAME}/capsule`, header: "" },
@@ -105,15 +132,21 @@ describe("GameService", () => {
 
 	describe("plays", () => {
 		it("an edited synced play becomes a manual one", async () => {
-			repo.updatePlay.mockResolvedValue(true);
-			repo.findById.mockResolvedValue({ id: GAME, plays: [{ id: "p1", date: "2026-11-01", auto: false }] });
+			repo.updatePlay.mockResolvedValue({ id: "p1", date: "2026-11-01", auto: false });
 			const play = await service.updatePlay(GAME, "p1", {
 				date: "2026-11-01",
 				duration: 40,
 				auto: true,
 			} as never);
-			expect(repo.updatePlay).toHaveBeenCalledWith(GAME, expect.objectContaining({ id: "p1", auto: false }));
+			expect(repo.updatePlay).toHaveBeenCalledWith(GAME, "p1", expect.objectContaining({ auto: false }));
 			expect(play).toMatchObject({ id: "p1" });
+		});
+
+		it("answers NotFoundError for an unknown play", async () => {
+			repo.updatePlay.mockResolvedValue(null);
+			await expect(service.updatePlay(GAME, "p1", { date: "2026-11-01" } as never)).rejects.toBeInstanceOf(
+				NotFoundError,
+			);
 		});
 
 		it("adds a play to an existing game", async () => {

@@ -3,12 +3,11 @@ import type { GameOrigin, GameStore } from "@personal-tracker/shared/game";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 
-import type { GameMongo } from "../game.entity.js";
 import type { StoreConnector, StoreGame } from "./connector.js";
 
 import { BadRequestError, ConflictError, NotFoundError, UpstreamError } from "../../common/errors.js";
 import { buildPlay } from "../game.entity.js";
-import { type AutoPlayMongo, GameRepository } from "../game.repository.js";
+import { type AutoPlay, GameRepository } from "../game.repository.js";
 import { CredentialRepository } from "./credential.repository.js";
 import { GameEnricher } from "./game.enricher.js";
 import { type Snapshot, SnapshotRepository } from "./snapshot.repository.js";
@@ -25,8 +24,6 @@ import {
 } from "./sync.entity.js";
 
 const SNAPSHOT_RETENTION = { hours: 30 * 24 };
-// developer / editor are required on a game
-const UNKNOWN = "Inconnu";
 
 // Two writers diffing against the same baseline would count the time twice: imports, runs and replays
 // (scheduler or manual) run one at a time in the process (a single Nest process: a module-level flag is enough).
@@ -95,7 +92,7 @@ class GameMatcher {
 				}
 				const pictures = (await this.enricher?.missingPictures(existing, storeGame, steamId)) ?? {};
 				if (Object.keys(pictures).length > 0) {
-					await this.repo.updateFields(existing.id, pictures);
+					await this.repo.updatePictures(existing.id, pictures);
 					Object.assign(existing, pictures);
 				}
 			}
@@ -103,17 +100,27 @@ class GameMatcher {
 		}
 
 		const id = randomUUID();
-		const enrichment = (await this.enricher?.forNewGame(id, storeGame, steamId)) ?? {};
-		const game: GameMongo = {
+		const {
+			developers = [],
+			publishers = [],
+			...pictures
+		} = (await this.enricher?.forNewGame(id, storeGame, steamId)) ?? {};
+		const game: SyncGame = {
 			id,
 			name: storeGame.name ?? storeGame.storeGameId,
-			developper: UNKNOWN,
-			editor: UNKNOWN,
-			...enrichment,
 			storeIds: { ...(steamId ? { steam: steamId } : {}), [store]: storeGame.storeGameId },
+			...pictures,
 			plays: [],
 		};
-		await this.repo.insert(game);
+		await this.repo.insert(id, {
+			...game,
+			status: null,
+			// no credit when the store and Steam name nobody
+			contributors: [
+				...developers.map((name) => ({ role: "developer" as const, name, creditedAs: null })),
+				...publishers.map((name) => ({ role: "publisher" as const, name, creditedAs: null })),
+			],
+		});
 		this.games.push(game);
 		this.created++;
 		return game.id;
@@ -131,12 +138,13 @@ class GameMatcher {
 	}
 
 	private async link(game: SyncGame, store: GameStore, storeGameId: string) {
-		await this.repo.setStoreId(game.id, store, storeGameId);
-		game.storeIds = { ...game.storeIds, [store]: storeGameId };
+		if (await this.repo.setStoreId(game.id, store, storeGameId)) {
+			game.storeIds = { ...game.storeIds, [store]: storeGameId };
+		}
 	}
 }
 
-const autoPlay = (date: string, origin: GameOrigin, duration: number): AutoPlayMongo => ({
+const autoPlay = (date: string, origin: GameOrigin, duration: number): AutoPlay => ({
 	...buildPlay({ date }),
 	origin,
 	duration,
@@ -265,7 +273,7 @@ export class GameSyncService {
 		return withSyncLock(() => this.replayDay(store, day));
 	}
 
-	/** Merges a duplicate into the kept game: plays moved, store ids and missing pictures taken, duplicate deleted. */
+	/** Merges a duplicate into the kept game: plays, store ids, credits, links and missing pictures (see GameRepository.merge). */
 	async merge({ keepId, removeId }: { keepId: string; removeId: string }) {
 		this.logger.log("merge");
 		if (keepId === removeId) {
@@ -275,15 +283,7 @@ export class GameSyncService {
 		if (!keep || !remove) {
 			throw new NotFoundError("game");
 		}
-		const capsule = keep.capsule ?? remove.capsule;
-		const header = keep.header ?? remove.header;
-		await this.games.mergeInto(keep.id, {
-			plays: [...(keep.plays ?? []), ...(remove.plays ?? [])],
-			storeIds: { ...remove.storeIds, ...keep.storeIds },
-			...(capsule ? { capsule } : {}),
-			...(header ? { header } : {}),
-		});
-		await this.games.deleteGame(remove.id);
+		await this.games.merge(keep.id, remove.id);
 		return { id: keep.id };
 	}
 

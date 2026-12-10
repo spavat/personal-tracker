@@ -107,7 +107,9 @@ export default function DetailsDay({ date, returnTo }: DayProps) {
 									<Fragment key={item.id}>
 										{item.plays.map((play) => (
 											<p key={play.id}>
-												{item.name} ({item.developper}) : {getDurationString(play.duration)}
+												{item.name}
+												{item.developer && ` (${item.developer})`} :{" "}
+												{getDurationString(play.duration)}
 											</p>
 										))}
 									</Fragment>

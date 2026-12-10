@@ -19,6 +19,7 @@
 		"move-book-covers": "node --env-file-if-exists=.env dist/scripts/move-book-covers.js",
 		"migrate-comic": "node --env-file-if-exists=.env dist/scripts/migrate-comic.js",
 		"migrate-music": "node --env-file-if-exists=.env dist/scripts/migrate-music.js",
+		"migrate-game": "node --env-file-if-exists=.env dist/scripts/migrate-game.js",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

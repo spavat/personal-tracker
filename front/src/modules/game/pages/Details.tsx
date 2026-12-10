@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { Fragment } from "react";
 
+import NodeLinksView from "../../../components/links/NodeLinksView";
 import { API_BASE_URL } from "../../../config";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { gameDetailsQuery } from "../api";
@@ -9,6 +11,7 @@ import PlayDate from "../components/PlayDate";
 import { formatPlayDay } from "../origins";
 import { steamStoreUrl } from "../stores";
 import { formatPlayDuration } from "../time.utils";
+import { contributorsByRole, ROLE_LABELS, STATUS_LABELS } from "../utils";
 
 export default function GameDetails({ gameId }: { gameId: string }) {
 	const navigate = useNavigate();
@@ -48,43 +51,38 @@ export default function GameDetails({ gameId }: { gameId: string }) {
 						<img src={`${API_BASE_URL}${gameData.header}`} alt="" className="game-header" />
 					)}
 					<div>
-						{gameData.developper && (
-							<>
+						{contributorsByRole(gameData.contributors).map(([role, credits]) => (
+							<Fragment key={role}>
 								<span>
-									Dev: <b>{gameData.developper}</b>
-								</span>
-								<br />
-							</>
-						)}
-						{gameData.editor && (
-							<>
-								<span>
-									Editeur : <b>{gameData.editor}</b>
-								</span>
-								<br />
-							</>
-						)}
-						<span>Statut : {gameData.complete ? "Terminé" : "En cours"}</span>
-						<br />
-						{((gameData.links ?? []).length > 0 || gameData.storeIds?.steam) && (
-							<>
-								<span>
-									Liens:{" "}
-									{gameData.storeIds?.steam && (
-										<a href={steamStoreUrl(gameData.storeIds.steam)}>Steam</a>
-									)}
-									{gameData.links?.map((l) => (
-										<a key={l.name} href={l.link}>
-											{l.name}
-										</a>
+									{ROLE_LABELS[role]} :{" "}
+									{credits.map((credit, index) => (
+										<Fragment key={credit.entityId}>
+											{index > 0 && ", "}
+											<Link to="/entities/$entityId" params={{ entityId: credit.entityId }}>
+												<b>{credit.creditedAs ?? credit.name}</b>
+											</Link>
+										</Fragment>
 									))}
+								</span>
+								<br />
+							</Fragment>
+						))}
+						{gameData.status && (
+							<>
+								<span>Statut : {STATUS_LABELS[gameData.status]}</span>
+								<br />
+							</>
+						)}
+						{gameData.storeIds?.steam && (
+							<>
+								<span>
+									Liens : <a href={steamStoreUrl(gameData.storeIds.steam)}>Steam</a>
 								</span>
 								<br />
 							</>
 						)}
 					</div>
 				</div>
-				<div className="description">{gameData.comment && <>{gameData.comment}</>}</div>
 				<div className="stats"></div>
 			</div>
 
@@ -162,6 +160,8 @@ export default function GameDetails({ gameId }: { gameId: string }) {
 				</tbody>
 				<tfoot></tfoot>
 			</table>
+
+			<NodeLinksView nodeId={gameId} />
 
 			{isOwner && (
 				<div className="fab-container">

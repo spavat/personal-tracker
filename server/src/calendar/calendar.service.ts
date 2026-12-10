@@ -271,7 +271,11 @@ export class CalendarService {
 			games?.flatMap((game) => ({
 				id: game.id,
 				name: game.name,
-				developper: game.developper,
+				developer:
+					game.contributors
+						.filter(({ role }) => role === "developer")
+						.map((credit) => credit.creditedAs ?? credit.name)
+						.join(", ") || null,
 				plays: game.plays?.map((play: any) => {
 					return {
 						id: play.id,
