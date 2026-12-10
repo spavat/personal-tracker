@@ -363,6 +363,10 @@
 		display: flex;
 	}
 
+	.public-home section + section {
+		margin-top: 2.5rem;
+	}
+
 	.tooltip-anchor {
 		display: inline-block;
 		border-bottom: 1px dotted black;

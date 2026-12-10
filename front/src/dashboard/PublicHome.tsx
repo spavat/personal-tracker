@@ -18,7 +18,7 @@ import "../modules/show/module.css";
 // Home page of everyone; the owner also has MainDashboard (private data) on /dashboard
 export default function PublicHome() {
 	return (
-		<div className="stats">
+		<div className="stats public-home">
 			<p>Bienvenue sur Personal Tracker</p>
 			<WidgetBoundary>
 				<Latest />
