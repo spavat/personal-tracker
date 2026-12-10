@@ -9,6 +9,9 @@ interface ArtistItem {
 	name: string;
 	duration: number;
 }
+interface ReportArtistItem extends ArtistItem {
+	picture: string | null;
+}
 interface GenreItem {
 	name: string;
 	duration: number;
@@ -135,7 +138,13 @@ export class MusicStatsService {
 
 		const allDates = new Set<string>();
 		const genresDistribution: Record<string, GenreItem> = {};
-		const artistDistribution: Record<string, ArtistItem> = {};
+		const artistDistribution: Record<string, ReportArtistItem> = {};
+		const monthDistribution: Record<string, number> = {};
+		for (const month of getMonthsBetween({ from, to })) {
+			monthDistribution[month] = 0;
+		}
+		// "" for the albums without a release date
+		const releaseYearDistribution: Record<string, number> = {};
 		let totalListenings = 0;
 		let totalDuration = 0;
 		const daysCount = getDaysForAverageCount(from, to);
@@ -144,6 +153,9 @@ export class MusicStatsService {
 			totalListenings += 1;
 			totalDuration += duration;
 			allDates.add(listening.date);
+			monthDistribution[listening.date.substring(0, 7)] += duration;
+			const yearKey = listening.album.releaseDate?.substring(0, 4) ?? "";
+			releaseYearDistribution[yearKey] = (releaseYearDistribution[yearKey] ?? 0) + duration;
 
 			// Genre
 			// a genre counts under its parent
@@ -160,7 +172,7 @@ export class MusicStatsService {
 				if (!listening.album.compilation) {
 					// Artist
 					if (!artistDistribution[artistKey]) {
-						artistDistribution[artistKey] = { name: artist.name, duration: 0 };
+						artistDistribution[artistKey] = { name: artist.name, duration: 0, picture: artist.picture };
 					}
 					artistDistribution[artistKey].duration += duration;
 				}
@@ -183,10 +195,14 @@ export class MusicStatsService {
 				uniqueDaysCount: allDates.size,
 				periodDaysCount: daysCount,
 			},
-			artists: Object.values(artistDistribution)
-				.map(({ name, duration }) => ({ name, duration }))
-				.toSorted(sortByDuration)
-				.slice(0, 15),
+			artists: Object.values(artistDistribution).toSorted(sortByDuration).slice(0, 15),
+			months: Object.entries(monthDistribution)
+				.map(([month, duration]) => ({ month, duration }))
+				.toSorted((a, b) => a.month.localeCompare(b.month)),
+			// "" sorts first: put last, as null
+			releaseYears: Object.entries(releaseYearDistribution)
+				.toSorted(([a], [b]) => (!a ? 1 : !b ? -1 : a.localeCompare(b)))
+				.map(([year, duration]) => ({ year: year || null, duration })),
 			genres: Object.values(genresDistribution)
 				.map(({ name, duration, artists }) => ({
 					name,

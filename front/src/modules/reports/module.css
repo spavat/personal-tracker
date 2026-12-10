@@ -53,6 +53,10 @@
 			&.theme-comic {
 				background: linear-gradient(160deg, #03140c 0%, #14532d 50%, #65a30d 130%);
 			}
+			/* vinyl magenta */
+			&.theme-music {
+				background: linear-gradient(160deg, #1a0614 0%, #6b0f4a 50%, #e11d74 130%);
+			}
 
 			header {
 				display: flex;
@@ -382,6 +386,115 @@
 						overflow: hidden;
 						background: rgb(255 255 255 / 18%);
 					}
+				}
+			}
+
+			/* music post 1: the hours on their own line, the other figures 2 by 2, the months and the release years at
+			   the bottom */
+			&.music-summary {
+				gap: 36px;
+				.music-figures {
+					display: flex;
+					flex-direction: column;
+					gap: 30px;
+					> .key-figure .big-number {
+						font-size: 130px;
+					}
+					.key-figures {
+						row-gap: 24px;
+					}
+					.secondary .big-number {
+						font-size: 80px;
+					}
+				}
+				.months:first-of-type {
+					margin-top: auto;
+				}
+				.month-label {
+					white-space: nowrap;
+					font-size: 22px;
+				}
+			}
+
+			/* music post 2: the portraits (the first 3 bigger), the name and the time under each */
+			&.music-artists {
+				.cover.placeholder.initial {
+					font-size: 4em;
+					font-weight: 800;
+				}
+				figcaption {
+					display: flex;
+					flex-direction: column;
+					gap: 2px;
+				}
+				.artist-name {
+					font-size: 22px;
+					font-weight: 700;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+				.artist-time {
+					font-size: 20px;
+					opacity: 0.8;
+				}
+				.podium {
+					.artist-name {
+						font-size: 34px;
+					}
+					.artist-time {
+						font-size: 26px;
+					}
+				}
+			}
+
+			/* music post 3: a tighter list, to fit 10 genres */
+			&.music-genres {
+				gap: 40px;
+				ol {
+					flex: 1;
+					justify-content: space-between;
+					gap: 0;
+				}
+				li {
+					gap: 24px;
+				}
+				.rank {
+					flex: none;
+					font-size: 44px;
+				}
+			}
+			&.music-genres .genre {
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+				.genre-line {
+					display: flex;
+					align-items: baseline;
+					gap: 20px;
+				}
+				.name {
+					font-size: 42px;
+					font-weight: 700;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+				.count {
+					margin-left: auto;
+					white-space: nowrap;
+					font-size: 30px;
+					font-weight: 700;
+					color: #fbbf24;
+				}
+				.genre-artists {
+					font-size: 26px;
+					opacity: 0.8;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
 				}
 			}
 

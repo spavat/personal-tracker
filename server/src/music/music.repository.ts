@@ -7,9 +7,10 @@ import { and, desc, eq, exists, inArray, max, or, sql } from "drizzle-orm";
 import { contains } from "../database/contains.query.js";
 import { DRIZZLE } from "../database/database.tokens.js";
 import { Drizzle } from "../database/drizzle.js";
-import { createNode, renameNode, type Tx } from "../database/node.query.js";
+import { createNode, moveNodeLinks, renameNode, type Tx } from "../database/node.query.js";
 import { coreEntity, coreNode, musicAlbum, musicAlbumArtist, musicGenre, musicListening } from "../database/schema.js";
 import { portraitUrl } from "../entities/entity.entity.js";
+import { findDuplicateAlbums } from "./music.entity.js";
 
 // An album with its genre and its artists, in order
 const ALBUM_WITH = {
@@ -273,6 +274,39 @@ export class MusicRepository {
 				),
 			);
 		await tx.update(musicAlbumArtist).set({ entityId: toId }).where(eq(musicAlbumArtist.entityId, fromId));
+		await mergeDuplicateAlbums(tx, toId);
+	}
+}
+
+// After an entity merge, the albums of `entityId` that are now the same one (`findDuplicateAlbums`) become one: the
+// kept album takes the others' listenings and links, the others are deleted (their node, cascading to the album and its
+// credits)
+async function mergeDuplicateAlbums(tx: Tx, entityId: string) {
+	const albums = await tx
+		.select({
+			id: musicAlbum.id,
+			title: musicAlbum.title,
+			artistIds: sql<string[]>`array_agg(${musicAlbumArtist.entityId})::text[]`,
+			firstListening: sql<string>`(select min(${musicListening.date}) from ${musicListening} where ${musicListening.albumId} = ${musicAlbum.id})`,
+		})
+		.from(musicAlbum)
+		.innerJoin(musicAlbumArtist, eq(musicAlbumArtist.albumId, musicAlbum.id))
+		.where(
+			inArray(
+				musicAlbum.id,
+				tx
+					.select({ albumId: musicAlbumArtist.albumId })
+					.from(musicAlbumArtist)
+					.where(eq(musicAlbumArtist.entityId, entityId)),
+			),
+		)
+		.groupBy(musicAlbum.id);
+	for (const { keepId, removeIds } of findDuplicateAlbums(albums)) {
+		await tx.update(musicListening).set({ albumId: keepId }).where(inArray(musicListening.albumId, removeIds));
+		for (const removeId of removeIds) {
+			await moveNodeLinks(tx, removeId, keepId);
+		}
+		await tx.delete(coreNode).where(inArray(coreNode.id, removeIds));
 	}
 }
 

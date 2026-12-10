@@ -377,6 +377,55 @@ test.describe("Entities - Répertoire", () => {
 			{ entity_id: alice.id, category: "set" },
 		]);
 	});
+
+	test("a merge makes one album of the same album credited to both", async ({ page }) => {
+		const kidA = "d7169845-9918-46c2-bf66-70fb665cc750";
+		const [{ id: radiohead }] = await queryDb(`SELECT id FROM core.entity WHERE name = 'Radiohead'`);
+		// the band under its former name, with its own "Kid A" (case aside), listened to later and linked to Nevermind
+		const [{ id: formerName }] = await queryDb(
+			`WITH node AS (INSERT INTO core.node (type, label) VALUES ('entity', 'On a Friday') RETURNING id),
+			 entity AS (INSERT INTO core.entity (id, kind, name) SELECT id, 'unknown', 'On a Friday' FROM node RETURNING id)
+			 INSERT INTO core.entity_unknown (id) SELECT id FROM entity RETURNING id`,
+		);
+		const created = await page.request.post("/api/music/listenings", {
+			data: {
+				date: "2026-11-03",
+				duration: null,
+				contextTags: [],
+				album: {
+					title: "KID A",
+					releaseDate: "2000",
+					duration: 50,
+					genreId: SEED.music.genres.rock.id,
+					compilation: false,
+					artists: [{ entityId: formerName, creditedAs: null }],
+				},
+			},
+		});
+		expect(created.status()).toBe(201);
+		const duplicate = (await created.json()).album.id;
+		const links = await page.request.put(`/api/nodes/${duplicate}/links`, {
+			data: { links: [{ toNodeId: SEED.music.nevermind.id, label: "suivi de", detail: null }] },
+		});
+		expect(links.status()).toBe(200);
+
+		const merge = await page.request.post("/api/entities/merge", {
+			data: { keepId: radiohead, removeId: formerName },
+		});
+		expect(merge.status()).toBe(200);
+
+		// the album first listened to is kept, with both listenings and the link
+		expect(await queryDb(`SELECT id, title FROM music.album WHERE lower(title) = 'kid a'`)).toEqual([
+			{ id: kidA, title: "Kid A" },
+		]);
+		expect(
+			await queryDb(`SELECT date::text FROM music.listening WHERE album_id = $1 ORDER BY date`, [kidA]),
+		).toEqual([{ date: "2026-09-02" }, { date: "2026-11-03" }]);
+		expect(await queryDb(`SELECT to_node_id, label FROM core.link WHERE from_node_id = $1`, [kidA])).toEqual([
+			{ to_node_id: SEED.music.nevermind.id, label: "suivi de" },
+		]);
+		expect(await queryDb(`SELECT 1 FROM core.node WHERE id = $1`, [duplicate])).toEqual([]);
+	});
 });
 
 // Lewis Carroll: the author of Alice's book

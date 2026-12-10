@@ -39,3 +39,29 @@ export function getDaysForAverageCount(from: string, to: string): number {
 		return fromDate.until(toDate).days + 1;
 	}
 }
+
+// An album as an entity merge compares it: its artists' ids (any order) and its oldest listening
+export interface AlbumIdentity {
+	id: string;
+	title: string;
+	artistIds: string[];
+	firstListening: string;
+}
+
+// The albums that are the same one: the same title (case ignored) by the same artists. In each group the album first
+// listened to is kept, the others go into it. Only the groups of several albums.
+export function findDuplicateAlbums(albums: AlbumIdentity[]): Array<{ keepId: string; removeIds: string[] }> {
+	const groups = new Map<string, AlbumIdentity[]>();
+	for (const album of albums) {
+		const key = `${album.title.toLowerCase()}\n${[...album.artistIds].sort().join(",")}`;
+		groups.set(key, [...(groups.get(key) ?? []), album]);
+	}
+	return [...groups.values()]
+		.filter((group) => group.length > 1)
+		.map((group) => {
+			const [keep, ...others] = group.toSorted(
+				(a, b) => a.firstListening.localeCompare(b.firstListening) || a.id.localeCompare(b.id),
+			);
+			return { keepId: keep.id, removeIds: others.map(({ id }) => id) };
+		});
+}

@@ -1,26 +1,12 @@
 import type { ReportResponse } from "@personal-tracker/shared/broadcast";
 
+import { monthName } from "../../../utils";
 import { PROGRAM_TYPE_LABELS } from "../../broadcast/constants";
+import ColumnBars from "./ColumnBars";
 import Ranking from "./Ranking";
 import SharesBar from "./SharesBar";
 import { toSegments } from "./SharesBar.utils";
 import WrappedPost from "./WrappedPost";
-
-const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-const MONTH_NAMES = [
-	"janvier",
-	"février",
-	"mars",
-	"avril",
-	"mai",
-	"juin",
-	"juillet",
-	"août",
-	"septembre",
-	"octobre",
-	"novembre",
-	"décembre",
-];
 
 const format = (value: number) => value.toLocaleString("fr-FR");
 
@@ -71,22 +57,14 @@ export default function BroadcastSummaryPost({ year, report }: { year: string; r
 					</div>
 				</div>
 				<SharesBar title="Type" segments={types} />
-				<section className="months">
-					<h3>Par mois · pic en {MONTH_NAMES[busiest.month - 1]}</h3>
-					<div className="month-bars">
-						{monthDistribution.map(({ month, minutes }) => (
-							<div key={month} className="month">
-								<span className="month-track">
-									<span
-										className={month === busiest.month ? "month-bar busiest" : "month-bar"}
-										style={{ height: `${(minutes / (busiest.minutes || 1)) * 100}%` }}
-									/>
-								</span>
-								<span className="month-label">{MONTH_INITIALS[month - 1]}</span>
-							</div>
-						))}
-					</div>
-				</section>
+				<ColumnBars
+					title={`Par mois · pic en ${monthName(busiest.month)}`}
+					columns={monthDistribution.map(({ month, minutes }) => ({
+						key: String(month),
+						label: monthName(month, "narrow"),
+						value: minutes,
+					}))}
+				/>
 				{tagDistribution.length > 0 && (
 					<div className="distributions">
 						<Ranking title="Tags" items={tagDistribution} />

@@ -29,6 +29,10 @@ export const formatMonth = (date: string | null) => {
 		year: "numeric",
 	});
 };
+
+// A month (1-12) alone: "janvier", or "J" when narrow
+export const monthName = (month: number, format: "long" | "narrow" = "long") =>
+	Temporal.PlainDate.from({ year: 2000, month, day: 1 }).toLocaleString(LOCAL_DATETIME, { month: format });
 export const formatDay = (date: string | null) => {
 	if (!date) {
 		return "";

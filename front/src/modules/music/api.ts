@@ -111,6 +111,12 @@ export async function getReport(from: string, to: string) {
 	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/music/reports`, { from, to }));
 }
 
+export const yearReportQuery = (year: string) =>
+	queryOptions({
+		queryKey: ["music", "report", year],
+		queryFn: () => getReport(`${year}-01-01`, `${year}-12-31`),
+	});
+
 export async function createListening(body: CreateListeningBody) {
 	return sendJson(`${API_BASE_URL}/music/listenings`, "POST", body);
 }

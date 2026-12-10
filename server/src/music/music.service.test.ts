@@ -223,7 +223,7 @@ function listening({
 	duration?: number | null;
 	albumDuration: number;
 	genre: string;
-	artists: Array<[entityId: string, name: string, creditedAs?: string]>;
+	artists: Array<[entityId: string, name: string, creditedAs?: string, picture?: string]>;
 	releaseDate?: string | null;
 	compilation?: boolean;
 }) {
@@ -236,10 +236,11 @@ function listening({
 			genreGroup: genre,
 			releaseDate,
 			compilation,
-			artists: artists.map(([entityId, name, creditedAs]) => ({
+			artists: artists.map(([entityId, name, creditedAs, picture]) => ({
 				entityId,
 				name,
 				creditedAs: creditedAs ?? null,
+				picture: picture ?? null,
 			})),
 		},
 	};
@@ -262,12 +263,20 @@ describe("MusicStatsService.report", () => {
 			},
 			artists: [],
 			genres: [],
+			months: [{ month: "2020-01", duration: 0 }],
+			releaseYears: [],
 		});
 	});
 
 	it("aggregates duration by artist entity and by genre group, a partial listening by its own duration", async () => {
 		musicRepo.findAll.mockResolvedValue([
-			listening({ date: "2020-01-02", albumDuration: 30, genre: "Rock", artists: [["e1", "Rush"]] }),
+			listening({
+				date: "2020-01-02",
+				albumDuration: 30,
+				genre: "Rock",
+				artists: [["e1", "Rush", undefined, "/entities/e1/portrait"]],
+				releaseDate: "1981-02-12",
+			}),
 			// the same entity credited under another name; a partial listening (20 of 45 min)
 			listening({
 				date: "2020-01-03",
@@ -275,7 +284,7 @@ describe("MusicStatsService.report", () => {
 				albumDuration: 45,
 				genre: "Rock",
 				artists: [
-					["e1", "Rush", "RUSH"],
+					["e1", "Rush", "RUSH", "/entities/e1/portrait"],
 					["e2", "Tool"],
 				],
 			}),
@@ -292,8 +301,14 @@ describe("MusicStatsService.report", () => {
 				periodDaysCount: 5,
 			},
 			artists: [
-				{ name: "Rush", duration: 50 },
-				{ name: "Tool", duration: 20 },
+				{ name: "Rush", duration: 50, picture: "/entities/e1/portrait" },
+				{ name: "Tool", duration: 20, picture: null },
+			],
+			months: [{ month: "2020-01", duration: 50 }],
+			// sorted by year, the albums without a release date last
+			releaseYears: [
+				{ year: "1981", duration: 30 },
+				{ year: null, duration: 20 },
 			],
 			genres: [
 				{
@@ -324,7 +339,7 @@ describe("MusicStatsService.report on compilations", () => {
 
 		const report = await stats.report({ from: "2020-01-01", to: "2020-01-05" });
 
-		expect(report.artists).toEqual([{ name: "Abba", duration: 30 }]);
+		expect(report.artists).toEqual([{ name: "Abba", duration: 30, picture: null }]);
 		expect(report.stats.artistsCount).toBe(1);
 		expect(report.genres).toEqual([
 			{

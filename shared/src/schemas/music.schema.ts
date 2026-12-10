@@ -217,7 +217,9 @@ export const GetReportResponseSchema = z.object({
 		uniqueDaysCount: z.number(),
 		periodDaysCount: z.number(),
 	}),
-	artists: z.array(ArtistItem),
+	artists: z.array(ArtistItem.extend({ picture: z.string().nullable() })),
+	months: z.array(z.object({ month: z.string(), duration: z.number() })),
+	releaseYears: z.array(z.object({ year: z.string().nullable(), duration: z.number() })),
 	genres: z.array(
 		z.object({
 			name: z.string(),
