@@ -200,7 +200,7 @@ test.describe("Reports - Wrapped", () => {
 
 	test("the button at the bottom downloads every post of the page", async ({ page }) => {
 		await page.goto("/reports/wrapped/2026");
-		await expect(page.locator(".wrapped-post")).toHaveCount(12);
+		await expect(page.locator(".wrapped-post")).toHaveCount(15);
 
 		const names: string[] = [];
 		page.on("download", (download) => names.push(download.suggestedFilename()));
@@ -221,6 +221,9 @@ test.describe("Reports - Wrapped", () => {
 				"wrapped-2026-bd-1.png",
 				"wrapped-2026-bd-2.png",
 				"wrapped-2026-bd-3.png",
+				"wrapped-2026-musique-1.png",
+				"wrapped-2026-musique-2.png",
+				"wrapped-2026-musique-3.png",
 			]);
 		await expect(page.getByRole("button", { name: "Télécharger tous les posts" })).toBeEnabled();
 	});

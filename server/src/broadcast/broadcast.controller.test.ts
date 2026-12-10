@@ -123,7 +123,7 @@ describe("BroadcastModule controllers", () => {
 		});
 	});
 
-	it("opens the lists and the stats to visitors, nothing else", async () => {
+	it("opens the lists, the stats and the report to visitors, nothing else", async () => {
 		({ app } = await setup(null));
 
 		for (const url of [
@@ -131,6 +131,7 @@ describe("BroadcastModule controllers", () => {
 			`/broadcast/entities/${PROGRAM}`,
 			"/broadcast/stats?from=2024-01-01&to=2024-01-31",
 			"/broadcast/stats/fortnight",
+			"/broadcast/stats/report?from=2024-01-01&to=2024-12-31",
 		]) {
 			expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(200);
 		}
@@ -140,7 +141,6 @@ describe("BroadcastModule controllers", () => {
 			"/broadcast/review",
 			"/broadcast/sync",
 			"/broadcast/credit-labels",
-			"/broadcast/stats/report?from=2024-01-01&to=2024-12-31",
 		]) {
 			expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(401);
 		}

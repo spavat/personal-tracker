@@ -13,7 +13,7 @@ import {
 	showWork,
 } from "../../database/schema.js";
 import { placeNameAt } from "../places/places.repository.js";
-import { visiblePerformanceWhere } from "./visible-performance.query.js";
+import { visiblePerformanceDate, visiblePerformanceWhere } from "./visible-performance.query.js";
 
 @Injectable()
 export class PerformancesRepository {
@@ -24,7 +24,7 @@ export class PerformancesRepository {
 	}
 
 	findAll({ from, to }: { from?: string; to?: string } = {}) {
-		const where = [];
+		const where = [visiblePerformanceDate(showPerformance.date)];
 		if (from) {
 			const fromDate = Temporal.PlainDate.from(from);
 			const startOfDay = fromDate.toPlainDateTime();
@@ -58,7 +58,7 @@ export class PerformancesRepository {
 			.leftJoin(showPlace, eq(showPerformance.placeId, showPlace.id))
 			.leftJoin(showSpectacle, eq(showPerformance.spectacleId, showSpectacle.id))
 			.leftJoin(showRole, eq(showPerformance.id, showRole.performanceId))
-			.where(where.length ? and(...where) : undefined)
+			.where(and(...where))
 			.groupBy(showPerformance.id, showSpectacle.id, showPlace.id)
 			.orderBy(asc(showPerformance.date));
 	}

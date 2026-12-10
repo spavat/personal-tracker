@@ -113,8 +113,8 @@ export class ComicController {
 		await this.service.deleteReading(id, readingId);
 	}
 
-	// a year's wrapped (owner only)
 	@Get("report")
+	@Public()
 	@SerializeOptions({ schema: ReportResponseSchema })
 	report(@Query({ schema: ReportRequestSchema }) period: { from: string; to: string }) {
 		return this.service.report(period);

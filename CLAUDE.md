@@ -29,6 +29,12 @@ Before implementing:
 
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
+Comments:
+
+- Don't comment what the code already says: schema fields, routes/endpoints, function or variable names, obvious steps.
+- Write a comment only for the non-obvious _why_: a constraint, a workaround, a surprising choice, a link to a spec.
+- Never add comments that narrate the change ("added X", "now uses Y").
+
 ## 3. Surgical Changes
 
 **Touch only what you must. Clean up only your own mess.**

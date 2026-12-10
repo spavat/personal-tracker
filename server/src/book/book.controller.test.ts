@@ -601,7 +601,7 @@ describe("book routes", () => {
 });
 
 describe("book access", () => {
-	it("opens the books, series and entity books to visitors, not the report, the taxonomy nor the writes", async () => {
+	it("opens the books, series, entity books and report to visitors, not the taxonomy nor the writes", async () => {
 		const { mongo } = makeFakeMongo();
 		const { db } = makeFakeDrizzle();
 		const app = await buildTestApp(BookModule, { mongoDb: mongo.db, drizzle: db, session: null });
@@ -615,7 +615,7 @@ describe("book access", () => {
 			});
 			const save = await app.inject({ method: "POST", url: "/book/books", payload: {} });
 			const taxonomy = await app.inject({ method: "GET", url: "/book/taxonomy" });
-			expect(report.statusCode).toBe(401);
+			expect(report.statusCode).toBe(200);
 			expect(taxonomy.statusCode).toBe(401);
 			expect(save.statusCode).toBe(401);
 		} finally {

@@ -142,7 +142,7 @@ describe("ComicController", () => {
 		expect((await app.inject({ method: "GET", url: "/comic/entities/nope" })).statusCode).toBe(400);
 	});
 
-	it("GET /report is owner only, needs its period, and weighs the readings", async () => {
+	it("GET /report is open to visitors, needs its period, and weighs the readings", async () => {
 		const reading = {
 			unit: "volume",
 			date: "2026-05-10",
@@ -156,7 +156,7 @@ describe("ComicController", () => {
 		};
 		const url = "/comic/report?from=2026-01-01&to=2026-12-31";
 		const anonymous = await setup(null, [reading]);
-		expect((await anonymous.app.inject({ method: "GET", url })).statusCode).toBe(401);
+		expect((await anonymous.app.inject({ method: "GET", url })).statusCode).toBe(200);
 		await anonymous.app.close();
 
 		({ app } = await setup(OWNER, [reading, { ...reading, unit: "chapter" }]));

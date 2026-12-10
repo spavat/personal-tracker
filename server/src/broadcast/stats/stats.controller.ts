@@ -21,8 +21,8 @@ export class StatsController {
 		return this.service.stats(query);
 	}
 
-	// the reports module's wrapped: owner only, like the book and show reports
 	@Get("report")
+	@Public()
 	@SerializeOptions({ schema: ReportResponseSchema })
 	report(@Query({ schema: ReportRequestSchema }) query: StatsQuery) {
 		return this.service.report(query);

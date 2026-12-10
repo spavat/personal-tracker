@@ -95,19 +95,17 @@ describe("MusicModule controllers", () => {
 				"/music/listenings",
 				"/music/albums?search=rush",
 				"/music/stats?from=2024-01-01&to=2024-01-31",
+				"/music/reports?from=2024-01-01&to=2024-01-31",
 				"/music/stats/fortnight",
 			]) {
 				expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(200);
 			}
 		});
 
-		it("keeps the genres, the reports and the writes for the owner", async () => {
+		it("keeps the genres and the writes for the owner", async () => {
 			({ app } = await setup(null));
 
 			expect((await app.inject({ method: "GET", url: "/music/genres" })).statusCode).toBe(401);
-			expect(
-				(await app.inject({ method: "GET", url: "/music/reports?from=2024-01-01&to=2024-01-31" })).statusCode,
-			).toBe(401);
 			expect((await app.inject({ method: "DELETE", url: `/music/listenings/${UUID}` })).statusCode).toBe(401);
 			expect(
 				(await app.inject({ method: "PUT", url: `/music/albums/${ALBUM_ID}`, payload: ALBUM_BODY })).statusCode,

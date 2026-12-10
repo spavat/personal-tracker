@@ -25,6 +25,8 @@ const PUBLIC_PATHS = [
 	/^\/game\/details\/[0-9a-f-]{36}$/,
 	/^\/entities$/,
 	/^\/entities\/[0-9a-f-]{36}$/,
+	/^\/reports(\/wrapped)?$/,
+	/^\/reports\/wrapped\/\d{4}$/,
 ];
 
 export function isPublicPath(pathname: string) {

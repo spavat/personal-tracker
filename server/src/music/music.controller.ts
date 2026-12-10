@@ -123,6 +123,7 @@ export class MusicController {
 	}
 
 	@Get("reports")
+	@Public()
 	@SerializeOptions({ schema: GetReportResponseSchema })
 	report(@Query({ schema: GetReportQuerystringRequestSchema }) query: Period) {
 		return this.stats.report(query);

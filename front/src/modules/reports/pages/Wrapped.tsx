@@ -5,6 +5,7 @@ import PeriodSelector from "../../../components/display/PeriodSelector";
 import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import PageTitle from "../../../components/layout/PageTitle";
 import { WidgetBoundary } from "../../../components/status/WidgetBoundary";
+import { useIsOwner } from "../../../hooks/use-is-owner";
 import BookWrapped from "../wrapped/BookWrapped";
 import BroadcastWrapped from "../wrapped/BroadcastWrapped";
 import ComicWrapped from "../wrapped/ComicWrapped";
@@ -14,6 +15,7 @@ import { downloadPost } from "../wrapped/WrappedPost.utils";
 
 export default function Wrapped({ year }: { year: string }) {
 	const navigate = useNavigate();
+	const isOwner = useIsOwner();
 	const postsRef = useRef<HTMLDivElement>(null);
 	const [isExporting, setIsExporting] = useState(false);
 
@@ -36,16 +38,18 @@ export default function Wrapped({ year }: { year: string }) {
 	return (
 		<>
 			<PageTitle title="Wrapped" />
-			<HeaderPortal>
-				<PeriodSelector
-					period={`Année ${year}`}
-					goPrevious={() => changeYear(-1)}
-					goNext={() => changeYear(1)}
-					canGoPrevious={true}
-					canGoNext={true}
-					type="year"
-				/>
-			</HeaderPortal>
+			{isOwner && (
+				<HeaderPortal>
+					<PeriodSelector
+						period={`Année ${year}`}
+						goPrevious={() => changeYear(-1)}
+						goNext={() => changeYear(1)}
+						canGoPrevious={true}
+						canGoNext={true}
+						type="year"
+					/>
+				</HeaderPortal>
+			)}
 
 			<div ref={postsRef}>
 				<h2>Livres</h2>
@@ -74,17 +78,19 @@ export default function Wrapped({ year }: { year: string }) {
 				</WidgetBoundary>
 			</div>
 
-			<div className="fab-container">
-				<button
-					type="button"
-					className="fab-main"
-					title="Télécharger tous les posts"
-					onClick={downloadAll}
-					disabled={isExporting}
-				>
-					<i className={isExporting ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-download"}></i>
-				</button>
-			</div>
+			{isOwner && (
+				<div className="fab-container">
+					<button
+						type="button"
+						className="fab-main"
+						title="Télécharger tous les posts"
+						onClick={downloadAll}
+						disabled={isExporting}
+					>
+						<i className={isExporting ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-download"}></i>
+					</button>
+				</div>
+			)}
 		</>
 	);
 }
