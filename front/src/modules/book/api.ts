@@ -109,7 +109,7 @@ export async function deleteSeries(id: string) {
 }
 
 export async function getReport({ from, to }: { from: string; to: string }) {
-	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/book/reports`, { from, to }));
+	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/book/report`, { from, to }));
 }
 
 // the report of a whole year (the reports module: its data and wrapped pages)

@@ -22,68 +22,76 @@ export default function GameDetails({ gameId }: { gameId: string }) {
 
 	return (
 		<>
-			<div className="presentation">
-				<div className="title">
-					<h2>
-						{gameData.name}
-						{isOwner && (
-							<button
-								key="edit"
-								type="button"
-								title="Modifier"
-								onClick={() =>
-									navigate({
-										to: "/game/details/$gameId/edit",
-										replace: true,
-										resetScroll: false,
-										params: { gameId },
-										search: { returnTo: location.pathname },
-									})
-								}
-							>
-								<i className="fa-regular fa-pen-to-square"></i>
-							</button>
-						)}
-					</h2>
-				</div>
-				<div className="general">
-					{gameData.header && (
+			<div className="presentation-with-picture">
+				{gameData.header && (
+					<div className="picture">
 						<img src={`${API_BASE_URL}${gameData.header}`} alt="" className="game-header" />
-					)}
-					<div>
-						{contributorsByRole(gameData.contributors).map(([role, credits]) => (
-							<Fragment key={role}>
-								<span>
-									{ROLE_LABELS[role]} :{" "}
-									{credits.map((credit, index) => (
-										<Fragment key={credit.entityId}>
-											{index > 0 && ", "}
-											<Link to="/entities/$entityId" params={{ entityId: credit.entityId }}>
-												<b>{credit.creditedAs ?? credit.name}</b>
-											</Link>
-										</Fragment>
-									))}
-								</span>
-								<br />
-							</Fragment>
-						))}
-						{gameData.status && (
-							<>
-								<span>Statut : {STATUS_LABELS[gameData.status]}</span>
-								<br />
-							</>
-						)}
-						{gameData.storeIds?.steam && (
-							<>
-								<span>
-									Liens : <a href={steamStoreUrl(gameData.storeIds.steam)}>Steam</a>
-								</span>
-								<br />
-							</>
-						)}
 					</div>
+				)}
+				<div className="general">
+					<div className="title">
+						<h2>
+							{gameData.name}
+							{isOwner && (
+								<button
+									key="edit"
+									type="button"
+									title="Modifier"
+									onClick={() =>
+										navigate({
+											to: "/game/details/$gameId/edit",
+											replace: true,
+											resetScroll: false,
+											params: { gameId },
+											search: { returnTo: location.pathname },
+										})
+									}
+								>
+									<i className="fa-regular fa-pen-to-square"></i>
+								</button>
+							)}
+						</h2>
+					</div>
+					{contributorsByRole(gameData.contributors).map(([role, credits]) => (
+						<Fragment key={role}>
+							<span>
+								{ROLE_LABELS[role]} :{" "}
+								{credits.map((credit, index) => (
+									<Fragment key={credit.entityId}>
+										{index > 0 && ", "}
+										<Link to="/entities/$entityId" params={{ entityId: credit.entityId }}>
+											<b>{credit.creditedAs ?? credit.name}</b>
+										</Link>
+									</Fragment>
+								))}
+							</span>
+							<br />
+						</Fragment>
+					))}
+					{gameData.status && (
+						<>
+							<span>Statut : {STATUS_LABELS[gameData.status]}</span>
+							<br />
+						</>
+					)}
+					{gameData.genre && (
+						<>
+							<span>
+								Genre : {gameData.genre}
+								{gameData.subgenres.length > 0 && <> › {gameData.subgenres.join(", ")}</>}
+							</span>
+							<br />
+						</>
+					)}
+					{gameData.storeIds?.steam && (
+						<>
+							<span>
+								Liens : <a href={steamStoreUrl(gameData.storeIds.steam)}>Steam</a>
+							</span>
+							<br />
+						</>
+					)}
 				</div>
-				<div className="stats"></div>
 			</div>
 
 			<table className="list plays alternate responsive">

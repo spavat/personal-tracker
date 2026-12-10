@@ -12,10 +12,13 @@ export default function ColumnBars({ title, columns }: { title: string; columns:
 				{columns.map((column, index) => (
 					<div key={column.key} className="month">
 						<span className="month-track">
-							<span
-								className={index === highest ? "month-bar busiest" : "month-bar"}
-								style={{ height: `${(column.value / (max || 1)) * 100}%` }}
-							/>
+							{/* nothing for 0: the min height of a bar tells a small value from none */}
+							{column.value > 0 && (
+								<span
+									className={index === highest ? "month-bar busiest" : "month-bar"}
+									style={{ height: `${(column.value / max) * 100}%` }}
+								/>
+							)}
 						</span>
 						<span className="month-label">{column.label}</span>
 					</div>

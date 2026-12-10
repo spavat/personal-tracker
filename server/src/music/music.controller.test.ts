@@ -95,7 +95,7 @@ describe("MusicModule controllers", () => {
 				"/music/listenings",
 				"/music/albums?search=rush",
 				"/music/stats?from=2024-01-01&to=2024-01-31",
-				"/music/reports?from=2024-01-01&to=2024-01-31",
+				"/music/report?from=2024-01-01&to=2024-01-31",
 				"/music/stats/fortnight",
 			]) {
 				expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(200);

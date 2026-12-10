@@ -35,10 +35,19 @@ export const GAME_CREDIT_ROLES: Array<CreditRole> = [
 ];
 
 // storeIds is edited as a list of { key, value } rows (most games are owned on a single store)
-export const GameFormSchema = GameSchema.omit({ plays: true, storeIds: true, contributors: true, status: true })
+export const GameFormSchema = GameSchema.omit({
+	plays: true,
+	storeIds: true,
+	contributors: true,
+	status: true,
+	genre: true,
+	subgenres: true,
+})
 	.partial({ id: true })
 	.extend({
 		status: z.union([GameStatusSchema, z.literal("")]),
+		genre: z.string().optional(),
+		subgenres: z.array(z.object({ value: z.string() })).optional(),
 		contributors: z.array(CreditRowSchema).optional(),
 		storeIds: z.array(z.object({ key: z.string(), value: z.string() })).optional(),
 	});
@@ -60,10 +69,13 @@ export const toCreditRows = (contributors: Game["contributors"]): CreditRow[] =>
 	}));
 
 export const onSubmitGame = (data: GameInputs) => {
-	const { storeIds, contributors, status, ...game } = GameFormSchema.parse(data.game);
+	const { storeIds, contributors, status, genre = "", subgenres = [], ...game } = GameFormSchema.parse(data.game);
 	return {
 		...game,
 		status: status || null,
+		genre,
+		// a subgenre only under a genre: emptying the genre drops them
+		subgenres: genre.trim() ? subgenres.map(({ value }) => value) : [],
 		contributors: (contributors ?? [])
 			.filter(({ entityId }) => entityId)
 			.map(({ entityId, role, creditedAs }) => ({ entityId, role, creditedAs: creditedAs.trim() || null })),

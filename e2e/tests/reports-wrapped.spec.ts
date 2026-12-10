@@ -53,12 +53,12 @@ test.describe("Reports - Wrapped", () => {
 
 		// no poster in the seed: their names
 		const posts = page.locator(".theme-show.posters-post");
-		await expect(posts.first()).toContainText("Découverts cette année");
+		await expect(posts.first()).toContainText("Découvertes");
 		await expect(posts.first().locator(".cover")).toHaveText(["Hamlet"]);
 		await expect(posts.first().locator(".rank-badge")).toHaveCount(0);
 
 		// all time until 2026: the London one (2025) too, 2027 left out
-		await expect(posts.nth(1)).toContainText("Depuis toujours");
+		await expect(posts.nth(1)).toContainText("Classementgénéral");
 		const allTime = posts.nth(1).locator(".cover-item");
 		await expect(allTime).toHaveCount(3);
 		await expect(allTime.first().locator(".rank-badge")).toHaveText("#1");
@@ -198,9 +198,44 @@ test.describe("Reports - Wrapped", () => {
 		}
 	});
 
+	test("the game posts sum up the year, share it by platform and genre, and wall the games by time", async ({
+		page,
+	}) => {
+		await queryDb(`UPDATE game.game SET genre = 'RPG' WHERE name = 'Hollow Quest'`);
+		try {
+			await page.goto("/reports/wrapped/2026");
+
+			// 2026: Hollow Quest 1h30 + 45min, Star Farm one play without a duration (2025 left out)
+			const summary = page.locator(".game-summary");
+			await expect(summary.locator(".key-figure")).toHaveText([
+				/^2heures de jeu$/,
+				/^2jeux joués$/,
+				/^3jours de jeu$/,
+			]);
+			await expect(summary.locator(".shares").filter({ hasText: "Plateforme" })).toContainText(
+				"Non précisée 100 %",
+			);
+			await expect(summary.locator(".shares").filter({ hasText: "Genre" })).toContainText("RPG 100 %");
+			await expect(summary.locator(".months")).toContainText("pic en février");
+
+			// the most played first, its time on its picture
+			const covers = page.locator(".theme-game.covers-post");
+			await expect(covers).toContainText("2 jeux joués");
+			await expect(covers.locator(".cover")).toHaveText(["Hollow Quest", "Star Farm"]);
+			await expect(covers.locator(".count-badge")).toHaveText(["2 h"]);
+		} finally {
+			await resetDb();
+		}
+	});
+
+	test("the game summary leaves the genres out when no game played has one", async ({ page }) => {
+		await page.goto("/reports/wrapped/2026");
+		await expect(page.locator(".game-summary .shares")).toHaveCount(1);
+	});
+
 	test("the button at the bottom downloads every post of the page", async ({ page }) => {
 		await page.goto("/reports/wrapped/2026");
-		await expect(page.locator(".wrapped-post")).toHaveCount(15);
+		await expect(page.locator(".wrapped-post")).toHaveCount(17);
 
 		const names: string[] = [];
 		page.on("download", (download) => names.push(download.suggestedFilename()));
@@ -224,6 +259,8 @@ test.describe("Reports - Wrapped", () => {
 				"wrapped-2026-musique-1.png",
 				"wrapped-2026-musique-2.png",
 				"wrapped-2026-musique-3.png",
+				"wrapped-2026-jeux-1.png",
+				"wrapped-2026-jeux-2.png",
 			]);
 		await expect(page.getByRole("button", { name: "Télécharger tous les posts" })).toBeEnabled();
 	});
@@ -234,5 +271,6 @@ test.describe("Reports - Wrapped", () => {
 		await expect(page.getByText("Aucun spectacle en 2010.")).toBeVisible();
 		await expect(page.getByText("Aucune émission en 2010.")).toBeVisible();
 		await expect(page.getByText("Aucune lecture BD en 2010.")).toBeVisible();
+		await expect(page.getByText("Aucune partie en 2010.")).toBeVisible();
 	});
 });

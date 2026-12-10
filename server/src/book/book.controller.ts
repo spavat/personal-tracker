@@ -197,7 +197,7 @@ export class BookController {
 		await this.service.deleteReading(id, readingId);
 	}
 
-	@Get("reports")
+	@Get("report")
 	@Public()
 	@SerializeOptions({ schema: GetReportResponseSchema })
 	report(@Query({ schema: GetReportQuerystringRequestSchema }) period: { from: string; to: string }) {

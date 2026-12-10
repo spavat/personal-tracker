@@ -131,7 +131,7 @@ describe("BroadcastModule controllers", () => {
 			`/broadcast/entities/${PROGRAM}`,
 			"/broadcast/stats?from=2024-01-01&to=2024-01-31",
 			"/broadcast/stats/fortnight",
-			"/broadcast/stats/report?from=2024-01-01&to=2024-12-31",
+			"/broadcast/report?from=2024-01-01&to=2024-12-31",
 		]) {
 			expect((await app.inject({ method: "GET", url })).statusCode, url).toBe(200);
 		}

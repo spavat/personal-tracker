@@ -12,7 +12,7 @@ import { randomUUID } from "node:crypto";
 import { ConflictError, NotFoundError } from "../common/errors.js";
 import { isExternalIdTaken } from "../database/node.query.js";
 import { GAME_IMAGE_FIELDS, type GameImageField, GameImagesStorage } from "./game-images.storage.js";
-import { buildPlay, cleanStoreIds, sortPlaysDesc, toManualPlay } from "./game.entity.js";
+import { buildPlay, cleanStoreIds, sortPlaysDesc, toManualPlay, toReport, toTaxonomy } from "./game.entity.js";
 import { type GameInput, GameRepository, type GameWithPlaysRecord } from "./game.repository.js";
 
 export type GameListQuery = z.infer<typeof GameListQuerystringRequestSchema>;
@@ -49,6 +49,17 @@ export class GameService {
 		this.logger.log("listPlays");
 		const games = await this.repo.findPlaysInRange({ from, to });
 		return games.map((game) => this.images.resolveImages(game));
+	}
+
+	async report({ from, to }: { from: string; to: string }) {
+		this.logger.log("report");
+		const games = await this.repo.findPlaysInRange({ from, to });
+		return toReport(games.map((game) => this.images.resolveImages(game)));
+	}
+
+	async getTaxonomy() {
+		this.logger.log("getTaxonomy");
+		return toTaxonomy(await this.repo.findTaxonomies());
 	}
 
 	async getGame(id: string) {

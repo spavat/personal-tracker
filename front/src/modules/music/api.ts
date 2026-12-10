@@ -99,7 +99,7 @@ export async function getFortnightStats() {
 }
 
 export async function getReport(from: string, to: string) {
-	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/music/reports`, { from, to }));
+	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/music/report`, { from, to }));
 }
 
 export const yearReportQuery = (year: string) =>

@@ -1,8 +1,12 @@
 import { GameStatusSchema } from "@personal-tracker/shared/game";
+import { useQuery } from "@tanstack/react-query";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
+import Badge from "../../../components/display/Badge";
 import CreditRows from "../../../components/entities/CreditRows";
+import BadgeEdit from "../../../components/form/BadgeEdit";
 import { API_BASE_URL } from "../../../config";
+import { gameTaxonomyQuery } from "../api";
 import { STATUS_LABELS } from "../utils";
 import { GAME_CREDIT_ROLES, STORE_ID_LABELS, type GameInputs } from "./GameForm.utils";
 
@@ -18,7 +22,12 @@ export default function GameForm() {
 		register,
 		formState: { errors },
 	} = useFormContext<GameInputs>();
-	const [capsule, header] = useWatch({ control, name: ["game.capsule", "game.header"] });
+	const [capsule, header, genre = ""] = useWatch({ control, name: ["game.capsule", "game.header", "game.genre"] });
+	const subgenres = useFieldArray({ control, name: "game.subgenres" });
+	// the values already used, suggested by the inputs: the subgenres of the genre typed
+	const { data: taxonomy } = useQuery(gameTaxonomyQuery());
+	const hasGenre = genre.trim() !== "";
+	const knownSubgenres = taxonomy?.genres.find((known) => known.genre === genre.trim())?.subgenres ?? [];
 	const {
 		fields: fieldsStoreIds,
 		append: appendStoreId,
@@ -51,6 +60,65 @@ export default function GameForm() {
 					</label>
 
 					<CreditRows name="game.contributors" label="Crédits" roles={GAME_CREDIT_ROLES} />
+				</div>
+			</div>
+
+			<div className="panel">
+				<h3>Classification</h3>
+				<div className="form-grid">
+					<label className="form-field">
+						<span>Genre</span>
+						<input {...register("game.genre")} type="text" list="game-genres" autoComplete="off" />
+						<datalist id="game-genres">
+							{taxonomy?.genres.map((known) => (
+								<option key={known.genre} value={known.genre} />
+							))}
+						</datalist>
+					</label>
+					<div className="form-field full-width">
+						<span>Sous-genres</span>
+						<div>
+							{subgenres.fields.map((field, index) => (
+								<BadgeEdit
+									key={field.id}
+									icon="fa-solid fa-shapes"
+									color="white"
+									backgroundColor="steelblue"
+									className="badge-edit"
+									onClickRemove={() => subgenres.remove(index)}
+								>
+									<input
+										type="text"
+										list="game-subgenres"
+										aria-label={`Sous-genre ${index + 1}`}
+										autoComplete="off"
+										{...register(`game.subgenres.${index}.value` as const)}
+									/>
+								</BadgeEdit>
+							))}
+							{hasGenre ? (
+								<Badge
+									icon="fa-solid fa-plus"
+									name="Ajouter un sous-genre"
+									color="white"
+									backgroundColor="unset"
+									onClick={() => subgenres.append({ value: "" })}
+									className="badge-add"
+								/>
+							) : (
+								<span className="hint">
+									{subgenres.fields.length
+										? "Sans genre, les sous-genres ne seront pas enregistrés"
+										: "Choisir un genre pour ajouter des sous-genres"}
+								</span>
+							)}
+						</div>
+						<datalist id="game-subgenres">
+							{knownSubgenres.map((subgenre) => (
+								<option key={subgenre} value={subgenre} />
+							))}
+						</datalist>
+					</div>
 				</div>
 			</div>
 

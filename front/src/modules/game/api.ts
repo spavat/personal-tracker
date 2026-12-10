@@ -8,8 +8,10 @@ import {
 	GameMergeBodySchema,
 	type GameImportRow,
 	type GameMergeBody,
+	type GameReportResponse,
 	type GameStore,
 	type GameSyncStatus,
+	type GameTaxonomyResponse,
 } from "@personal-tracker/shared/game";
 import { queryOptions } from "@tanstack/react-query";
 
@@ -51,6 +53,23 @@ export const entityGamesQuery = (entityId: string) =>
 	queryOptions({
 		queryKey: ["game", "games", "entity", entityId],
 		queryFn: () => fetchJson<Array<GameWithOverview>>(`${API_BASE_URL}/game/entities/${entityId}`),
+	});
+
+// a year's wrapped
+export const yearReportQuery = (year: string) =>
+	queryOptions({
+		queryKey: ["game", "report", year],
+		queryFn: () =>
+			fetchJson<GameReportResponse>(
+				withQuery(`${API_BASE_URL}/game/report`, { from: `${year}-01-01`, to: `${year}-12-31` }),
+			),
+	});
+
+// the genres and subgenres already used, suggested by the game form; under ["game", "games"] so a game save refreshes it
+export const gameTaxonomyQuery = () =>
+	queryOptions({
+		queryKey: ["game", "games", "taxonomy"],
+		queryFn: () => fetchJson<GameTaxonomyResponse>(`${API_BASE_URL}/game/taxonomy`),
 	});
 
 async function getGameDetails(id: string) {

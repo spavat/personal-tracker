@@ -1,4 +1,4 @@
-import { expect, resetDb, SEED, test } from "../../fixtures";
+import { expect, queryDb, resetDb, SEED, test } from "../../fixtures";
 
 const { hollow, ruins } = SEED.game;
 
@@ -6,6 +6,10 @@ test.describe("Game - Merge", () => {
 	test.afterEach(resetDb);
 
 	test("merges the secondary game's plays into the main one and deletes it", async ({ page }) => {
+		// the main game has no genre: it takes the secondary one's
+		await queryDb(`UPDATE game.game SET genre = 'Metroidvania', subgenres = '{Soulslike}' WHERE id = $1`, [
+			ruins.id,
+		]);
 		await page.goto("/game/history");
 		await page.locator(".menu").getByRole("link", { name: "Fusionner" }).click();
 		await expect(page).toHaveURL(/\/game\/merge$/);
@@ -31,6 +35,9 @@ test.describe("Game - Merge", () => {
 
 		await expect(page).toHaveURL(new RegExp(`/game/details/${hollow.id}$`));
 		await expect(page.locator("table.plays tbody tr")).toHaveCount(4);
+		await expect(page.locator(".presentation-with-picture .general")).toContainText(
+			"Genre : Metroidvania › Soulslike",
+		);
 
 		await page.goto("/game/list");
 		await expect(page.locator("table.games tbody tr").filter({ hasText: ruins.name })).toHaveCount(0);

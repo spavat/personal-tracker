@@ -242,7 +242,7 @@ export async function deleteMedia(owner: MediaOwner, mediaId: string) {
 
 // REPORT
 export async function getReport(from: string, to: string) {
-	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/show/reports`, { from, to }));
+	return fetchJson<GetReportResponse>(withQuery(`${API_BASE_URL}/show/report`, { from, to }));
 }
 export const yearReportQuery = (year: string) =>
 	queryOptions({

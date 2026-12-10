@@ -10,6 +10,10 @@
 		.form textarea {
 			height: 4lh;
 		}
+		.hint {
+			font-style: italic;
+			opacity: 0.7;
+		}
 
 		.complete-color {
 			color: var(--complete-color);
@@ -86,13 +90,17 @@
 			border-radius: 4px;
 			margin-bottom: 6px;
 		}
+		/* the header picture is a wide rectangle (460x215): the shared 200px cap is made for portraits and posters */
+		.presentation-with-picture .picture {
+			max-width: min(320px, 40vw);
+		}
 		.game-header {
-			width: 230px;
-			max-width: 40vw;
+			display: block;
+			width: 320px;
+			max-width: 100%;
 			aspect-ratio: 460 / 215;
 			object-fit: cover;
 			border-radius: 6px;
-			margin-right: 12px;
 		}
 		.game-header-card {
 			display: block;

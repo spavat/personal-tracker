@@ -83,7 +83,7 @@ test.describe("anonymous visitor", () => {
 		test("reads the public endpoints but cannot write", async ({ request }) => {
 			expect((await request.get(`${API}/show/artists/${artists.alice.id}`)).status()).toBe(200);
 			expect((await request.get(`${API}/show/performances/${performances.paris2025}`)).status()).toBe(200);
-			expect((await request.get(`${API}/show/reports?from=2026-01-01&to=2026-12-31`)).status()).toBe(200);
+			expect((await request.get(`${API}/show/report?from=2026-01-01&to=2026-12-31`)).status()).toBe(200);
 			expect((await request.post(`${API}/entities`, { data: { kind: "person", name: "Intrus" } })).status()).toBe(
 				401,
 			);
@@ -303,7 +303,7 @@ test.describe("anonymous visitor", () => {
 			expect((await request.get(`${API}/music/genres`)).status()).toBe(401);
 			expect((await request.get(`${API}/music/stats?from=2026-01-01&to=2026-12-31`)).status()).toBe(200);
 			expect((await request.get(`${API}/music/stats/fortnight`)).status()).toBe(200);
-			expect((await request.get(`${API}/music/reports?from=2026-01-01&to=2026-12-31`)).status()).toBe(200);
+			expect((await request.get(`${API}/music/report?from=2026-01-01&to=2026-12-31`)).status()).toBe(200);
 			expect((await request.post(`${API}/music/listenings`, { data: { album: "Intrus" } })).status()).toBe(401);
 			expect((await request.delete(`${API}/music/listenings/${discovery.id}`)).status()).toBe(401);
 			expect((await request.post(`${API}/music/genres`, { data: { name: "Intrus" } })).status()).toBe(401);
@@ -416,7 +416,7 @@ test.describe("anonymous visitor", () => {
 			expect((await request.delete(`${API}/book/series/${ALICE_READING_ID}`)).status()).toBe(401);
 			// the entities are only listed for the forms
 			expect((await request.get(`${API}/entities?kind=person`)).status()).toBe(401);
-			expect((await request.get(`${API}/book/reports?from=2026-01-01&to=2026-12-31`)).status()).toBe(200);
+			expect((await request.get(`${API}/book/report?from=2026-01-01&to=2026-12-31`)).status()).toBe(200);
 			expect((await request.post(`${API}/book/books`, { data: { book: "Intrus" } })).status()).toBe(401);
 			// any uuid as edition: the login is checked before the edition is looked for
 			const editionUrl = `${API}/book/books/${alice.id}/editions/${ALICE_READING_ID}`;
@@ -682,7 +682,7 @@ test.describe("visitor - wrapped", () => {
 
 		test("leaves out the future performances and the last week's", async ({ request }) => {
 			const performancesCount = async () =>
-				(await (await request.get(`${API}/show/reports?from=2000-01-01&to=2100-12-31`)).json()).stats
+				(await (await request.get(`${API}/show/report?from=2000-01-01&to=2100-12-31`)).json()).stats
 					.performances;
 			// the 5 past ones not canceled, not the future one
 			expect(await performancesCount()).toBe(5);
@@ -698,9 +698,7 @@ test.describe("visitor - wrapped", () => {
 		test.afterEach(resetDb);
 
 		test("leaves out the private programs", async ({ request }) => {
-			const report = await (
-				await request.get(`${API}/broadcast/stats/report?from=2026-01-01&to=2026-12-31`)
-			).json();
+			const report = await (await request.get(`${API}/broadcast/report?from=2026-01-01&to=2026-12-31`)).json();
 			const names = report.programs.map((p: { name: string }) => p.name);
 			expect(names).toContain(mockPodcast.name);
 			expect(names).not.toContain(mockTube.name);

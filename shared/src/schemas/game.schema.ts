@@ -1,7 +1,7 @@
 import * as z from "zod";
 
 import { CreditSchema, SaveCreditSchema } from "./book.schema";
-import { OptionalPeriodQSSchema, SearchQSSchema, SortQSSchema } from "./common.schema";
+import { OptionalPeriodQSSchema, PeriodQSSchema, SearchQSSchema, SortQSSchema } from "./common.schema";
 import { EntityKindSchema } from "./entity.schema";
 
 //
@@ -78,6 +78,8 @@ export const GameSchema = z.object({
 	// small banner (184x69) and title image (460x215)
 	capsule: z.string().optional(),
 	header: z.string().optional(),
+	genre: z.string().nullable(),
+	subgenres: z.array(z.string()),
 	plays: z.array(GamePlaySchema),
 });
 export type Game = z.infer<typeof GameSchema>;
@@ -109,6 +111,25 @@ export const PlayListResponseSchema = z.array(GameSchema.extend({ latestPlayDate
 export type GameWithPlays = z.infer<typeof PlayListResponseSchema.element>;
 
 //
+// REPORT (a year's wrapped), from the plays of the period (catch-ups left out)
+//
+// Request
+export const GameReportRequestSchema = PeriodQSSchema;
+// Response
+const TimeShareSchema = z.object({ name: z.string(), minutes: z.number(), percent: z.number() });
+export const GameReportResponseSchema = z.object({
+	summary: z.object({ minutes: z.number(), games: z.number(), days: z.number() }),
+	// "" = plays without an origin
+	platformDistribution: z.array(TimeShareSchema),
+	// "" = games without a genre; a game has one genre: the percents add up to 100
+	genreDistribution: z.array(TimeShareSchema),
+	monthDistribution: z.array(z.object({ month: z.number(), minutes: z.number() })),
+	// by time, the most first
+	games: z.array(z.object({ id: z.string(), name: z.string(), header: z.string().nullable(), minutes: z.number() })),
+});
+export type GameReportResponse = z.infer<typeof GameReportResponseSchema>;
+
+//
 // DETAILS GAME
 //
 export const DetailsGameParamsRequestSchema = z.object({
@@ -121,9 +142,26 @@ export const DetailsGameParamsRequestSchema = z.object({
 // Request
 // POST /games (with an optional first play), PUT /games/:id (the play is ignored)
 export const GameSaveBodyRequestSchema = z.object({
-	game: GameSchema.omit({ id: true, plays: true, contributors: true }).extend({
-		contributors: z.array(SaveCreditSchema.extend({ role: GameContributorRoleSchema })).default([]),
-	}),
+	game: GameSchema.omit({ id: true, plays: true, contributors: true, genre: true, subgenres: true })
+		.extend({
+			contributors: z.array(SaveCreditSchema.extend({ role: GameContributorRoleSchema })).default([]),
+			// "" = none
+			genre: z
+				.string()
+				.trim()
+				.transform((genre) => genre || null)
+				.nullable()
+				.default(null),
+			// trimmed, the empty values and the repeats dropped (the first kept: the order matters)
+			subgenres: z
+				.array(z.string().trim())
+				.default([])
+				.transform((values) => [...new Set(values.filter(Boolean))]),
+		})
+		.refine(({ genre, subgenres }) => genre !== null || subgenres.length === 0, {
+			path: ["subgenres"],
+			message: "A subgenre needs a genre",
+		}),
 	play: GamePlaySchema.omit({ id: true }).optional(),
 });
 export type GameSaveBodyRequestType = z.infer<typeof GameSaveBodyRequestSchema>;
@@ -133,6 +171,15 @@ export const GameParamsRequestSchema = z.object({ id: z.uuid() });
 export const GamePlaySaveBodyRequestSchema = GamePlaySchema.omit({ id: true });
 export type GamePlaySaveBodyRequestType = z.infer<typeof GamePlaySaveBodyRequestSchema>;
 export const GamePlayParamsRequestSchema = z.object({ gameId: z.uuid() });
+
+//
+// TAXONOMY: the values the games already use, suggested by the game form
+//
+export const GameTaxonomyResponseSchema = z.object({
+	// sorted by name, each with the subgenres used under it
+	genres: z.array(z.object({ genre: z.string(), subgenres: z.array(z.string()) })),
+});
+export type GameTaxonomyResponse = z.infer<typeof GameTaxonomyResponseSchema>;
 
 //
 // DELETE

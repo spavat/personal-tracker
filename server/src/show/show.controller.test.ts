@@ -28,12 +28,12 @@ describe("show root routes", () => {
 		expect(res.json()).toEqual([]);
 	});
 
-	it("GET /reports requires a period", async () => {
-		expect((await ctx.app.inject({ method: "GET", url: "/show/reports" })).statusCode).toBe(400);
+	it("GET /report requires a period", async () => {
+		expect((await ctx.app.inject({ method: "GET", url: "/show/report" })).statusCode).toBe(400);
 	});
 
-	it("GET /reports returns a schema-valid empty report", async () => {
-		const res = await ctx.app.inject({ method: "GET", url: "/show/reports?from=2024-01-01&to=2024-12-31" });
+	it("GET /report returns a schema-valid empty report", async () => {
+		const res = await ctx.app.inject({ method: "GET", url: "/show/report?from=2024-01-01&to=2024-12-31" });
 		expect(res.statusCode).toBe(200);
 		expect(res.json()).toEqual({
 			hasData: false,

@@ -37,6 +37,8 @@ async function pickArtist(dialog: Locator, row: number, name: string, { create =
 	await input.fill(name);
 	const items = dialog.page().locator(".search-select-item");
 	await (create ? items.filter({ hasText: `Créer « ${name} »` }) : items.getByText(name, { exact: true })).click();
+	// the typed name shows while the list is open: the blur marks the pick (after the entity is created)
+	await expect(input).not.toBeFocused();
 	await expect(input).toHaveValue(name);
 }
 
@@ -222,8 +224,12 @@ test.describe("Music - List", () => {
 		// the genre of that name, case ignored
 		await expect(dialog.getByRole("textbox", { name: "Genre", exact: true })).toHaveValue("Rock");
 		// focused, the name to look for is typed in
-		await dialog.getByRole("textbox", { name: "Artistes 2", exact: true }).click();
+		const secondArtist = dialog.getByRole("textbox", { name: "Artistes 2", exact: true });
+		await secondArtist.click();
 		await page.locator(".search-select-item", { hasText: "Créer « Beth Gibbons » (inconnu)" }).click();
+		// picked once created
+		await expect(secondArtist).not.toBeFocused();
+		await expect(secondArtist).toHaveValue("Beth Gibbons");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();

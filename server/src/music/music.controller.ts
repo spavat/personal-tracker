@@ -122,7 +122,7 @@ export class MusicController {
 		return this.stats.fortnightStats();
 	}
 
-	@Get("reports")
+	@Get("report")
 	@Public()
 	@SerializeOptions({ schema: GetReportResponseSchema })
 	report(@Query({ schema: GetReportQuerystringRequestSchema }) query: Period) {

@@ -9,9 +9,12 @@ import {
 	GamePlayParamsRequestSchema,
 	GamePlaySaveBodyRequestSchema,
 	GamePlaySchema,
+	GameReportRequestSchema,
+	GameReportResponseSchema,
 	type GamePlaySaveBodyRequestType,
 	GameSaveBodyRequestSchema,
 	GameSchema,
+	GameTaxonomyResponseSchema,
 	type GameSaveBodyRequestType,
 	GameWithOverviewSchema,
 	PlayListQuerystringRequestSchema,
@@ -45,6 +48,20 @@ export class GameController {
 	@SerializeOptions({ schema: PlayListResponseSchema.element })
 	listPlays(@Query({ schema: PlayListQuerystringRequestSchema }) query: PlayListQuery) {
 		return this.service.listPlays(query);
+	}
+
+	@Get("report")
+	@Public()
+	@SerializeOptions({ schema: GameReportResponseSchema })
+	report(@Query({ schema: GameReportRequestSchema }) period: { from: string; to: string }) {
+		return this.service.report(period);
+	}
+
+	// the genres and subgenres already used, for the game form (not under /games: /games/:id)
+	@Get("taxonomy")
+	@SerializeOptions({ schema: GameTaxonomyResponseSchema })
+	getTaxonomy() {
+		return this.service.getTaxonomy();
 	}
 
 	@Get("games/:id")

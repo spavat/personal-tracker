@@ -104,7 +104,7 @@ describe("book routes", () => {
 		});
 
 		it("rejects a report request without a period", async () => {
-			const res = await ctx.app.inject({ method: "GET", url: "/book/reports" });
+			const res = await ctx.app.inject({ method: "GET", url: "/book/report" });
 			expect(res.statusCode).toBe(400);
 		});
 
@@ -576,10 +576,10 @@ describe("book routes", () => {
 			expect(res.statusCode).toBe(404);
 		});
 
-		it("GET /reports returns a schema-valid empty report", async () => {
+		it("GET /report returns a schema-valid empty report", async () => {
 			const res = await ctx.app.inject({
 				method: "GET",
-				url: "/book/reports?from=2024-01-01&to=2024-12-31",
+				url: "/book/report?from=2024-01-01&to=2024-12-31",
 			});
 
 			expect(res.statusCode).toBe(200);
@@ -611,7 +611,7 @@ describe("book access", () => {
 			}
 			const report = await app.inject({
 				method: "GET",
-				url: "/book/reports?from=2024-01-01&to=2024-12-31",
+				url: "/book/report?from=2024-01-01&to=2024-12-31",
 			});
 			const save = await app.inject({ method: "POST", url: "/book/books", payload: {} });
 			const taxonomy = await app.inject({ method: "GET", url: "/book/taxonomy" });

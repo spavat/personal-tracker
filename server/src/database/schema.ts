@@ -1123,16 +1123,27 @@ export const game = snakeCase.schema("game");
 
 export const gameStatus = game.enum("status", ["in-progress", "paused", "complete", "abandoned"]);
 
-export const gameGame = game.table("game", {
-	id: uuid()
-		.primaryKey()
-		.references(() => coreNode.id, { onDelete: "cascade" }),
-	name: text().notNull(),
-	status: gameStatus(),
-	// S3 keys: small banner (184x69) and title image (460x215)
-	capsuleKey: text(),
-	headerKey: text(),
-});
+export const gameGame = game.table(
+	"game",
+	{
+		id: uuid()
+			.primaryKey()
+			.references(() => coreNode.id, { onDelete: "cascade" }),
+		name: text().notNull(),
+		status: gameStatus(),
+		// S3 keys: small banner (184x69) and title image (460x215)
+		capsuleKey: text(),
+		headerKey: text(),
+		genre: text(),
+		subgenres: text().array().default([]).notNull(),
+	},
+	(table) => [
+		check(
+			"game_subgenres_need_genre_check",
+			sql`${table.genre} is not null or cardinality(${table.subgenres}) = 0`,
+		),
+	],
+);
 
 export const gameContributorRole = game.enum("contributor_role", [
 	"developer",

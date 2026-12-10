@@ -29,11 +29,13 @@ export default function GameModalForm({ gameId, returnTo }: { gameId?: string; r
 
 	let defaultValues: Inputs | null = null;
 	if (data?.plays) {
-		const { plays, storeIds, contributors, status, ...props } = data;
+		const { plays, storeIds, contributors, status, genre, subgenres, ...props } = data;
 		defaultValues = {
 			game: {
 				...props,
 				status: status ?? "",
+				genre: genre ?? "",
+				subgenres: subgenres.map((value) => ({ value })),
 				contributors: toCreditRows(contributors),
 				storeIds: toStoreIdRows(storeIds),
 			},

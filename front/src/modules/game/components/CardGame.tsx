@@ -27,7 +27,12 @@ export default function GameCardGame({ game }: { game: Game }) {
 					<StatusIcon status={game.status} />
 				</span>
 			)}
-			{game.header && <img src={`${API_BASE_URL}${game.header}`} alt="" className="game-header-card" />}
+			{game.header && (
+				// the same link as the title: left out of the keyboard and screen reader order
+				<Link to="/game/details/$gameId" params={{ gameId: game.id }} tabIndex={-1} aria-hidden="true">
+					<img src={`${API_BASE_URL}${game.header}`} alt="" className="game-header-card" />
+				</Link>
+			)}
 			<span className="title">
 				<Link to="/game/details/$gameId" params={{ gameId: game.id }}>
 					{game.name}

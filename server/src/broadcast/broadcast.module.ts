@@ -24,7 +24,8 @@ import { WatchlistModule } from "./watchlist/watchlist.module.js";
 				children: [
 					{ path: "latest", module: LatestModule },
 					{ path: "review", module: ReviewModule },
-					{ path: "stats", module: StatsModule },
+					// its routes take their own path: /broadcast/stats, /broadcast/stats/fortnight, /broadcast/report
+					{ path: "", module: StatsModule },
 					{ path: "sync", module: SyncModule },
 					{ path: "watchlist", module: WatchlistModule },
 				],

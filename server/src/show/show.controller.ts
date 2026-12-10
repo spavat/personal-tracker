@@ -31,7 +31,7 @@ export class ShowController {
 		return this.service.getTags();
 	}
 
-	@Get("reports")
+	@Get("report")
 	@Public()
 	@SerializeOptions({ schema: GetReportResponseSchema })
 	report(@Query({ schema: GetReportQuerystringRequestSchema }) period: { from: string; to: string }) {

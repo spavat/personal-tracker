@@ -14,7 +14,7 @@ import { type StatsQuery, StatsService } from "./stats.service.js";
 export class StatsController {
 	constructor(private readonly service: StatsService) {}
 
-	@Get()
+	@Get("stats")
 	@Public()
 	@SerializeOptions({ schema: StatsArrayResponseSchema })
 	stats(@Query({ schema: StatsRequestSchema }) query: StatsQuery) {
@@ -28,7 +28,7 @@ export class StatsController {
 		return this.service.report(query);
 	}
 
-	@Get("fortnight")
+	@Get("stats/fortnight")
 	@Public()
 	@SerializeOptions({ schema: FortnightStatsResponseSchema.element })
 	fortnight() {

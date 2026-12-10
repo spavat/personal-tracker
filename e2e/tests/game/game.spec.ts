@@ -16,7 +16,7 @@ async function openGame(page: Page, game: { id: string; name: string }) {
 
 async function openEditGame(page: Page, game: { id: string; name: string }) {
 	await openGame(page, game);
-	await page.locator(".presentation").getByRole("button", { name: "Modifier" }).click();
+	await page.locator(".presentation-with-picture").getByRole("button", { name: "Modifier" }).click();
 	const dialog = page.getByRole("dialog", { name: "Modifier le jeu" });
 	await expect(dialog).toBeVisible();
 	return dialog;
@@ -27,7 +27,7 @@ test.describe("Game - Game details", () => {
 
 	test("details page shows the game and its plays", async ({ page }) => {
 		await openGame(page, hollow);
-		const general = page.locator(".presentation .general");
+		const general = page.locator(".presentation-with-picture .general");
 		await expect(general).toContainText("Développeur : Cherry Team");
 		await expect(general).toContainText("Éditeur : Cherry Publishing");
 		await expect(general).toContainText("Statut : Terminé");
@@ -60,11 +60,37 @@ test.describe("Game - Game details", () => {
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();
-		const general = page.locator(".presentation .general");
+		const general = page.locator(".presentation-with-picture .general");
 		await expect(general).toContainText("Développeur : Solo Dev");
 		await expect(general).toContainText("Éditeur : Farm Publishing");
 		await expect(general).toContainText("Musique : J. Composer");
 		await expect(general).toContainText("Statut : Abandonné");
+	});
+
+	test("classify a game: its genre and subgenres, the suggestions following the genre", async ({ page }) => {
+		await queryDb(`UPDATE game.game SET genre = 'Metroidvania', subgenres = '{Soulslike}' WHERE id = $1`, [
+			hollow.id,
+		]);
+		const dialog = await openEditGame(page, starFarm);
+		await expect(dialog.getByText("Choisir un genre pour ajouter des sous-genres")).toBeVisible();
+		await dialog.getByRole("combobox", { name: "Genre", exact: true }).fill("Metroidvania");
+		await expect(dialog.locator("#game-subgenres option")).toHaveCount(1);
+		await expect(dialog.locator("#game-subgenres option")).toHaveAttribute("value", "Soulslike");
+		await dialog.getByText("Ajouter un sous-genre").click();
+		await dialog.getByRole("combobox", { name: "Sous-genre 1" }).fill("Soulslike");
+		await dialog.getByText("Ajouter un sous-genre").click();
+		await dialog.getByRole("combobox", { name: "Sous-genre 2" }).fill("Pixel art");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+
+		await expect(dialog).not.toBeVisible();
+		await expect(page.locator(".presentation-with-picture .general")).toContainText(
+			"Genre : Metroidvania › Soulslike, Pixel art",
+		);
+
+		// another genre: the subgenres known under it only
+		await page.locator(".presentation-with-picture").getByRole("button", { name: "Modifier" }).click();
+		await dialog.getByRole("combobox", { name: "Genre", exact: true }).fill("Farming");
+		await expect(dialog.locator("#game-subgenres option")).toHaveCount(0);
 	});
 
 	test("remove the store id and the credits of a game", async ({ page }) => {
@@ -79,7 +105,7 @@ test.describe("Game - Game details", () => {
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 
 		await expect(dialog).not.toBeVisible();
-		const general = page.locator(".presentation .general");
+		const general = page.locator(".presentation-with-picture .general");
 		await page.reload();
 		await expect(page.getByRole("heading", { name: hollow.name })).toBeVisible();
 		await expect(general).not.toContainText("Liens :");
@@ -118,7 +144,11 @@ test.describe("Game - Game details", () => {
 	test("a developer's entity page lists its games with its roles", async ({ page }) => {
 		// Solo Dev develops and publishes Star Farm
 		await openGame(page, starFarm);
-		await page.locator(".presentation .general").getByRole("link", { name: "Solo Dev" }).first().click();
+		await page
+			.locator(".presentation-with-picture .general")
+			.getByRole("link", { name: "Solo Dev" })
+			.first()
+			.click();
 		await expect(page.getByRole("heading", { name: "Solo Dev", level: 2 })).toBeVisible();
 		await expect(page.locator(".presentation-with-picture")).toContainText("1 jeu vidéo");
 		const rows = page.locator("section.game tbody tr");
@@ -137,7 +167,7 @@ test.describe("Game - Game details", () => {
 		expect(merge.status()).toBe(200);
 
 		await openGame(page, hollow);
-		const general = page.locator(".presentation .general");
+		const general = page.locator(".presentation-with-picture .general");
 		await expect(general).toContainText("Développeur : Cherry Team");
 		await expect(general).toContainText("Éditeur : Cherry Team");
 	});

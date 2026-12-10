@@ -9,6 +9,7 @@ import { useIsOwner } from "../../../hooks/use-is-owner";
 import BookWrapped from "../wrapped/BookWrapped";
 import BroadcastWrapped from "../wrapped/BroadcastWrapped";
 import ComicWrapped from "../wrapped/ComicWrapped";
+import GameWrapped from "../wrapped/GameWrapped";
 import MusicWrapped from "../wrapped/MusicWrapped";
 import ShowWrapped from "../wrapped/ShowWrapped";
 import { downloadPost } from "../wrapped/WrappedPost.utils";
@@ -75,6 +76,11 @@ export default function Wrapped({ year }: { year: string }) {
 				<h2>Musique</h2>
 				<WidgetBoundary>
 					<MusicWrapped year={year} />
+				</WidgetBoundary>
+
+				<h2>Jeux vidéo</h2>
+				<WidgetBoundary>
+					<GameWrapped year={year} />
 				</WidgetBoundary>
 			</div>
 

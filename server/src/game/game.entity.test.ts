@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPlay, cleanStoreIds, sortPlaysDesc as sortPlaysDescStrict, toManualPlay } from "./game.entity.js";
+import {
+	buildPlay,
+	cleanStoreIds,
+	toReport,
+	toTaxonomy,
+	sortPlaysDesc as sortPlaysDescStrict,
+	toManualPlay,
+} from "./game.entity.js";
 
 // the fixtures below only carry the fields sortPlaysDesc actually reads
 const sortPlaysDesc = sortPlaysDescStrict as (
@@ -68,5 +75,84 @@ describe("sortPlaysDesc", () => {
 		const a = { date: "2024-01-01" };
 		const b = { date: "2024-01-01", created: "2024-01-01T20:00:00" };
 		expect([a, b].sort(sortPlaysDesc)).toEqual([b, a]);
+	});
+});
+
+describe("toTaxonomy", () => {
+	it("gives each genre with the subgenres used under it, sorted", () => {
+		expect(
+			toTaxonomy([
+				{ genre: "Rogue-lite", subgenres: ["Deckbuilder"] },
+				{ genre: "RPG", subgenres: ["Action RPG", "Open world"] },
+				{ genre: "Rogue-lite", subgenres: ["Action", "Deckbuilder"] },
+				{ genre: "Sport", subgenres: [] },
+				{ genre: null, subgenres: [] },
+			]),
+		).toEqual({
+			genres: [
+				{ genre: "Rogue-lite", subgenres: ["Action", "Deckbuilder"] },
+				{ genre: "RPG", subgenres: ["Action RPG", "Open world"] },
+				{ genre: "Sport", subgenres: [] },
+			],
+		});
+	});
+});
+
+describe("toReport", () => {
+	it("sums the time, shares it by platform, genre and month, and ranks the games by time", () => {
+		expect(
+			toReport([
+				{
+					id: "a",
+					name: "Hades",
+					header: "/images/game/a/header",
+					genre: "Rogue-lite",
+					plays: [
+						{ date: "2026-01-10", duration: 120, origin: "steam" },
+						{ date: "2026-03-02", duration: 60, origin: "switch" },
+					],
+				},
+				{
+					id: "b",
+					name: "Celeste",
+					genre: null,
+					plays: [
+						{ date: "2026-03-02", duration: 60 },
+						{ date: "2026-03-05", origin: "steam" },
+					],
+				},
+				{ id: "c", name: "Abzû", genre: "Aventure", plays: [{ date: "2026-04-01" }] },
+			]),
+		).toEqual({
+			summary: { minutes: 240, games: 3, days: 4 },
+			platformDistribution: [
+				{ name: "steam", minutes: 120, percent: 50 },
+				{ name: "", minutes: 60, percent: 25 },
+				{ name: "switch", minutes: 60, percent: 25 },
+			],
+			// a genre without time is left out
+			genreDistribution: [
+				{ name: "Rogue-lite", minutes: 180, percent: 75 },
+				{ name: "", minutes: 60, percent: 25 },
+			],
+			monthDistribution: [120, 0, 120, 0, 0, 0, 0, 0, 0, 0, 0, 0].map((minutes, index) => ({
+				month: index + 1,
+				minutes,
+			})),
+			games: [
+				{ id: "a", name: "Hades", header: "/images/game/a/header", minutes: 180 },
+				{ id: "b", name: "Celeste", header: null, minutes: 60 },
+				{ id: "c", name: "Abzû", header: null, minutes: 0 },
+			],
+		});
+	});
+
+	it("answers an empty report for a period without plays", () => {
+		expect(toReport([])).toMatchObject({
+			summary: { minutes: 0, games: 0, days: 0 },
+			platformDistribution: [],
+			genreDistribution: [],
+			games: [],
+		});
 	});
 });

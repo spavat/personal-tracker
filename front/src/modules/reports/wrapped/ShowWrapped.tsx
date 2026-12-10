@@ -18,14 +18,20 @@ export default function ShowWrapped({ year }: { year: string }) {
 			{discovered.length > 0 && (
 				<ShowPostersPost
 					fileName={`wrapped-${year}-spectacles-2`}
-					title="Découverte"
+					title="Découvertes"
 					year={year}
 					shows={discovered}
 				/>
 			)}
 			<ShowPostersPost
 				fileName={`wrapped-${year}-spectacles-3`}
-				title="Depuis toujours"
+				title={
+					<>
+						Classement
+						<br />
+						général
+					</>
+				}
 				year={year}
 				shows={report.totalList}
 				ranked

@@ -53,6 +53,10 @@
 			&.theme-comic {
 				background: linear-gradient(160deg, #03140c 0%, #14532d 50%, #65a30d 130%);
 			}
+			/* screen indigo */
+			&.theme-game {
+				background: linear-gradient(160deg, #0b0b1e 0%, #1e1b4b 50%, #4f46e5 130%);
+			}
 			/* vinyl magenta */
 			&.theme-music {
 				background: linear-gradient(160deg, #1a0614 0%, #6b0f4a 50%, #e11d74 130%);
@@ -251,6 +255,26 @@
 				}
 			}
 
+			/* game post 1: the hours on their own line, the games and the days below, the platforms and the genres, the months
+			   at the bottom */
+			&.game-summary {
+				gap: 40px;
+				.game-figures {
+					display: flex;
+					flex-direction: column;
+					gap: 16px;
+					> .key-figure .big-number {
+						font-size: 140px;
+					}
+					.secondary .big-number {
+						font-size: 100px;
+					}
+				}
+				.months {
+					margin-top: auto;
+				}
+			}
+
 			/* broadcast post 1: the hours on their own line, the episodes and the programs below */
 			&.broadcast-summary {
 				gap: 28px;
@@ -291,7 +315,7 @@
 				}
 				.month-bar {
 					width: 100%;
-					min-height: 4px;
+					min-height: 10px;
 					border-radius: 6px 6px 0 0;
 					background: rgb(255 255 255 / 30%);
 					&.busiest {
@@ -476,16 +500,18 @@
 					font-size: 44px;
 				}
 			}
+			/* the artists tight under their genre: the room the list spreads goes between the genres */
 			&.music-genres .genre {
 				flex: 1;
 				min-width: 0;
 				display: flex;
 				flex-direction: column;
-				gap: 6px;
+				gap: 2px;
 				.genre-line {
 					display: flex;
 					align-items: baseline;
 					gap: 20px;
+					line-height: 1.1;
 				}
 				.name {
 					font-size: 42px;
@@ -503,6 +529,7 @@
 				}
 				.genre-artists {
 					font-size: 26px;
+					line-height: 1.2;
 					opacity: 0.8;
 					white-space: nowrap;
 					overflow: hidden;

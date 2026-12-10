@@ -47,6 +47,8 @@ export interface GameRecord {
 	storeIds?: StoreIds;
 	capsule?: string;
 	header?: string;
+	genre: string | null;
+	subgenres: string[];
 }
 export type GameWithPlaysRecord = GameRecord & { plays: GamePlay[] };
 export type GameOverviewRecord = GameRecord & {
@@ -70,6 +72,9 @@ export interface GameInput {
 	capsule?: string;
 	header?: string;
 	contributors: CreditInput[];
+	// left out = none (a game created by the store sync)
+	genre?: string | null;
+	subgenres?: string[];
 }
 
 export type AutoPlay = GamePlay & { origin: GameOrigin; duration: number; auto: true };
@@ -121,6 +126,8 @@ const gameColumns = {
 	status: gameGame.status,
 	capsuleKey: gameGame.capsuleKey,
 	headerKey: gameGame.headerKey,
+	genre: gameGame.genre,
+	subgenres: gameGame.subgenres,
 	contributors,
 	storeIds,
 };
@@ -136,6 +143,8 @@ function toGame({
 	status: GameStatus | null;
 	capsuleKey: string | null;
 	headerKey: string | null;
+	genre: string | null;
+	subgenres: string[];
 	contributors: GameContributor[];
 	storeIds: StoreIds;
 }): GameRecord {
@@ -324,6 +333,10 @@ export class GameRepository {
 			})
 			.toSorted((a, b) => b.sortKey.localeCompare(a.sortKey))
 			.map(({ sortKey: _sortKey, ...game }) => game);
+	}
+
+	findTaxonomies() {
+		return this.db.select({ genre: gameGame.genre, subgenres: gameGame.subgenres }).from(gameGame);
 	}
 
 	// null for an unknown game
@@ -546,7 +559,8 @@ export class GameRepository {
 	/**
 	 * Merges a duplicate into the kept game, then deletes it: its plays (a synced play of a day and origin the kept
 	 * game also has adds its minutes to it; a catch-up of an origin the kept game also has is dropped), store ids
-	 * (the kept game's id wins per store), credits, links (see moveNodeLinks) and the pictures the kept game lacks.
+	 * (the kept game's id wins per store), credits, links (see moveNodeLinks), the pictures the kept game lacks and,
+	 * when it has no genre, the removed game's genre and subgenres.
 	 */
 	async merge(keepId: string, removeId: string) {
 		await this.db.transaction(async (tx) => {
@@ -580,7 +594,9 @@ export class GameRepository {
 
 			await tx.execute(sql`
 				update ${gameGame} k
-				set capsule_key = coalesce(k.capsule_key, r.capsule_key), header_key = coalesce(k.header_key, r.header_key)
+				set capsule_key = coalesce(k.capsule_key, r.capsule_key), header_key = coalesce(k.header_key, r.header_key),
+					genre = coalesce(k.genre, r.genre),
+					subgenres = case when k.genre is null then r.subgenres else k.subgenres end
 				from ${gameGame} r
 				where k.id = ${keepId} and r.id = ${removeId}`);
 			await tx.delete(coreNode).where(eq(coreNode.id, removeId));
@@ -634,6 +650,13 @@ export class GameRepository {
 	}
 }
 
-function gameFields({ name, status, capsule, header }: GameInput) {
-	return { name, status, capsuleKey: capsule ?? null, headerKey: header ?? null };
+function gameFields({ name, status, capsule, header, genre, subgenres }: GameInput) {
+	return {
+		name,
+		status,
+		capsuleKey: capsule ?? null,
+		headerKey: header ?? null,
+		genre: genre ?? null,
+		subgenres: subgenres ?? [],
+	};
 }
