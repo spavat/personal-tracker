@@ -18,7 +18,7 @@ export default function ShowWrapped({ year }: { year: string }) {
 			{discovered.length > 0 && (
 				<ShowPostersPost
 					fileName={`wrapped-${year}-spectacles-2`}
-					title="Découverts cette année"
+					title="Découverte"
 					year={year}
 					shows={discovered}
 				/>

@@ -51,8 +51,11 @@ export default function ComicSummaryPost({ year, report }: { year: string; repor
 		<WrappedPost fileName={`wrapped-${year}-bd-1`}>
 			<div className="post-content theme-comic summary">
 				<header>
-					<span className="kicker">Mes lectures BD</span>
-					<span className="year">{year}</span>
+					<span className="kicker">En chiffres</span>
+					<span className="year">
+						<span className="domain">Manga / BD</span>
+						{year}
+					</span>
 				</header>
 				<div className="unit-figures">
 					{units.map((unit) => (

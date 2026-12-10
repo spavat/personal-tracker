@@ -25,7 +25,10 @@ export default function ShowPostersPost({
 			<div className="post-content theme-show posters-post">
 				<header>
 					<span className="kicker">{title}</span>
-					<span className="year">{year}</span>
+					<span className="year">
+						<span className="domain">Spectacles</span>
+						{year}
+					</span>
 				</header>
 				<div className="cover-grid" style={{ gap: GAP }}>
 					{shows.map((show) => (

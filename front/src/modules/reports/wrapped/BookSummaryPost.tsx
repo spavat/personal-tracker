@@ -44,8 +44,11 @@ export default function BookSummaryPost({ year, report }: { year: string; report
 		<WrappedPost fileName={`wrapped-${year}-livres-1`}>
 			<div className="post-content theme-book summary">
 				<header>
-					<span className="kicker">Mes lectures</span>
-					<span className="year">{year}</span>
+					<span className="kicker">En chiffres</span>
+					<span className="year">
+						<span className="domain">Livres</span>
+						{year}
+					</span>
 				</header>
 				<div className="key-figures">
 					<div className="key-figure">

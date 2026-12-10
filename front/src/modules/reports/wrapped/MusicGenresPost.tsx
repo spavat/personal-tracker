@@ -12,7 +12,10 @@ export default function MusicGenresPost({ year, report }: { year: string; report
 			<div className="post-content theme-music music-genres">
 				<header>
 					<span className="kicker">Top genres</span>
-					<span className="year">{year}</span>
+					<span className="year">
+						<span className="domain">Musique</span>
+						{year}
+					</span>
 				</header>
 				<ol>
 					{report.genres.map((genre, index) => (

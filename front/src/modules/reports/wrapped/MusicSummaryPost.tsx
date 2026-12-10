@@ -23,8 +23,11 @@ export default function MusicSummaryPost({ year, report }: { year: string; repor
 		<WrappedPost fileName={`wrapped-${year}-musique-1`}>
 			<div className="post-content theme-music music-summary">
 				<header>
-					<span className="kicker">Ma musique</span>
-					<span className="year">{year}</span>
+					<span className="kicker">En chiffres</span>
+					<span className="year">
+						<span className="domain">Musique</span>
+						{year}
+					</span>
 				</header>
 				<div className="music-figures">
 					<div className="key-figure">

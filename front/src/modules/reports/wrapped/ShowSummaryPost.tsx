@@ -50,8 +50,11 @@ export default function ShowSummaryPost({ year, report }: { year: string; report
 		<WrappedPost fileName={`wrapped-${year}-spectacles-1`}>
 			<div className="post-content theme-show show-summary">
 				<header>
-					<span className="kicker">Mes spectacles</span>
-					<span className="year">{year}</span>
+					<span className="kicker">En chiffres</span>
+					<span className="year">
+						<span className="domain">Spectacles</span>
+						{year}
+					</span>
 				</header>
 				<div className="show-figures">
 					<div>

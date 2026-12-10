@@ -18,7 +18,10 @@ export default function ComicRankingPost({ year, works }: { year: string; works:
 			<div className="post-content theme-comic ranking-post">
 				<header>
 					<span className="kicker">Classement</span>
-					<span className="year">{year}</span>
+					<span className="year">
+						<span className="domain">Manga / BD</span>
+						{year}
+					</span>
 				</header>
 				<div className="cover-grid ranking-grid" style={{ gap: GAP }}>
 					{works.slice(0, MAX_WORKS).map((work, index) => (

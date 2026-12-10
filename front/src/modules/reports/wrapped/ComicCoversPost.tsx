@@ -16,7 +16,10 @@ export default function ComicCoversPost({ year, works }: { year: string; works: 
 					<span className="kicker">
 						{count} œuvre{count > 1 ? "s" : ""} lue{count > 1 ? "s" : ""}
 					</span>
-					<span className="year">{year}</span>
+					<span className="year">
+						<span className="domain">Manga / BD</span>
+						{year}
+					</span>
 				</header>
 				<div className="cover-grid" style={{ gap: GAP }}>
 					{works.map((work) => (

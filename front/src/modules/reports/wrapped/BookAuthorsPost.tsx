@@ -16,8 +16,11 @@ export default function BookAuthorsPost({ year, report }: { year: string; report
 		<WrappedPost fileName={`wrapped-${year}-livres-2`}>
 			<div className="post-content theme-book authors">
 				<header>
-					<span className="kicker">Mes auteur·ices</span>
-					<span className="year">{year}</span>
+					<span className="kicker">Top auteur·ices</span>
+					<span className="year">
+						<span className="domain">Livres</span>
+						{year}
+					</span>
 				</header>
 				<ol>
 					{authors.map((author, index) => (

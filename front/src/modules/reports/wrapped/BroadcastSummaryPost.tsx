@@ -28,8 +28,11 @@ export default function BroadcastSummaryPost({ year, report }: { year: string; r
 		<WrappedPost fileName={`wrapped-${year}-emissions-1`}>
 			<div className="post-content theme-broadcast broadcast-summary">
 				<header>
-					<span className="kicker">Mes émissions</span>
-					<span className="year">{year}</span>
+					<span className="kicker">En chiffres</span>
+					<span className="year">
+						<span className="domain">Émissions</span>
+						{year}
+					</span>
 				</header>
 				<div className="broadcast-figures">
 					<div className="key-figure">

@@ -27,7 +27,10 @@ export default function BroadcastProgramsPost({
 			<div className="post-content theme-broadcast posters-post">
 				<header>
 					<span className="kicker">{title}</span>
-					<span className="year">{year}</span>
+					<span className="year">
+						<span className="domain">Émissions</span>
+						{year}
+					</span>
 				</header>
 				<div className="cover-grid" style={{ gap: GAP }}>
 					{shown.map((program, index) => (

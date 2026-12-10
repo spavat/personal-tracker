@@ -16,7 +16,10 @@ export default function BookCoversPost({ year, report }: { year: string; report:
 					<span className="kicker">
 						{count} livre{count > 1 ? "s" : ""} lu{count > 1 ? "s" : ""}
 					</span>
-					<span className="year">{year}</span>
+					<span className="year">
+						<span className="domain">Livres</span>
+						{year}
+					</span>
 				</header>
 				<div className="cover-grid" style={{ gap: GAP }}>
 					{report.readBooks.map((book) => (

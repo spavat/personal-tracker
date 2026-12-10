@@ -22,7 +22,10 @@ export default function MusicArtistsPost({ year, artists }: { year: string; arti
 			<div className="post-content theme-music music-artists">
 				<header>
 					<span className="kicker">Top artistes</span>
-					<span className="year">{year}</span>
+					<span className="year">
+						<span className="domain">Musique</span>
+						{year}
+					</span>
 				</header>
 				<div className="cover-grid ranking-grid" style={{ columnGap: GAP, rowGap: 36 }}>
 					{artists.slice(0, MAX_ARTISTS).map((artist, index) => {
