@@ -30,6 +30,9 @@ export const envSchema = z.object({
 	STEAM_ID: z.string().default(""),
 	// GOG: username of a public profile (gog.com/u/<username>)
 	GOG_USERNAME: z.string().default(""),
+	// TMDB read access token (an entity's portrait suggestions, https://www.themoviedb.org/settings/api); empty: not
+	// configured
+	TMDB_ACCESS_TOKEN: z.string().default(""),
 	// The daily 04:00 store sync (the /game/sync routes work either way); "off" disables it, e.g. for the e2e tests.
 	// Never run it from two servers on the same database: the playtime would be counted twice and they would fight over
 	// Epic's rotating refresh token.

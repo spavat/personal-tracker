@@ -99,6 +99,8 @@ const EXTERNAL_SOURCE_NAMES: Record<string, string> = {
 	openLibrary: "Open Library",
 	deezer: "Deezer",
 	wikidata: "Wikidata",
+	tmdb: "TMDB",
+	tmdbPerson: "TMDB",
 	feed: "de flux", // a broadcast episode's RSS guid / YouTube id
 	steam: "Steam",
 	gog: "GOG",
@@ -132,8 +134,8 @@ const TEXTS: Record<ErrorBody["code"], Text> = {
 									? "Open Library a donné une réponse illisible"
 									: "Open Library est injoignable"
 							: status
-								? `${service} a répondu ${status}`
-								: `${service} n'est pas configuré`,
+								? `${EXTERNAL_SOURCE_NAMES[service] ?? service} a répondu ${status}`
+								: `${EXTERNAL_SOURCE_NAMES[service] ?? service} n'est pas configuré`,
 	invalid_image: ({ resource }) => INVALID_IMAGE[resource] ?? "Image illisible",
 	invalid_reference: (params) => INVALID_REFERENCE[params.resource]?.(params) ?? "Référence inconnue",
 	cycle: ({ resource }) => CYCLE[resource] ?? "Un élément ne peut pas se contenir lui-même",

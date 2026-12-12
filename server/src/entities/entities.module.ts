@@ -7,12 +7,13 @@ import { EntitiesController } from "./entities.controller.js";
 import { EntitiesRepository } from "./entities.repository.js";
 import { EntitiesService } from "./entities.service.js";
 import { PortraitStorage } from "./portrait.storage.js";
+import { TmdbClient } from "./tmdb.client.js";
 import { WikidataClient } from "./wikidata.client.js";
 
 @Module({
 	imports: [DatabaseModule, StorageModule],
 	controllers: [EntitiesController],
-	providers: [EntitiesRepository, PortraitStorage, DeezerClient, WikidataClient, EntitiesService],
+	providers: [EntitiesRepository, PortraitStorage, DeezerClient, TmdbClient, WikidataClient, EntitiesService],
 	// read by the images proxy (the portrait key); the directory's merge deletes a portrait left over
 	exports: [EntitiesRepository, PortraitStorage],
 })

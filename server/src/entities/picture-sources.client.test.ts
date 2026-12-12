@@ -1,6 +1,11 @@
+import type { ConfigService } from "@nestjs/config";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { Env } from "../config/env.schema.js";
+
 import { DeezerClient } from "./deezer.client.js";
+import { TmdbClient } from "./tmdb.client.js";
 import { WikidataClient } from "./wikidata.client.js";
 
 function answer(...bodies: unknown[]) {
@@ -32,8 +37,9 @@ describe("DeezerClient", () => {
 			{
 				id: "1",
 				name: "Artist 1",
+				detail: "10 fans",
 				picture: "https://cdn-images.dzcdn.net/images/artist/abc/1000x1000-000000-80-0-0.jpg",
-				fans: 10,
+				thumbnail: "https://cdn-images.dzcdn.net/images/artist/abc/250x250-000000-80-0-0.jpg",
 				link: "https://www.deezer.com/artist/1",
 			},
 		]);
@@ -43,6 +49,68 @@ describe("DeezerClient", () => {
 		answer({ error: { type: "Exception", code: 4 } });
 		await expect(new DeezerClient().searchArtists("Danakil")).rejects.toMatchObject({
 			code: "upstream_unavailable",
+		});
+	});
+});
+
+describe("TmdbClient", () => {
+	const tmdb = (token = "token") => new TmdbClient({ get: () => token } as unknown as ConfigService<Env, true>);
+
+	it("gives the people with a profile picture, their known works as detail, the token as Bearer", async () => {
+		const fetch = answer({
+			results: [
+				{
+					id: 1,
+					name: "Isabelle Huppert",
+					profile_path: "/abc.jpg",
+					known_for: [
+						{ title: "Elle" },
+						{ name: "Dix pour cent" },
+						{ title: "La Pianiste" },
+						{ title: "Amour" },
+					],
+				},
+				{ id: 2, name: "Isabelle H.", profile_path: null, known_for: [] },
+				{ id: 3, name: "Isabelle Hupp", profile_path: "/def.jpg", known_for: [] },
+			],
+		});
+		expect(await tmdb().searchPeople("Isabelle Huppert")).toEqual([
+			{
+				id: "1",
+				name: "Isabelle Huppert",
+				detail: "Elle, Dix pour cent, La Pianiste",
+				picture: "https://image.tmdb.org/t/p/h632/abc.jpg",
+				thumbnail: "https://image.tmdb.org/t/p/w185/abc.jpg",
+				link: "https://www.themoviedb.org/person/1",
+			},
+			{
+				id: "3",
+				name: "Isabelle Hupp",
+				detail: null,
+				picture: "https://image.tmdb.org/t/p/h632/def.jpg",
+				thumbnail: "https://image.tmdb.org/t/p/w185/def.jpg",
+				link: "https://www.themoviedb.org/person/3",
+			},
+		]);
+		const [url, init] = fetch.mock.calls[0] as [string, RequestInit];
+		expect(url).toContain("/search/person?query=Isabelle+Huppert");
+		expect(url).not.toContain("token");
+		expect(init.headers).toMatchObject({ Authorization: "Bearer token" });
+	});
+
+	it("fails without calling TMDB when no token is set", async () => {
+		const fetch = answer();
+		await expect(tmdb("").searchPeople("Isabelle Huppert")).rejects.toMatchObject({
+			code: "upstream_unavailable",
+			params: { service: "tmdb" },
+		});
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it("passes on TMDB's refusal (a wrong token: 401)", async () => {
+		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })));
+		await expect(tmdb().searchPeople("Isabelle Huppert")).rejects.toMatchObject({
+			params: { service: "tmdb", status: 401 },
 		});
 	});
 });
@@ -67,8 +135,9 @@ describe("WikidataClient", () => {
 			{
 				id: "Q1",
 				name: "Clara Luciani",
-				description: "chanteuse française",
+				detail: "chanteuse française",
 				picture: "https://commons.wikimedia.org/wiki/Special:FilePath/Clara%20Luciani%2002.jpg?width=500",
+				thumbnail: "https://commons.wikimedia.org/wiki/Special:FilePath/Clara%20Luciani%2002.jpg?width=250",
 				link: "https://www.wikidata.org/wiki/Q1",
 			},
 		]);

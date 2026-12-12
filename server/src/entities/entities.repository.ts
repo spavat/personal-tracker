@@ -87,6 +87,14 @@ export class EntitiesRepository {
 		return rows.map((row) => ({ ...row, externalIds: toExternalIds(row.externalIds) }));
 	}
 
+	async findExternalIds(id: string) {
+		const rows = await this.db
+			.select({ source: coreExternalId.source, externalId: coreExternalId.externalId })
+			.from(coreExternalId)
+			.where(eq(coreExternalId.nodeId, id));
+		return toExternalIds(rows);
+	}
+
 	// The first of these external ids held by another node than this entity
 	findTakenExternalId(externalIds: ExternalIds, entityId?: string) {
 		return findTakenExternalId(this.db, externalIds, entityId);

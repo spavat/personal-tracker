@@ -39,6 +39,7 @@ function build(entities: Record<string, EntityFields | undefined>) {
 	const step = (name: string) => vi.fn(async () => void steps.push(name));
 	const repo = {
 		findById: vi.fn(async (id: string) => entities[id]),
+		findExternalIds: vi.fn(async () => ({ deezer: "58707" })),
 		findAll: vi.fn(async () => Object.values(entities).filter(Boolean)),
 		runInTransaction: vi.fn(async (fn: (t: unknown) => Promise<unknown>) => fn(tx)),
 		absorb: step("absorb"),
@@ -71,6 +72,18 @@ function build(entities: Record<string, EntityFields | undefined>) {
 	);
 	return { service, repo, artists, books, broadcast, music, games, portraits, steps, tx };
 }
+
+describe("DirectoryService.get", () => {
+	it("gives the entity with its credit counts and its external ids", async () => {
+		const { service, repo } = build({ keep: KEEP });
+		expect(await service.get("keep", true)).toMatchObject({
+			id: "keep",
+			music: { albums: 2 },
+			externalIds: { deezer: "58707" },
+		});
+		expect(repo.findExternalIds).toHaveBeenCalledWith("keep");
+	});
+});
 
 describe("DirectoryService.merge", () => {
 	it("moves every module's credits, then absorbs the secondary, in one transaction", async () => {

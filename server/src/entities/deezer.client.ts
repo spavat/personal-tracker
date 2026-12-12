@@ -1,4 +1,4 @@
-import type { DeezerSuggestion } from "@personal-tracker/shared/entity";
+import type { PictureSuggestion } from "@personal-tracker/shared/entity";
 
 import * as z from "zod";
 
@@ -8,6 +8,7 @@ import { UpstreamError } from "../common/errors.js";
 const API = "https://api.deezer.com";
 const TIMEOUT_MS = 10_000;
 const LIMIT = 5;
+const fansFormat = new Intl.NumberFormat("fr", { notation: "compact" });
 
 const ArtistSchema = z.object({
 	id: z.number(),
@@ -24,9 +25,14 @@ export function isPlaceholder(picture: string) {
 	return picture.includes("/artist//");
 }
 
+// Deezer resizes on demand: a smaller thumbnail than the 1000px saved
+function thumbnailOf(picture: string) {
+	return picture.replace("/1000x1000-", "/250x250-");
+}
+
 export class DeezerClient {
 	/** The first artists named like this, with a picture of their own */
-	async searchArtists(name: string): Promise<DeezerSuggestion[]> {
+	async searchArtists(name: string): Promise<PictureSuggestion[]> {
 		const params = new URLSearchParams({ q: name, limit: String(LIMIT) });
 		let response: Response;
 		try {
@@ -54,8 +60,9 @@ export class DeezerClient {
 			.map((artist) => ({
 				id: String(artist.id),
 				name: artist.name,
+				detail: `${fansFormat.format(artist.nb_fan)} fans`,
 				picture: artist.picture_xl,
-				fans: artist.nb_fan,
+				thumbnail: thumbnailOf(artist.picture_xl),
 				link: artist.link,
 			}));
 	}

@@ -510,23 +510,42 @@ test.describe("Entities - links and portrait", () => {
 		await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
 		dialog = await openEditModal(page);
-		await dialog.getByRole("button", { name: "Retirer le portrait" }).click();
+		await dialog.getByRole("button", { name: "Retirer l'image" }).click();
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();
 		await expect(portrait).toHaveCount(0);
 	});
 
-	test("paste an image: it opens the cropper", async ({ page }) => {
+	test("paste an image on the image tile: it opens the cropper", async ({ page }) => {
 		await openCarroll(page);
 		const dialog = await openEditModal(page);
-		await expect(dialog.getByText("ou coller une image (Ctrl+V)")).toBeVisible();
-		// a paste event carrying an image file, as the browser sends it
-		await page.evaluate((svg) => {
+		// a paste event carrying an image file, as the browser sends it to the focused tile
+		await dialog.locator(".candidate.manual").evaluate((tile: HTMLElement, svg) => {
+			tile.focus();
 			const data = new DataTransfer();
 			data.items.add(new File([svg], "pasted.svg", { type: "image/svg+xml" }));
-			window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data }));
+			tile.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true }));
 		}, SVG_PORTRAIT.toString());
 		await expect(dialog.getByRole("button", { name: "Valider" })).toBeVisible();
+	});
+
+	test("pick a portrait found on Deezer: saved with the entity's Deezer id", async ({ page }) => {
+		await openCarroll(page);
+		const dialog = await openEditModal(page);
+		// nothing searched until asked
+		await dialog.getByRole("button", { name: "Deezer", exact: true }).click();
+		await expect(dialog.getByRole("button", { name: "Deezer (1)" })).toBeDisabled();
+		await dialog.getByRole("button", { name: /k fans/ }).click();
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+
+		await expect(page.getByRole("img", { name: "Portrait de Lewis Carroll" })).toBeVisible();
+		expect(
+			await queryDb(
+				`SELECT x.source, x.external_id FROM core.external_id x JOIN core.entity e ON e.id = x.node_id
+				 WHERE e.name = 'Lewis Carroll'`,
+			),
+		).toEqual([{ source: "deezer", external_id: "4242" }]);
 	});
 
 	test("crop a portrait from a file", async ({ page }) => {
@@ -543,5 +562,22 @@ test.describe("Entities - links and portrait", () => {
 		await expect(dialog).not.toBeVisible();
 
 		await expect(page.getByRole("img", { name: "Portrait de Lewis Carroll" })).toBeVisible();
+	});
+	test("crop a 2:3 portrait: saved in that ratio", async ({ page }) => {
+		await openCarroll(page);
+		const dialog = await openEditModal(page);
+		await dialog
+			.getByLabel("Fichier image")
+			.setInputFiles({ name: "portrait.svg", mimeType: "image/svg+xml", buffer: SVG_PORTRAIT });
+		await dialog.getByRole("button", { name: "2:3" }).click();
+		await expect(dialog.getByRole("button", { name: "2:3" })).toHaveAttribute("aria-pressed", "true");
+		await dialog.getByRole("button", { name: "Valider" }).click();
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+
+		const portrait = page.getByRole("img", { name: "Portrait de Lewis Carroll" });
+		await expect
+			.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalHeight / img.naturalWidth))
+			.toBeCloseTo(1.5, 1);
 	});
 });

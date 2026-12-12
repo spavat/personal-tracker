@@ -2,6 +2,7 @@ import type { z } from "zod";
 
 import { Body, Controller, Get, HttpCode, Param, Post, Query, SerializeOptions } from "@nestjs/common";
 import {
+	EntityDetailsSchema,
 	EntityDirectoryItemSchema,
 	EntityDirectoryQuerystringRequestSchema,
 	EntityDirectoryResponseSchema,
@@ -31,7 +32,7 @@ export class DirectoryController {
 
 	@Get("directory/:id")
 	@Public()
-	@SerializeOptions({ schema: EntityDirectoryItemSchema })
+	@SerializeOptions({ schema: EntityDetailsSchema })
 	get(@Param({ schema: EntityParamsRequestSchema }) { id }: { id: string }, @IsOwner() isOwner: boolean) {
 		return this.service.get(id, isOwner);
 	}

@@ -1,4 +1,4 @@
-import type { WikidataSuggestion } from "@personal-tracker/shared/entity";
+import type { PictureSuggestion } from "@personal-tracker/shared/entity";
 
 import * as z from "zod";
 
@@ -14,8 +14,9 @@ const PAUSE_MS = 300;
 // its search refuses frequent anonymous calls: once refused, no call for a while (retrying only got refused again)
 const COOLDOWN_MS = 60_000;
 const LIMIT = 7;
-// the width Commons resizes the image to (the portrait is 400×400)
+// the width Commons resizes the image to (the portrait is 400 wide), and the tile's
 const IMAGE_WIDTH = 500;
+const THUMBNAIL_WIDTH = 250;
 
 const SearchSchema = z.object({
 	search: z.array(z.object({ id: z.string(), label: z.string().optional(), description: z.string().optional() })),
@@ -49,8 +50,8 @@ function refused(detail: string) {
 	});
 }
 
-export function commonsImageUrl(file: string) {
-	return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${IMAGE_WIDTH}`;
+export function commonsImageUrl(file: string, width = IMAGE_WIDTH) {
+	return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`;
 }
 
 export class WikidataClient {
@@ -60,7 +61,7 @@ export class WikidataClient {
 	private pausedUntil = 0;
 
 	/** The first items named like this (French labels first) that have an image */
-	async searchItems(name: string): Promise<WikidataSuggestion[]> {
+	async searchItems(name: string): Promise<PictureSuggestion[]> {
 		const { search } = await this.get(
 			{
 				action: "wbsearchentities",
@@ -86,8 +87,9 @@ export class WikidataClient {
 						{
 							id,
 							name: label ?? id,
-							description: description ?? null,
+							detail: description ?? null,
 							picture: commonsImageUrl(file),
+							thumbnail: commonsImageUrl(file, THUMBNAIL_WIDTH),
 							link: `https://www.wikidata.org/wiki/${id}`,
 						},
 					]

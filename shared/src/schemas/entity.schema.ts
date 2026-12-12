@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { ExternalIdsSchema, SearchQSSchema, SortQSSchema } from "./common.schema";
+import { ExternalIdsSchema, ExternalSourceSchema, SearchQSSchema, SortQSSchema } from "./common.schema";
 
 // People, groups and organizations shared by every module (authors, translators, publishers, artists…), and works
 // credited as such (a soundtrack's movie, a cast recording's show, a compilation series). `unknown`: not known to be a
@@ -62,26 +62,23 @@ export const EntityCompletionItemSchema = EntitySchema.extend({ externalIds: Ext
 export type EntityCompletionItem = z.infer<typeof EntityCompletionItemSchema>;
 export const EntityCompletionResponseSchema = z.array(EntityCompletionItemSchema);
 
-// The pictures found for an entity's name, one source per route: Deezer artists (searched for every row), Wikidata
-// items with an image (searched on demand: its search refuses frequent anonymous calls)
-export const DeezerSuggestionSchema = z.object({
+// The pictures found for a name, one source per call (see .scratch/entity-portrait-picker/spec.md): a slow or refusing
+// source doesn't hold the others. `id`: the entity's external id in that source once picked; `detail`: what tells
+// namesakes apart (Deezer's fan count, TMDB's known works, Wikidata's description); `thumbnail`: a smaller image for the tile.
+export const PictureSourceSchema = ExternalSourceSchema.extract(["deezer", "tmdbPerson", "wikidata"]);
+export type PictureSource = z.infer<typeof PictureSourceSchema>;
+export const PictureSuggestionsParamsRequestSchema = z.object({ source: PictureSourceSchema });
+export const PictureSuggestionsQuerystringRequestSchema = z.object({ name: z.string().trim().nonempty() });
+export const PictureSuggestionSchema = z.object({
 	id: z.string(),
 	name: z.string(),
+	detail: z.string().nullable(),
 	picture: z.url(),
-	fans: z.number(),
+	thumbnail: z.url(),
 	link: z.url(),
 });
-export const WikidataSuggestionSchema = z.object({
-	id: z.string(),
-	name: z.string(),
-	description: z.string().nullable(),
-	picture: z.url(),
-	link: z.url(),
-});
-export type DeezerSuggestion = z.infer<typeof DeezerSuggestionSchema>;
-export type WikidataSuggestion = z.infer<typeof WikidataSuggestionSchema>;
-export const DeezerSuggestionsResponseSchema = z.array(DeezerSuggestionSchema);
-export const WikidataSuggestionsResponseSchema = z.array(WikidataSuggestionSchema);
+export type PictureSuggestion = z.infer<typeof PictureSuggestionSchema>;
+export const PictureSuggestionsResponseSchema = z.array(PictureSuggestionSchema);
 
 //
 // DIRECTORY
@@ -125,6 +122,9 @@ export const EntityDirectoryItemSchema = EntitySchema.extend({
 	}),
 });
 export type EntityDirectoryItem = z.infer<typeof EntityDirectoryItemSchema>;
+// one entity: with its external ids (the form sends them back)
+export const EntityDetailsSchema = EntityDirectoryItemSchema.extend({ externalIds: ExternalIdsSchema });
+export type EntityDetails = z.infer<typeof EntityDetailsSchema>;
 export const EntityDirectoryQuerystringRequestSchema = SortQSSchema.extend(SearchQSSchema.shape);
 export const EntityDirectoryResponseSchema = z.array(EntityDirectoryItemSchema);
 

@@ -27,11 +27,14 @@ export const NumberIdParamsSchema = z.object({
 
 // A node's id in each outside source it was found in (core.external_id, see .scratch/reading-book-openlibrary/spec.md)
 // deezer, wikidata: an entity's artist on Deezer, its item on Wikidata (see .scratch/entity-completion/spec.md)
+// tmdbPerson: an entity's person on TMDB, which numbers people, movies and series apart (see
+// .scratch/entity-portrait-picker/spec.md)
 // steam…ubisoftConnect: a game's id in each store (a game's `storeIds`, see .scratch/game-postgres/spec.md)
 export const ExternalSourceSchema = z.enum([
 	"openLibrary",
 	"deezer",
 	"wikidata",
+	"tmdbPerson",
 	"steam",
 	"gog",
 	"epic",
@@ -44,6 +47,7 @@ export const ExternalIdsSchema = z
 		openLibrary: z.string().trim().nonempty(),
 		deezer: z.string().trim().nonempty(),
 		wikidata: z.string().trim().nonempty(),
+		tmdbPerson: z.string().trim().nonempty(),
 	})
 	.partial();
 export type ExternalIds = z.infer<typeof ExternalIdsSchema>;

@@ -45,12 +45,15 @@ export class DirectoryService {
 	// 404 for an unknown entity, or one without visible credit for a visitor
 	async get(id: string, isOwner: boolean) {
 		this.logger.log("get");
-		const entity = await this.entities.findById(id);
+		const [entity, externalIds] = await Promise.all([
+			this.entities.findById(id),
+			this.entities.findExternalIds(id),
+		]);
 		const [item] = entity ? await this.withCounts([entity], id) : [];
 		if (!item || (!isOwner && !hasCredits(item))) {
 			throw new NotFoundError("entity");
 		}
-		return item;
+		return { ...item, externalIds };
 	}
 
 	// The main entity gets every credit and link of the secondary one, its external ids, sort name, real name and portrait where

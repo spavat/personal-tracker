@@ -969,21 +969,23 @@
 		.picture {
 			max-width: 200px;
 		}
-		/* round portrait of a person (show artist, book author) */
+		/* round portrait of a person (show artist, book author); a 2:3 portrait framed on the face */
 		.artist-picture {
 			display: block;
 			width: 200px;
 			height: 200px;
 			object-fit: cover;
+			object-position: 50% 20%;
 			border-radius: 50%;
 		}
 	}
 
-	/* round portrait in a card, or its placeholder */
+	/* round portrait in a card, or its placeholder; a 2:3 portrait framed on the face */
 	.portrait-card {
 		width: 100px;
 		height: 100px;
 		object-fit: cover;
+		object-position: 50% 20%;
 		border-radius: 50%;
 		margin-right: 10px;
 		flex-shrink: 0;
@@ -1396,25 +1398,6 @@
 		}
 	}
 
-	/* PortraitField (modules/entities/components/PortraitField.tsx): the portrait's preview left of the drop zone that replaces it */
-	.portrait-input {
-		display: flex;
-		gap: 12px;
-		align-items: center;
-		margin-bottom: 8px;
-		.image-drop-zone {
-			flex: 1;
-			margin-bottom: 0;
-		}
-	}
-	.portrait-preview {
-		width: 120px;
-		aspect-ratio: 1;
-		object-fit: cover;
-		border-radius: 50%;
-		flex-shrink: 0;
-	}
-
 	/* ImageCropper (components/form/ImageCropper.tsx) */
 	.image-cropper {
 		display: flex;
@@ -1437,6 +1420,15 @@
 		}
 		.error {
 			color: var(--error-color, red);
+		}
+		/* the ratio picked among the choices */
+		.crop-aspects {
+			display: flex;
+			gap: 4px;
+			button.active {
+				border-color: var(--accent-color, #4a9eff);
+				background: color-mix(in srgb, var(--accent-color, #4a9eff) 18%, transparent);
+			}
 		}
 	}
 

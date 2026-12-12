@@ -100,7 +100,7 @@
 				opacity: 0.5;
 			}
 		}
-		/* a cover's preview left of the drop zone that replaces it (the portraits: PortraitField in App.css) */
+		/* a cover's preview left of the drop zone that replaces it */
 		.cover-input {
 			display: flex;
 			gap: 12px;

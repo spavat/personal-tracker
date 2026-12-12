@@ -3,17 +3,23 @@ import Cropper, { type Area } from "react-easy-crop";
 
 import { cropImage, uncroppedImage } from "./ImageCropper.utils";
 
+type AspectChoice = { label: string; value: number };
+
 export default function ImageCropper({
 	src,
-	aspect,
+	aspect: initialAspect,
+	aspectChoices,
 	onCancel,
 	onConfirm,
 }: {
 	src: string;
 	aspect: number;
+	// the ratios to switch between, the first one picked being `aspect`
+	aspectChoices?: AspectChoice[];
 	onCancel: () => void;
 	onConfirm: (file: File) => void;
 }) {
+	const [aspect, setAspect] = useState(initialAspect);
 	const [crop, setCrop] = useState({ x: 0, y: 0 });
 	const [zoom, setZoom] = useState(1);
 	const [area, setArea] = useState<Area | null>(null);
@@ -37,13 +43,28 @@ export default function ImageCropper({
 					crop={crop}
 					zoom={zoom}
 					aspect={aspect}
-					cropShape={round ? "round" : "rect"}
+					cropShape={round && aspect === 1 ? "round" : "rect"}
 					onCropChange={setCrop}
 					onZoomChange={setZoom}
 					onCropComplete={(_, pixels) => setArea(pixels)}
 				/>
 			</div>
 			<div className="crop-controls">
+				{aspectChoices && (
+					<span className="crop-aspects" role="group" aria-label="Format">
+						{aspectChoices.map((choice) => (
+							<button
+								key={choice.label}
+								type="button"
+								className={choice.value === aspect ? "active" : undefined}
+								aria-pressed={choice.value === aspect}
+								onClick={() => setAspect(choice.value)}
+							>
+								{choice.label}
+							</button>
+						))}
+					</span>
+				)}
 				<label>
 					Zoom{" "}
 					<input

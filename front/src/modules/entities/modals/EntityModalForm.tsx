@@ -1,3 +1,4 @@
+import type { ExternalIds } from "@personal-tracker/shared/common";
 import type { EntityKind, EntityWorkMedium } from "@personal-tracker/shared/entity";
 
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -10,7 +11,7 @@ import { KIND_LABELS } from "../../../components/entities/entity-kinds";
 import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
 import { entityDetailsQuery } from "../api";
-import PortraitField from "../components/PortraitField";
+import PortraitCandidates from "../components/PortraitCandidates";
 import { MEDIUM_LABELS } from "../constants";
 
 type EntityFormData = {
@@ -22,6 +23,8 @@ type EntityFormData = {
 	realName: string;
 	picture: string;
 	urls: { value: string }[];
+	// set by picking a candidate portrait
+	externalIds: ExternalIds;
 };
 
 export default function EntityModalForm({ entityId, returnTo }: { entityId: string; returnTo: string }) {
@@ -45,10 +48,13 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 			realName: entity.realName ?? "",
 			picture: entity.picture ?? "",
 			urls: entity.urls.map((value) => ({ value })),
+			externalIds: entity.externalIds,
 		},
 	});
 	const urls = useFieldArray({ control, name: "urls" });
+	const name = useWatch({ control, name: "name" });
 	const picture = useWatch({ control, name: "picture" });
+	const externalIds = useWatch({ control, name: "externalIds" });
 	const kind = useWatch({ control, name: "kind" });
 	const [isCropping, setIsCropping] = useState(false);
 
@@ -63,6 +69,7 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 					realName: data.realName.trim() || null,
 					picture: data.picture.trim() || null,
 					urls: data.urls.map(({ value }) => value.trim()).filter(Boolean),
+					externalIds: data.externalIds,
 				},
 				entity.id,
 			),
@@ -175,20 +182,14 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 						</div>
 						<div className="panel">
 							<h3>Portrait</h3>
-							<PortraitField
-								value={picture}
-								onChange={(value) => setValue("picture", value, { shouldDirty: true })}
+							{/* nothing searched until asked: the name as typed */}
+							<PortraitCandidates
+								name={name}
+								picture={picture}
+								onPictureChange={(value) => setValue("picture", value, { shouldDirty: true })}
+								externalIds={externalIds}
+								onExternalIdsChange={(value) => setValue("externalIds", value, { shouldDirty: true })}
 								onCroppingChange={setIsCropping}
-								urlInput={
-									<input
-										{...register("picture")}
-										type="text"
-										placeholder="ou https://…"
-										aria-label="URL de l'image"
-										autoComplete="off"
-										className="flex"
-									/>
-								}
 							/>
 						</div>
 					</div>

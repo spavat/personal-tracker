@@ -41,6 +41,8 @@ const ROUTES = {
 	"https://openlibrary.org/works/OL102749W/editions.json": ["openlibrary-editions.json", "application/json"],
 	// an unknown ISBN
 	"https://openlibrary.org/isbn/9799999999990.json": [null, HTML, 404],
+	// Deezer (an entity's portrait suggestions): whatever the name searched
+	"https://api.deezer.com/search/artist": ["deezer-search-artist.json", "application/json"],
 	// Images
 	"https://images.example.com/mocktube-profile.svg": ["profile.svg", SVG],
 	"https://images.example.com/mocktube-banner.svg": ["banner.svg", SVG],
@@ -55,6 +57,8 @@ const ROUTES = {
 		),
 	),
 	"https://images.example.com/book-cover.svg": ["profile.svg", SVG],
+	// the picture of the Deezer artist found
+	"https://cdn-images.dzcdn.net/images/artist/e2e0carroll/1000x1000-000000-80-0-0.jpg": ["profile.svg", SVG],
 };
 
 const realFetch = globalThis.fetch;

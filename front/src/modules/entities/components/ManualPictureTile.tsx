@@ -15,6 +15,12 @@ function readFile(file: File): Promise<string> {
 // the server gives a path (/images/entity/:id), a new portrait is a URL or a data URI
 const pictureSrc = (picture: string) => (picture.startsWith("/") ? `${API_BASE_URL}${picture}` : picture);
 
+// a portrait is square (a Deezer picture) or 2:3 (a photo)
+const PORTRAIT_ASPECTS = [
+	{ label: "1:1", value: 1 },
+	{ label: "2:3", value: 2 / 3 },
+];
+
 const imageOf = (files: FileList | undefined | null) =>
 	Array.from(files ?? []).find((file) => file.type.startsWith("image/"));
 
@@ -70,6 +76,7 @@ export default function ManualPictureTile({
 				<ImageCropper
 					src={cropSrc}
 					aspect={1}
+					aspectChoices={PORTRAIT_ASPECTS}
 					onCancel={() => changeCropSrc(null)}
 					onConfirm={async (file) => {
 						onChange(await readFile(file));

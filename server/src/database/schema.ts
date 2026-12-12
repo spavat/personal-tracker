@@ -416,6 +416,7 @@ export const coreExternalSource = core.enum("external_source", [
 	"openLibrary",
 	"deezer",
 	"wikidata",
+	"tmdbPerson",
 	"steam",
 	"gog",
 	"epic",

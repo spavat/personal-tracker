@@ -8,11 +8,13 @@ import {
 	EntityListQuerystringRequestSchema,
 	EntityListResponseSchema,
 	EntityParamsRequestSchema,
-	DeezerSuggestionsResponseSchema,
+	type PictureSource,
+	PictureSuggestionsParamsRequestSchema,
+	PictureSuggestionsQuerystringRequestSchema,
+	PictureSuggestionsResponseSchema,
 	type SaveEntityBody,
 	SaveEntityBodyRequestSchema,
 	SaveEntityResponseSchema,
-	WikidataSuggestionsResponseSchema,
 } from "@personal-tracker/shared/entity";
 
 import { EntitiesService } from "./entities.service.js";
@@ -38,17 +40,14 @@ export class EntitiesController {
 		return this.service.completion(list);
 	}
 
-	// pictures found for the entity's name: Deezer artists, Wikidata items with an image
-	@Get(":id/picture-suggestions/deezer")
-	@SerializeOptions({ schema: DeezerSuggestionsResponseSchema.element })
-	deezerSuggestions(@Param({ schema: EntityParamsRequestSchema }) { id }: { id: string }) {
-		return this.service.deezerSuggestions(id);
-	}
-
-	@Get(":id/picture-suggestions/wikidata")
-	@SerializeOptions({ schema: WikidataSuggestionsResponseSchema.element })
-	wikidataSuggestions(@Param({ schema: EntityParamsRequestSchema }) { id }: { id: string }) {
-		return this.service.wikidataSuggestions(id);
+	// by name, not by entity: a form searches the name as typed, before it is saved
+	@Get("picture-suggestions/:source")
+	@SerializeOptions({ schema: PictureSuggestionsResponseSchema.element })
+	pictureSuggestions(
+		@Param({ schema: PictureSuggestionsParamsRequestSchema }) { source }: { source: PictureSource },
+		@Query({ schema: PictureSuggestionsQuerystringRequestSchema }) { name }: { name: string },
+	) {
+		return this.service.pictureSuggestions(source, name);
 	}
 
 	// the portrait can be sent as a base64 data URI, within the 15mb JSON limit

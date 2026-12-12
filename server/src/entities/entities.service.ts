@@ -1,5 +1,11 @@
 import type { ExternalIds } from "@personal-tracker/shared/common";
-import type { EntityCompletionList, EntityKind, SaveEntityBody } from "@personal-tracker/shared/entity";
+import type {
+	EntityCompletionList,
+	EntityKind,
+	PictureSource,
+	PictureSuggestion,
+	SaveEntityBody,
+} from "@personal-tracker/shared/entity";
 
 import { Injectable, Logger } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
@@ -10,6 +16,7 @@ import { DeezerClient } from "./deezer.client.js";
 import { EntitiesRepository } from "./entities.repository.js";
 import { toEntityView } from "./entity.entity.js";
 import { PortraitStorage } from "./portrait.storage.js";
+import { TmdbClient } from "./tmdb.client.js";
 import { WikidataClient } from "./wikidata.client.js";
 
 @Injectable()
@@ -20,6 +27,7 @@ export class EntitiesService {
 		private readonly repo: EntitiesRepository,
 		private readonly portraits: PortraitStorage,
 		private readonly deezer: DeezerClient,
+		private readonly tmdb: TmdbClient,
 		private readonly wikidata: WikidataClient,
 	) {}
 
@@ -33,17 +41,17 @@ export class EntitiesService {
 		return (await this.repo.findForCompletion(list)).map(toEntityView);
 	}
 
-	// searched by the entity's name (502 when the source fails)
-	async deezerSuggestions(id: string) {
-		this.logger.log("deezer suggestions");
-		const entity = (await this.repo.findById(id)) ?? notFound();
-		return this.deezer.searchArtists(entity.name);
-	}
-
-	async wikidataSuggestions(id: string) {
-		this.logger.log("wikidata suggestions");
-		const entity = (await this.repo.findById(id)) ?? notFound();
-		return this.wikidata.searchItems(entity.name);
+	// 502 when the source fails
+	pictureSuggestions(source: PictureSource, name: string): Promise<PictureSuggestion[]> {
+		this.logger.log(`${source} picture suggestions`);
+		switch (source) {
+			case "deezer":
+				return this.deezer.searchArtists(name);
+			case "tmdbPerson":
+				return this.tmdb.searchPeople(name);
+			case "wikidata":
+				return this.wikidata.searchItems(name);
+		}
 	}
 
 	create(body: SaveEntityBody) {

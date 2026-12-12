@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { DeezerClient } from "./deezer.client.js";
 import type { EntitiesRepository } from "./entities.repository.js";
 import type { PortraitStorage } from "./portrait.storage.js";
+import type { TmdbClient } from "./tmdb.client.js";
 import type { WikidataClient } from "./wikidata.client.js";
 
 import { ConflictError, NotFoundError, UpstreamError } from "../common/errors.js";
@@ -34,14 +35,16 @@ function build(current?: { pictureKey: string | null; kind?: "person" | "organiz
 		deleteObject: vi.fn().mockResolvedValue(undefined),
 	};
 	const deezer = { searchArtists: vi.fn().mockResolvedValue([]) };
+	const tmdb = { searchPeople: vi.fn().mockResolvedValue([]) };
 	const wikidata = { searchItems: vi.fn().mockResolvedValue([]) };
 	const service = new EntitiesService(
 		repo as unknown as EntitiesRepository,
 		portraits as unknown as PortraitStorage,
 		deezer as unknown as DeezerClient,
+		tmdb as unknown as TmdbClient,
 		wikidata as unknown as WikidataClient,
 	);
-	return { repo, portraits, deezer, wikidata, service };
+	return { repo, portraits, deezer, tmdb, wikidata, service };
 }
 
 describe("EntitiesService.save", () => {
@@ -128,26 +131,34 @@ describe("EntitiesService external ids", () => {
 });
 
 describe("EntitiesService picture suggestions", () => {
-	const DANAKIL = { id: "58707", name: "Danakil", picture: "https://e/x.jpg", fans: 1, link: "https://d/58707" };
+	const DANAKIL = {
+		id: "58707",
+		name: "Danakil",
+		detail: "1 fans",
+		picture: "https://e/x.jpg",
+		thumbnail: "https://e/t.jpg",
+		link: "https://d/58707",
+	};
 
-	it("searches a source by the entity's name", async () => {
-		const { deezer, wikidata, service } = build({ pictureKey: null });
+	it("searches the source asked for the name given", async () => {
+		const { deezer, wikidata, service } = build();
 		deezer.searchArtists.mockResolvedValue([DANAKIL]);
-		expect(await service.deezerSuggestions(ID)).toEqual([DANAKIL]);
-		expect(deezer.searchArtists).toHaveBeenCalledWith("Lewis Carroll");
+		expect(await service.pictureSuggestions("deezer", "Danakil")).toEqual([DANAKIL]);
+		expect(deezer.searchArtists).toHaveBeenCalledWith("Danakil");
 		expect(wikidata.searchItems).not.toHaveBeenCalled();
 	});
 
+	it("searches the people on TMDB", async () => {
+		const { tmdb, service } = build();
+		await service.pictureSuggestions("tmdbPerson", "Isabelle Huppert");
+		expect(tmdb.searchPeople).toHaveBeenCalledWith("Isabelle Huppert");
+	});
+
 	it("passes on the source's failure (502)", async () => {
-		const { wikidata, service } = build({ pictureKey: null });
+		const { wikidata, service } = build();
 		wikidata.searchItems.mockRejectedValue(
 			new UpstreamError("upstream_unavailable", "down", { service: "wikidata" }),
 		);
-		await expect(service.wikidataSuggestions(ID)).rejects.toBeInstanceOf(UpstreamError);
-	});
-
-	it("404s on an unknown entity", async () => {
-		const { service } = build();
-		await expect(service.wikidataSuggestions(ID)).rejects.toBeInstanceOf(NotFoundError);
+		await expect(service.pictureSuggestions("wikidata", "Danakil")).rejects.toBeInstanceOf(UpstreamError);
 	});
 });

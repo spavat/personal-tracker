@@ -1,0 +1,12 @@
+{
+	"data": [
+		{
+			"id": 4242,
+			"name": "Lewis Carroll",
+			"link": "https://www.deezer.com/artist/4242",
+			"picture_xl": "https://cdn-images.dzcdn.net/images/artist/e2e0carroll/1000x1000-000000-80-0-0.jpg",
+			"nb_fan": 1234
+		}
+	],
+	"total": 1
+}

@@ -1,11 +1,12 @@
 import {
 	type EntityCompletionItem,
 	type EntityCompletionList,
+	type EntityDetails,
 	type EntityDirectoryItem,
 	type EntityMergeBody,
 	EntityMergeBodySchema,
-	type DeezerSuggestion,
-	type WikidataSuggestion,
+	type PictureSource,
+	type PictureSuggestion,
 } from "@personal-tracker/shared/entity";
 import { queryOptions } from "@tanstack/react-query";
 
@@ -29,7 +30,7 @@ export const entityDirectorySort: SortListConfig<EntityDirectoryItem> = {
 export const entityDetailsQuery = (id: string) =>
 	queryOptions({
 		queryKey: ["entities", "directory", id],
-		queryFn: () => fetchJson<EntityDirectoryItem>(`${API_BASE_URL}/entities/directory/${id}`),
+		queryFn: () => fetchJson<EntityDetails>(`${API_BASE_URL}/entities/directory/${id}`),
 	});
 
 // the entities named like the search, by name (the search modal)
@@ -56,19 +57,15 @@ export const entityCompletionQuery = (list: EntityCompletionList) =>
 		queryFn: () => fetchJson<EntityCompletionItem[]>(withQuery(`${API_BASE_URL}/entities/completion`, { list })),
 	});
 
-// the pictures found for an entity's name, searched once per visit; never retried on their own (Wikidata refuses
+// the pictures found for a name in a source, searched once per visit; never retried on their own (Wikidata refuses
 // frequent calls: retried by hand)
-export const deezerSuggestionsQuery = (id: string) =>
+export const pictureSuggestionsQuery = (source: PictureSource, name: string) =>
 	queryOptions({
-		queryKey: ["entities", "picture-suggestions", id, "deezer"],
-		queryFn: () => fetchJson<DeezerSuggestion[]>(`${API_BASE_URL}/entities/${id}/picture-suggestions/deezer`),
-		staleTime: Infinity,
-		retry: false,
-	});
-export const wikidataSuggestionsQuery = (id: string) =>
-	queryOptions({
-		queryKey: ["entities", "picture-suggestions", id, "wikidata"],
-		queryFn: () => fetchJson<WikidataSuggestion[]>(`${API_BASE_URL}/entities/${id}/picture-suggestions/wikidata`),
+		queryKey: ["entities", "picture-suggestions", source, name],
+		queryFn: () =>
+			fetchJson<PictureSuggestion[]>(
+				withQuery(`${API_BASE_URL}/entities/picture-suggestions/${source}`, { name }),
+			),
 		staleTime: Infinity,
 		retry: false,
 	});

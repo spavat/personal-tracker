@@ -33,6 +33,7 @@ const TEST_ENV = {
 	GOPODDER_PASSWORD: "",
 	STEAM_API_KEY: "",
 	STEAM_ID: "",
+	TMDB_ACCESS_TOKEN: "",
 	GOG_USERNAME: "",
 	// no ScheduleModule in the test app either: the @Cron() methods never fire
 	GAME_SYNC_SCHEDULER: "off",

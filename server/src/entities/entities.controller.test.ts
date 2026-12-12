@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { coreEntity, coreEntityPerson, coreEntityWork, coreNode } from "../database/schema.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
@@ -54,6 +54,54 @@ describe("entities routes", () => {
 
 	it("GET /completion rejects an unknown list", async () => {
 		expect((await ctx.app.inject({ method: "GET", url: "/entities/completion?list=all" })).statusCode).toBe(400);
+	});
+
+	it("GET /picture-suggestions/:source searches the source for the name", async () => {
+		const fetch = vi.fn().mockResolvedValue(
+			new Response(
+				JSON.stringify({
+					data: [
+						{
+							id: 1,
+							name: "Danakil",
+							link: "https://www.deezer.com/artist/1",
+							picture_xl: "https://cdn-images.dzcdn.net/images/artist/abc/1000x1000-000000-80-0-0.jpg",
+							nb_fan: 1200,
+						},
+					],
+				}),
+			),
+		);
+		vi.stubGlobal("fetch", fetch);
+		try {
+			const res = await ctx.app.inject({
+				method: "GET",
+				url: "/entities/picture-suggestions/deezer?name=Danakil",
+			});
+			expect(res.statusCode).toBe(200);
+			expect(res.json()).toEqual([
+				{
+					id: "1",
+					name: "Danakil",
+					detail: expect.stringContaining("fans"),
+					picture: "https://cdn-images.dzcdn.net/images/artist/abc/1000x1000-000000-80-0-0.jpg",
+					thumbnail: "https://cdn-images.dzcdn.net/images/artist/abc/250x250-000000-80-0-0.jpg",
+					link: "https://www.deezer.com/artist/1",
+				},
+			]);
+			expect(String(fetch.mock.calls[0]?.[0])).toContain("q=Danakil");
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it("GET /picture-suggestions/:source rejects an unknown source and an empty name", async () => {
+		for (const url of [
+			"/entities/picture-suggestions/spotify?name=Danakil",
+			"/entities/picture-suggestions/deezer?name=%20",
+		]) {
+			expect((await ctx.app.inject({ method: "GET", url })).statusCode).toBe(400);
+		}
 	});
 
 	it("GET / rejects an unknown kind", async () => {
