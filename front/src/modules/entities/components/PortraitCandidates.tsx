@@ -5,17 +5,12 @@ import { useQueries } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { pictureSuggestionsQuery } from "../api";
+import { EXTERNAL_SOURCES } from "../constants";
 import ManualPictureTile from "./ManualPictureTile";
 
 type Candidate = PictureSuggestion & { source: PictureSource };
 
 const SOURCES = PictureSourceSchema.options;
-const SOURCE_LABELS: Record<PictureSource, string> = { deezer: "Deezer", tmdbPerson: "TMDB", wikidata: "Wikidata" };
-const SOURCE_ICONS: Record<PictureSource, string> = {
-	deezer: "fa-brands fa-deezer",
-	tmdbPerson: "fa-solid fa-film",
-	wikidata: "fa-solid fa-book-atlas",
-};
 
 type PortraitCandidatesProps = {
 	// the name searched
@@ -86,7 +81,7 @@ export default function PortraitCandidates({
 					const current = searched[source] === wanted;
 					const label = (
 						<>
-							<i className={SOURCE_ICONS[source]}></i> {SOURCE_LABELS[source]}
+							<i className={EXTERNAL_SOURCES[source].icon}></i> {EXTERNAL_SOURCES[source].label}
 						</>
 					);
 					if (current && result.isFetching) {
@@ -119,7 +114,7 @@ export default function PortraitCandidates({
 							type="button"
 							disabled={!wanted}
 							onClick={() => setSearched((all) => ({ ...all, [source]: wanted }))}
-							title={`Chercher « ${wanted} » sur ${SOURCE_LABELS[source]}`}
+							title={`Chercher « ${wanted} » sur ${EXTERNAL_SOURCES[source].label}`}
 						>
 							{label}
 						</button>
@@ -136,7 +131,7 @@ export default function PortraitCandidates({
 				>
 					<img src={candidate.thumbnail} alt={candidate.name} loading="lazy" />
 					<span className="candidate-name">
-						<i className={SOURCE_ICONS[candidate.source]}></i> {candidate.name}
+						<i className={EXTERNAL_SOURCES[candidate.source].icon}></i> {candidate.name}
 					</span>
 					{candidate.detail && <span className="smalltext">{candidate.detail}</span>}
 					<a

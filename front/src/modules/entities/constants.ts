@@ -1,3 +1,4 @@
+import type { ExternalIds } from "@personal-tracker/shared/common";
 import type { EntityWorkMedium } from "@personal-tracker/shared/entity";
 
 export const MODULE_NAME = "Répertoire";
@@ -13,3 +14,20 @@ export const MEDIUM_LABELS: Record<EntityWorkMedium, string> = {
 
 // whether the entity page groups its performances by spectacle (the key of the former show artist page)
 export const GROUP_BY_SPECTACLE_KEY = "show_artist_details_groupBySpectacle";
+
+// an entity's ids on outside sites, with their page on that site
+export const EXTERNAL_SOURCES: Record<keyof ExternalIds, { label: string; icon: string; url: (id: string) => string }> =
+	{
+		deezer: { label: "Deezer", icon: "fa-brands fa-deezer", url: (id) => `https://www.deezer.com/fr/artist/${id}` },
+		tmdbPerson: { label: "TMDB", icon: "fa-solid fa-film", url: (id) => `https://www.themoviedb.org/person/${id}` },
+		wikidata: {
+			label: "Wikidata",
+			icon: "fa-solid fa-book-atlas",
+			url: (id) => `https://www.wikidata.org/wiki/${id}`,
+		},
+		openLibrary: {
+			label: "Open Library",
+			icon: "fa-solid fa-book",
+			url: (id) => `https://openlibrary.org/authors/${id}`,
+		},
+	};

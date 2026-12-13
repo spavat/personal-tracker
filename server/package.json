@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"start": "node dist/main.js",
-		"dev": "tsc -p tsconfig.build.json && concurrently -k -n tsc,nest \"tsc -p tsconfig.build.json -w --preserveWatchOutput\" \"node --watch --enable-source-maps dist/main.js\"",
+		"dev": "tsc -p tsconfig.build.json --checkers 1 && concurrently -k -n tsc,nest \"tsc -p tsconfig.build.json -w --preserveWatchOutput --checkers 1\" \"node --watch --enable-source-maps dist/main.js\"",
 		"test": "vitest run",
 		"migrate": "node --env-file-if-exists=.env dist/migrate.js",
 		"create-owner": "node --env-file-if-exists=.env dist/scripts/create-owner.js",

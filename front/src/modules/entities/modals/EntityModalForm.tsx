@@ -12,7 +12,20 @@ import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
 import { entityDetailsQuery } from "../api";
 import PortraitCandidates from "../components/PortraitCandidates";
-import { MEDIUM_LABELS } from "../constants";
+import { EXTERNAL_SOURCES, MEDIUM_LABELS } from "../constants";
+
+type ExternalSource = keyof ExternalIds;
+type ExternalIdRow = { source: ExternalSource; value: string };
+
+const SOURCES = Object.keys(EXTERNAL_SOURCES) as ExternalSource[];
+
+// the rows kept in their order, a source the picker added at the end
+function toRows(externalIds: ExternalIds, rows: ExternalIdRow[]): ExternalIdRow[] {
+	const order = [...rows.map(({ source }) => source), ...SOURCES];
+	return [...new Set(order)]
+		.filter((source) => externalIds[source] !== undefined)
+		.map((source) => ({ source, value: externalIds[source] ?? "" }));
+}
 
 type EntityFormData = {
 	kind: EntityKind;
@@ -23,8 +36,8 @@ type EntityFormData = {
 	realName: string;
 	picture: string;
 	urls: { value: string }[];
-	// set by picking a candidate portrait
-	externalIds: ExternalIds;
+	// typed, or set by picking a candidate portrait
+	externalIds: ExternalIdRow[];
 };
 
 export default function EntityModalForm({ entityId, returnTo }: { entityId: string; returnTo: string }) {
@@ -48,13 +61,16 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 			realName: entity.realName ?? "",
 			picture: entity.picture ?? "",
 			urls: entity.urls.map((value) => ({ value })),
-			externalIds: entity.externalIds,
+			externalIds: toRows(entity.externalIds, []),
 		},
 	});
 	const urls = useFieldArray({ control, name: "urls" });
 	const name = useWatch({ control, name: "name" });
 	const picture = useWatch({ control, name: "picture" });
-	const externalIds = useWatch({ control, name: "externalIds" });
+	const externalIdRows = useFieldArray({ control, name: "externalIds" });
+	const externalIdValues = useWatch({ control, name: "externalIds" });
+	const externalIds: ExternalIds = Object.fromEntries(externalIdValues.map(({ source, value }) => [source, value]));
+	const freeSources = SOURCES.filter((source) => !externalIdValues.some((row) => row.source === source));
 	const kind = useWatch({ control, name: "kind" });
 	const [isCropping, setIsCropping] = useState(false);
 
@@ -69,7 +85,11 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 					realName: data.realName.trim() || null,
 					picture: data.picture.trim() || null,
 					urls: data.urls.map(({ value }) => value.trim()).filter(Boolean),
-					externalIds: data.externalIds,
+					externalIds: Object.fromEntries(
+						data.externalIds
+							.map(({ source, value }) => [source, value.trim()])
+							.filter(([, value]) => value),
+					),
 				},
 				entity.id,
 			),
@@ -181,6 +201,50 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 							</button>
 						</div>
 						<div className="panel">
+							<h3>Identifiants externes</h3>
+							{externalIdRows.fields.map((field, index) => (
+								<div key={field.id} className="full-fields-row">
+									<select {...register(`externalIds.${index}.source`)} aria-label="Source">
+										{SOURCES.map((source) => (
+											<option
+												key={source}
+												value={source}
+												// one id per source
+												disabled={
+													source !== externalIdValues[index]?.source &&
+													externalIdValues.some((row) => row.source === source)
+												}
+											>
+												{EXTERNAL_SOURCES[source].label}
+											</option>
+										))}
+									</select>
+									<input
+										{...register(`externalIds.${index}.value`)}
+										type="text"
+										aria-label="Identifiant"
+										autoComplete="off"
+										className="flex"
+									/>
+									<button
+										type="button"
+										onClick={() => externalIdRows.remove(index)}
+										title="Supprimer"
+									>
+										<i className="fa-regular fa-trash-can"></i>
+									</button>
+								</div>
+							))}
+							{freeSources.length > 0 && (
+								<button
+									type="button"
+									onClick={() => externalIdRows.append({ source: freeSources[0], value: "" })}
+								>
+									<i className="fa-regular fa-plus"></i> Ajouter un identifiant
+								</button>
+							)}
+						</div>
+						<div className="panel">
 							<h3>Portrait</h3>
 							{/* nothing searched until asked: the name as typed */}
 							<PortraitCandidates
@@ -188,7 +252,9 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 								picture={picture}
 								onPictureChange={(value) => setValue("picture", value, { shouldDirty: true })}
 								externalIds={externalIds}
-								onExternalIdsChange={(value) => setValue("externalIds", value, { shouldDirty: true })}
+								onExternalIdsChange={(value) =>
+									setValue("externalIds", toRows(value, externalIdValues), { shouldDirty: true })
+								}
 								onCroppingChange={setIsCropping}
 							/>
 						</div>

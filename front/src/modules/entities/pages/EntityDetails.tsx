@@ -1,3 +1,5 @@
+import type { ExternalIds } from "@personal-tracker/shared/common";
+
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -8,7 +10,7 @@ import NodeLinksView from "../../../components/links/NodeLinksView";
 import { useIsOwner } from "../../../hooks/use-is-owner";
 import { entityDetailsQuery } from "../api";
 import EntityPortrait from "../components/EntityPortrait";
-import { MEDIUM_LABELS, MODULE_NAME } from "../constants";
+import { EXTERNAL_SOURCES, MEDIUM_LABELS, MODULE_NAME } from "../constants";
 import BooksSection from "../sections/BooksSection";
 import BroadcastSection from "../sections/BroadcastSection";
 import ComicSection from "../sections/ComicSection";
@@ -22,6 +24,7 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 	const location = useLocation();
 	const isOwner = useIsOwner();
 	const { data: entity } = useSuspenseQuery(entityDetailsQuery(entityId));
+	const externalIds = Object.entries(entity.externalIds) as [keyof ExternalIds, string][];
 
 	return (
 		<>
@@ -73,6 +76,22 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 						</div>
 					))}
 				</div>
+				{externalIds.length > 0 && (
+					<div className="external-ids">
+						{externalIds.map(([source, id]) => (
+							<a
+								key={source}
+								href={EXTERNAL_SOURCES[source].url(id)}
+								target="_blank"
+								rel="noreferrer"
+								className="site-link"
+							>
+								<i className={EXTERNAL_SOURCES[source].icon}></i>
+								{EXTERNAL_SOURCES[source].label}
+							</a>
+						))}
+					</div>
+				)}
 			</div>
 
 			{entity.show.spectacles > 0 && <ShowSection entityId={entityId} />}

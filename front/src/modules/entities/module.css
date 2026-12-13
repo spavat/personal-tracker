@@ -9,7 +9,14 @@
 			margin-top: 2rem;
 		}
 
-		/* the entity's pages elsewhere, under its subtitle */
+		.presentation-with-picture .external-ids {
+			margin-left: auto;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 0.25rem;
+		}
+
 		.entity-urls {
 			display: flex;
 			flex-wrap: wrap;

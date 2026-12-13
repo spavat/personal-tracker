@@ -536,6 +536,7 @@ test.describe("Entities - links and portrait", () => {
 		await dialog.getByRole("button", { name: "Deezer", exact: true }).click();
 		await expect(dialog.getByRole("button", { name: "Deezer (1)" })).toBeDisabled();
 		await dialog.getByRole("button", { name: /k fans/ }).click();
+		await expect(dialog.getByLabel("Identifiant")).toHaveValue("4242");
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();
 		await expect(dialog).not.toBeVisible();
 
@@ -546,6 +547,27 @@ test.describe("Entities - links and portrait", () => {
 				 WHERE e.name = 'Lewis Carroll'`,
 			),
 		).toEqual([{ source: "deezer", external_id: "4242" }]);
+	});
+
+	test("type an external id: linked from the entity page", async ({ page }) => {
+		await openCarroll(page);
+		const dialog = await openEditModal(page);
+		await dialog.getByRole("button", { name: "Ajouter un identifiant" }).click();
+		await dialog.getByLabel("Source").selectOption("wikidata");
+		await dialog.getByLabel("Identifiant").fill("Q38082");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+		await expect(dialog).not.toBeVisible();
+
+		await expect(page.getByRole("link", { name: "Wikidata" })).toHaveAttribute(
+			"href",
+			"https://www.wikidata.org/wiki/Q38082",
+		);
+		expect(
+			await queryDb(
+				`SELECT x.source, x.external_id FROM core.external_id x JOIN core.entity e ON e.id = x.node_id
+				 WHERE e.name = 'Lewis Carroll'`,
+			),
+		).toEqual([{ source: "wikidata", external_id: "Q38082" }]);
 	});
 
 	test("crop a portrait from a file", async ({ page }) => {
