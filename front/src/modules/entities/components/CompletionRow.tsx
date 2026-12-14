@@ -47,6 +47,7 @@ export default function CompletionRow({
 	// the portrait saved: the server's URL (unchanged), an image URL or a data URI (new), empty (none)
 	const [picture, setPicture] = useState(entity.picture ?? "");
 	const [externalIds, setExternalIds] = useState<ExternalIds>(entity.externalIds);
+	const [noPicture, setNoPicture] = useState(entity.noPicture);
 	const [isCropping, setIsCropping] = useState(false);
 
 	const saveMutation = useMutation({
@@ -59,6 +60,7 @@ export default function CompletionRow({
 					sortName: entity.sortName,
 					realName: entity.realName,
 					picture: picture.trim() || null,
+					noPicture,
 					urls: entity.urls,
 					externalIds,
 				},
@@ -68,7 +70,9 @@ export default function CompletionRow({
 			// without refetching the list: the entity leaves it once complete, otherwise it is updated (an unknown kind
 			// with a portrait now waits behind "Avec portrait")
 			const stillListed =
-				list === "unknown" ? saved.kind === "unknown" : saved.kind !== "unknown" && !saved.picture;
+				list === "unknown"
+					? saved.kind === "unknown"
+					: saved.kind !== "unknown" && !saved.picture && !saved.noPicture;
 			queryClient.setQueryData(entityCompletionQuery(list).queryKey, (current) =>
 				stillListed
 					? current?.map((item) => (item.id === entity.id ? { ...saved, externalIds } : item))
@@ -85,6 +89,7 @@ export default function CompletionRow({
 		kind === entity.kind &&
 		medium === (entity.medium ?? "") &&
 		picture === (entity.picture ?? "") &&
+		noPicture === entity.noPicture &&
 		JSON.stringify(externalIds) === JSON.stringify(entity.externalIds);
 
 	return (
@@ -133,6 +138,8 @@ export default function CompletionRow({
 				onPictureChange={setPicture}
 				externalIds={externalIds}
 				onExternalIdsChange={setExternalIds}
+				noPicture={noPicture}
+				onNoPictureChange={setNoPicture}
 				initialSources={["deezer"]}
 				onCroppingChange={setIsCropping}
 			/>

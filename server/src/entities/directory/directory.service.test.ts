@@ -19,6 +19,7 @@ const KEEP: EntityFields = {
 	sortName: null,
 	realName: null,
 	pictureKey: "keep.avif",
+	noPicture: false,
 	urls: [],
 	medium: null,
 };
@@ -29,6 +30,7 @@ const REMOVE = {
 	sortName: "Zola, E.",
 	realName: null,
 	pictureKey: "remove.avif",
+	noPicture: false,
 	urls: [],
 	medium: null,
 };

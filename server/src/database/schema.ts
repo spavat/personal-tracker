@@ -481,6 +481,8 @@ export const coreEntity = core.table(
 		sortName: text(),
 		realName: text(),
 		pictureKey: text(),
+		// no portrait to be found: left out of the entities to complete
+		noPicture: boolean().default(false).notNull(),
 		urls: text().array().default([]).notNull(),
 	},
 	// (id, kind) is the target of the subtype FKs: a subtype row can only belong to an entity of its kind

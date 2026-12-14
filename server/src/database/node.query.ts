@@ -56,6 +56,7 @@ export async function createEntity(
 		sortName = null,
 		realName = null,
 		pictureKey = null,
+		noPicture = false,
 		urls = [],
 		medium = null,
 		id,
@@ -65,6 +66,7 @@ export async function createEntity(
 		sortName?: string | null;
 		realName?: string | null;
 		pictureKey?: string | null;
+		noPicture?: boolean;
 		urls?: string[];
 		// a work's medium, ignored for another kind
 		medium?: EntityWorkMedium;
@@ -74,7 +76,7 @@ export async function createEntity(
 	const entityId = await createNode(tx, { type: "entity", label: name, id });
 	const [entity] = await tx
 		.insert(coreEntity)
-		.values({ id: entityId, kind, name, sortName, realName, pictureKey, urls })
+		.values({ id: entityId, kind, name, sortName, realName, pictureKey, noPicture, urls })
 		.returning({
 			id: coreEntity.id,
 			kind: coreEntity.kind,
@@ -82,6 +84,7 @@ export async function createEntity(
 			sortName: coreEntity.sortName,
 			realName: coreEntity.realName,
 			pictureKey: coreEntity.pictureKey,
+			noPicture: coreEntity.noPicture,
 			urls: coreEntity.urls,
 		});
 	await insertEntitySubtype(tx, entityId, kind, medium);

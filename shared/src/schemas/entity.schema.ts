@@ -18,6 +18,8 @@ export const EntitySchema = z.object({
 	sortName: z.string().trim().nonempty().nullable(),
 	realName: z.string().trim().nonempty().nullable(),
 	picture: z.string().nullable(),
+	// no portrait to be found: left out of the entities to complete; false once it has one
+	noPicture: z.boolean(),
 	urls: z.array(z.url()),
 	medium: EntityWorkMediumSchema.nullable(),
 });
@@ -37,13 +39,14 @@ export const EntityListResponseSchema = z.array(EntitySchema);
 // Creates the entity when no id is given. Another kind on update moves the entity to it (its credits are kept, the
 // fields of its former kind are lost).
 // `picture`: the URL given by the server or left out = unchanged, another URL or a data URI = new portrait,
-// null = no portrait. `medium` is ignored on another kind than `work`. `externalIds` (its Deezer artist, its
+// null = no portrait. `noPicture`: left out = unchanged, ignored with a portrait. `medium` is ignored on another kind than `work`. `externalIds` (its Deezer artist, its
 // Wikidata item): left out = unchanged, given = replaces them all.
 export const SaveEntityBodyRequestSchema = EntitySchema.omit({ id: true }).extend({
 	sortName: EntitySchema.shape.sortName.default(null),
 	medium: EntitySchema.shape.medium.default(null),
 	realName: EntitySchema.shape.realName.default(null),
 	picture: EntitySchema.shape.picture.optional(),
+	noPicture: EntitySchema.shape.noPicture.optional(),
 	urls: EntitySchema.shape.urls.default([]),
 	externalIds: ExternalIdsSchema.optional(),
 });

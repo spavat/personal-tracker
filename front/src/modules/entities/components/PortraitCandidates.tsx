@@ -20,6 +20,9 @@ type PortraitCandidatesProps = {
 	onPictureChange: (picture: string) => void;
 	externalIds: ExternalIds;
 	onExternalIdsChange: (externalIds: ExternalIds) => void;
+	// no portrait to be found: offered while there is no portrait
+	noPicture: boolean;
+	onNoPictureChange: (noPicture: boolean) => void;
 	// searched on load; the others when their button is clicked
 	initialSources?: PictureSource[];
 	// true while an image is being cropped: the form waits for it
@@ -36,6 +39,8 @@ export default function PortraitCandidates({
 	onPictureChange,
 	externalIds,
 	onExternalIdsChange,
+	noPicture,
+	onNoPictureChange,
 	initialSources = [],
 	onCroppingChange,
 }: PortraitCandidatesProps) {
@@ -120,6 +125,16 @@ export default function PortraitCandidates({
 						</button>
 					);
 				})}
+				{!picture && (
+					<label className="form-field checkbox">
+						<input
+							type="checkbox"
+							checked={noPicture}
+							onChange={(e) => onNoPictureChange(e.target.checked)}
+						/>
+						Pas d'image connue
+					</label>
+				)}
 			</div>
 			{candidates.map((candidate) => (
 				<button

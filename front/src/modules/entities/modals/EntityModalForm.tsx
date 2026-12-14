@@ -35,6 +35,8 @@ type EntityFormData = {
 	sortName: string;
 	realName: string;
 	picture: string;
+	// no portrait to be found
+	noPicture: boolean;
 	urls: { value: string }[];
 	// typed, or set by picking a candidate portrait
 	externalIds: ExternalIdRow[];
@@ -60,6 +62,7 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 			sortName: entity.sortName ?? "",
 			realName: entity.realName ?? "",
 			picture: entity.picture ?? "",
+			noPicture: entity.noPicture,
 			urls: entity.urls.map((value) => ({ value })),
 			externalIds: toRows(entity.externalIds, []),
 		},
@@ -67,6 +70,7 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 	const urls = useFieldArray({ control, name: "urls" });
 	const name = useWatch({ control, name: "name" });
 	const picture = useWatch({ control, name: "picture" });
+	const noPicture = useWatch({ control, name: "noPicture" });
 	const externalIdRows = useFieldArray({ control, name: "externalIds" });
 	const externalIdValues = useWatch({ control, name: "externalIds" });
 	const externalIds: ExternalIds = Object.fromEntries(externalIdValues.map(({ source, value }) => [source, value]));
@@ -84,6 +88,7 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 					sortName: data.sortName.trim() || null,
 					realName: data.realName.trim() || null,
 					picture: data.picture.trim() || null,
+					noPicture: data.noPicture,
 					urls: data.urls.map(({ value }) => value.trim()).filter(Boolean),
 					externalIds: Object.fromEntries(
 						data.externalIds
@@ -255,6 +260,8 @@ export default function EntityModalForm({ entityId, returnTo }: { entityId: stri
 								onExternalIdsChange={(value) =>
 									setValue("externalIds", toRows(value, externalIdValues), { shouldDirty: true })
 								}
+								noPicture={noPicture}
+								onNoPictureChange={(value) => setValue("noPicture", value, { shouldDirty: true })}
 								onCroppingChange={setIsCropping}
 							/>
 						</div>

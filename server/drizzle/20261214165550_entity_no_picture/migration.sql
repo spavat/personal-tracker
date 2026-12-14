@@ -1,0 +1,1 @@
+ALTER TABLE "core"."entity" ADD COLUMN "no_picture" boolean DEFAULT false NOT NULL;

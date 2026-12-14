@@ -11,6 +11,7 @@ const entity = (id: string, name: string) => ({
 	sortName: null,
 	realName: null,
 	pictureKey: null,
+	noPicture: false,
 	urls: [],
 	medium: null,
 });

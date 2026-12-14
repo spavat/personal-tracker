@@ -22,7 +22,7 @@ const CARROLL = {
 	medium: null,
 };
 
-function build(current?: { pictureKey: string | null; kind?: "person" | "organization" }) {
+function build(current?: { pictureKey: string | null; noPicture?: boolean; kind?: "person" | "organization" }) {
 	const stored = current && { id: ID, ...CARROLL, ...current };
 	const repo = {
 		findById: vi.fn().mockResolvedValue(stored),
@@ -54,7 +54,12 @@ describe("EntitiesService.save", () => {
 	it("creates an entity without portrait (the pickers)", async () => {
 		const { repo, portraits, service } = build();
 		const entity = await service.create(CARROLL);
-		expect(repo.create).toHaveBeenCalledWith({ ...CARROLL, id: expect.any(String), pictureKey: null });
+		expect(repo.create).toHaveBeenCalledWith({
+			...CARROLL,
+			id: expect.any(String),
+			pictureKey: null,
+			noPicture: false,
+		});
 		expect(portraits.upload).not.toHaveBeenCalled();
 		expect(entity).toMatchObject({ ...CARROLL, picture: null });
 	});
@@ -83,6 +88,22 @@ describe("EntitiesService.save", () => {
 		await service.update(ID, { ...CARROLL, picture: null });
 		expect(repo.update).toHaveBeenCalledWith(expect.objectContaining({ pictureKey: null }));
 		expect(portraits.deleteObject).toHaveBeenCalledWith(OLD_KEY);
+	});
+
+	it("marks an entity without portrait to be found, and keeps the mark when left out", async () => {
+		const { repo, service } = build({ pictureKey: null });
+		await service.update(ID, { ...CARROLL, noPicture: true });
+		expect(repo.update).toHaveBeenCalledWith(expect.objectContaining({ noPicture: true }));
+
+		const marked = build({ pictureKey: null, noPicture: true });
+		await marked.service.update(ID, CARROLL);
+		expect(marked.repo.update).toHaveBeenCalledWith(expect.objectContaining({ noPicture: true }));
+	});
+
+	it("drops the mark once the entity has a portrait", async () => {
+		const { repo, service } = build({ pictureKey: null, noPicture: true });
+		await service.update(ID, { ...CARROLL, picture: "https://example.com/carroll.jpg", noPicture: true });
+		expect(repo.update).toHaveBeenCalledWith(expect.objectContaining({ pictureKey: NEW_KEY, noPicture: false }));
 	});
 
 	it("404s on an unknown entity, before uploading anything", async () => {

@@ -14,6 +14,7 @@ const CARROLL = {
 	name: "Lewis Carroll",
 	sortName: "Carroll, Lewis",
 	realName: "Charles Lutwidge Dodgson",
+	noPicture: false,
 	urls: ["https://fr.wikipedia.org/wiki/Lewis_Carroll"],
 	medium: null,
 };

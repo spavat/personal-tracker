@@ -86,7 +86,8 @@ export class EntitiesService {
 			pictureKey = await this.portraits.upload(entityId, picture);
 		}
 
-		const fields = { ...entity, id: entityId, pictureKey };
+		const noPicture = !pictureKey && (entity.noPicture ?? current?.noPicture ?? false);
+		const fields = { ...entity, id: entityId, pictureKey, noPicture };
 		let saved: Awaited<ReturnType<EntitiesRepository["update"]>>;
 		try {
 			saved = current ? await this.repo.update(fields) : await this.repo.create(fields);

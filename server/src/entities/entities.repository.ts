@@ -28,6 +28,7 @@ const ENTITY_ROW_COLUMNS = {
 	sortName: coreEntity.sortName,
 	realName: coreEntity.realName,
 	pictureKey: coreEntity.pictureKey,
+	noPicture: coreEntity.noPicture,
 	urls: coreEntity.urls,
 };
 // with a work's medium: the reads left join core_entity_work
@@ -40,6 +41,7 @@ export type EntityFields = {
 	sortName: string | null;
 	realName: string | null;
 	pictureKey: string | null;
+	noPicture: boolean;
 	urls: string[];
 	// a work's medium, null for another kind
 	medium: EntityWorkMedium;
@@ -81,7 +83,11 @@ export class EntitiesRepository {
 			.where(
 				list === "unknown"
 					? eq(coreEntity.kind, "unknown")
-					: and(ne(coreEntity.kind, "unknown"), isNull(coreEntity.pictureKey)),
+					: and(
+							ne(coreEntity.kind, "unknown"),
+							isNull(coreEntity.pictureKey),
+							eq(coreEntity.noPicture, false),
+						),
 			)
 			.orderBy(asc(sql`coalesce(${coreEntity.sortName}, ${coreEntity.name})`));
 		return rows.map((row) => ({ ...row, externalIds: toExternalIds(row.externalIds) }));
@@ -142,7 +148,7 @@ export class EntitiesRepository {
 	}
 
 	// A merge, once the credits are moved: `keep` gets the links of `remove` (see moveNodeLinks), its external ids for
-	// the sources it lacks, its sort name, real name and portrait when it has none, and the URLs it lacks; `remove` is
+	// the sources it lacks, its sort name, real name and portrait when it has none (no portrait to be found when either had none to be found), and the URLs it lacks; `remove` is
 	// deleted (its node, cascading)
 	async absorb(tx: Tx, keep: EntityFields, remove: EntityFields) {
 		await moveNodeLinks(tx, remove.id, keep.id);
@@ -167,6 +173,7 @@ export class EntitiesRepository {
 				sortName: keep.sortName ?? remove.sortName,
 				realName: keep.realName ?? remove.realName,
 				pictureKey: keep.pictureKey ?? remove.pictureKey,
+				noPicture: !keep.pictureKey && !remove.pictureKey && (keep.noPicture || remove.noPicture),
 				urls: [...new Set([...keep.urls, ...remove.urls])],
 			})
 			.where(eq(coreEntity.id, keep.id));
@@ -184,7 +191,7 @@ export class EntitiesRepository {
 	}
 
 	// undefined when no entity has this id. Another kind moves the entity to it (see changeEntityKind).
-	update({ id, kind, name, sortName, realName, pictureKey, urls, medium, externalIds }: EntityFields) {
+	update({ id, kind, name, sortName, realName, pictureKey, noPicture, urls, medium, externalIds }: EntityFields) {
 		return this.db.transaction(async (tx) => {
 			const [current] = await tx.select({ kind: coreEntity.kind }).from(coreEntity).where(eq(coreEntity.id, id));
 			if (!current) {
@@ -198,7 +205,7 @@ export class EntitiesRepository {
 			}
 			const [entity] = await tx
 				.update(coreEntity)
-				.set({ name, sortName, realName, pictureKey, urls })
+				.set({ name, sortName, realName, pictureKey, noPicture, urls })
 				.where(eq(coreEntity.id, id))
 				.returning(ENTITY_ROW_COLUMNS);
 			if (!entity) {
