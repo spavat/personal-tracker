@@ -2,12 +2,12 @@ import type { EntityKind } from "@personal-tracker/shared/entity";
 import type { SaveAlbumBody, SaveListeningBody } from "@personal-tracker/shared/music";
 
 import { Inject, Injectable } from "@nestjs/common";
-import { and, desc, eq, exists, inArray, max, or, sql } from "drizzle-orm";
+import { and, desc, eq, exists, inArray, max, not, or, sql } from "drizzle-orm";
 
 import { contains } from "../database/contains.query.js";
 import { DRIZZLE } from "../database/database.tokens.js";
 import { Drizzle } from "../database/drizzle.js";
-import { createNode, moveNodeLinks, renameNode, type Tx } from "../database/node.query.js";
+import { createNode, hasLinks, moveNodeLinks, renameNode, type Tx } from "../database/node.query.js";
 import { coreEntity, coreNode, musicAlbum, musicAlbumArtist, musicGenre, musicListening } from "../database/schema.js";
 import { portraitUrl } from "../entities/entity.entity.js";
 import { findDuplicateAlbums } from "./music.entity.js";
@@ -329,7 +329,7 @@ async function listeningColumns(tx: Tx, albumId: string, { date, duration, conte
 	return { date, contextTags, duration: duration === album?.duration ? null : duration };
 }
 
-// An album without listening is deleted (its node, cascading to its credits)
+// An album without listening is deleted (its node, cascading to its credits), unless it has a link
 async function deleteIfEmpty(tx: Tx, albumId: string) {
 	const [left] = await tx
 		.select({ id: musicListening.id })
@@ -337,6 +337,6 @@ async function deleteIfEmpty(tx: Tx, albumId: string) {
 		.where(eq(musicListening.albumId, albumId))
 		.limit(1);
 	if (!left) {
-		await tx.delete(coreNode).where(eq(coreNode.id, albumId));
+		await tx.delete(coreNode).where(and(eq(coreNode.id, albumId), not(hasLinks(tx, coreNode.id))));
 	}
 }

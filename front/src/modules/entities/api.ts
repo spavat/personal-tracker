@@ -50,6 +50,11 @@ export function mergeEntities(body: EntityMergeBody) {
 	return sendJson<EntityDirectoryItem>(`${API_BASE_URL}/entities/merge`, "POST", EntityMergeBodySchema.parse(body));
 }
 
+// refused (409 has_dependents) while a credit or a link uses the entity
+export function deleteEntity(id: string) {
+	return sendJson(`${API_BASE_URL}/entities/${id}`, "DELETE");
+}
+
 // the entities to complete: of kind `unknown`, or without portrait
 export const entityCompletionQuery = (list: EntityCompletionList) =>
 	queryOptions({

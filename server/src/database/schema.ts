@@ -443,16 +443,17 @@ export const coreExternalId = core.table(
 
 // A directed link between two nodes ("this episode is about that book"): one per ordered pair, the relation is free
 // text. See .scratch/links/spec.md
+// restrict: a linked node is never deleted (a merge moves its links first, see moveNodeLinks)
 export const coreLink = core.table(
 	"link",
 	{
 		id: uuid().primaryKey().defaultRandom(),
 		fromNodeId: uuid()
 			.notNull()
-			.references(() => coreNode.id, { onDelete: "cascade" }),
+			.references(() => coreNode.id, { onDelete: "restrict" }),
 		toNodeId: uuid()
 			.notNull()
-			.references(() => coreNode.id, { onDelete: "cascade" }),
+			.references(() => coreNode.id, { onDelete: "restrict" }),
 		// a noun read from both ends: adaptation, sujet, critique…
 		label: text().notNull(),
 		// finer precision: chapitre 42, 12:30…

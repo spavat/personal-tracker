@@ -132,6 +132,7 @@ import { Route as ComicWorkWorkIdEditRouteImport } from './routes/comic/work/$wo
 import { Route as ContextTagsListDeleteIdRouteImport } from './routes/context-tags/_list.delete.$id'
 import { Route as ContextTagsListEditIdRouteImport } from './routes/context-tags/_list.edit.$id'
 import { Route as EntitiesEntityIdDetailsIndexRouteImport } from './routes/entities/$entityId/_details.index'
+import { Route as EntitiesEntityIdDetailsDeleteRouteImport } from './routes/entities/$entityId/_details.delete'
 import { Route as EntitiesEntityIdDetailsEditRouteImport } from './routes/entities/$entityId/_details.edit'
 import { Route as GameDetailsDetailsGameIdRouteImport } from './routes/game/details/_details.$gameId'
 import { Route as GameHistoryYearAddRouteImport } from './routes/game/history/$year.add'
@@ -867,6 +868,12 @@ const EntitiesEntityIdDetailsIndexRoute =
   EntitiesEntityIdDetailsIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => EntitiesEntityIdDetailsRoute,
+  } as any)
+const EntitiesEntityIdDetailsDeleteRoute =
+  EntitiesEntityIdDetailsDeleteRouteImport.update({
+    id: '/delete',
+    path: '/delete',
     getParentRoute: () => EntitiesEntityIdDetailsRoute,
   } as any)
 const EntitiesEntityIdDetailsEditRoute =
@@ -1609,6 +1616,7 @@ export interface FileRoutesByFullPath {
   '/comic/work/$workId/edit': typeof ComicWorkWorkIdEditRoute
   '/context-tags/delete/$id': typeof ContextTagsListDeleteIdRoute
   '/context-tags/edit/$id': typeof ContextTagsListEditIdRoute
+  '/entities/$entityId/delete': typeof EntitiesEntityIdDetailsDeleteRoute
   '/entities/$entityId/edit': typeof EntitiesEntityIdDetailsEditRoute
   '/game/details/$gameId': typeof GameDetailsDetailsGameIdRouteWithChildren
   '/game/history/$year/add': typeof GameHistoryYearAddRoute
@@ -1815,6 +1823,7 @@ export interface FileRoutesByTo {
   '/comic/work/$workId/edit': typeof ComicWorkWorkIdEditRoute
   '/context-tags/delete/$id': typeof ContextTagsListDeleteIdRoute
   '/context-tags/edit/$id': typeof ContextTagsListEditIdRoute
+  '/entities/$entityId/delete': typeof EntitiesEntityIdDetailsDeleteRoute
   '/entities/$entityId/edit': typeof EntitiesEntityIdDetailsEditRoute
   '/game/details/$gameId': typeof GameDetailsDetailsGameIdRouteWithChildren
   '/game/history/$year/add': typeof GameHistoryYearAddRoute
@@ -2046,6 +2055,7 @@ export interface FileRoutesById {
   '/comic/work/$workId/edit': typeof ComicWorkWorkIdEditRoute
   '/context-tags/_list/delete/$id': typeof ContextTagsListDeleteIdRoute
   '/context-tags/_list/edit/$id': typeof ContextTagsListEditIdRoute
+  '/entities/$entityId/_details/delete': typeof EntitiesEntityIdDetailsDeleteRoute
   '/entities/$entityId/_details/edit': typeof EntitiesEntityIdDetailsEditRoute
   '/game/details/_details/$gameId': typeof GameDetailsDetailsGameIdRouteWithChildren
   '/game/history/$year/add': typeof GameHistoryYearAddRoute
@@ -2279,6 +2289,7 @@ export interface FileRouteTypes {
     | '/comic/work/$workId/edit'
     | '/context-tags/delete/$id'
     | '/context-tags/edit/$id'
+    | '/entities/$entityId/delete'
     | '/entities/$entityId/edit'
     | '/game/details/$gameId'
     | '/game/history/$year/add'
@@ -2485,6 +2496,7 @@ export interface FileRouteTypes {
     | '/comic/work/$workId/edit'
     | '/context-tags/delete/$id'
     | '/context-tags/edit/$id'
+    | '/entities/$entityId/delete'
     | '/entities/$entityId/edit'
     | '/game/details/$gameId'
     | '/game/history/$year/add'
@@ -2715,6 +2727,7 @@ export interface FileRouteTypes {
     | '/comic/work/$workId/edit'
     | '/context-tags/_list/delete/$id'
     | '/context-tags/_list/edit/$id'
+    | '/entities/$entityId/_details/delete'
     | '/entities/$entityId/_details/edit'
     | '/game/details/_details/$gameId'
     | '/game/history/$year/add'
@@ -3708,6 +3721,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/entities/$entityId/'
       preLoaderRoute: typeof EntitiesEntityIdDetailsIndexRouteImport
+      parentRoute: typeof EntitiesEntityIdDetailsRoute
+    }
+    '/entities/$entityId/_details/delete': {
+      id: '/entities/$entityId/_details/delete'
+      path: '/delete'
+      fullPath: '/entities/$entityId/delete'
+      preLoaderRoute: typeof EntitiesEntityIdDetailsDeleteRouteImport
       parentRoute: typeof EntitiesEntityIdDetailsRoute
     }
     '/entities/$entityId/_details/edit': {
@@ -4848,12 +4868,14 @@ const ContextTagsRouteWithChildren = ContextTagsRoute._addFileChildren(
 )
 
 interface EntitiesEntityIdDetailsRouteChildren {
+  EntitiesEntityIdDetailsDeleteRoute: typeof EntitiesEntityIdDetailsDeleteRoute
   EntitiesEntityIdDetailsEditRoute: typeof EntitiesEntityIdDetailsEditRoute
   EntitiesEntityIdDetailsIndexRoute: typeof EntitiesEntityIdDetailsIndexRoute
 }
 
 const EntitiesEntityIdDetailsRouteChildren: EntitiesEntityIdDetailsRouteChildren =
   {
+    EntitiesEntityIdDetailsDeleteRoute: EntitiesEntityIdDetailsDeleteRoute,
     EntitiesEntityIdDetailsEditRoute: EntitiesEntityIdDetailsEditRoute,
     EntitiesEntityIdDetailsIndexRoute: EntitiesEntityIdDetailsIndexRoute,
   }

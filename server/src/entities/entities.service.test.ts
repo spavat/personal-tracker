@@ -29,6 +29,7 @@ function build(current?: { pictureKey: string | null; noPicture?: boolean; kind?
 		create: vi.fn((fields) => Promise.resolve(fields)),
 		update: vi.fn((fields) => Promise.resolve(fields)),
 		findTakenExternalId: vi.fn().mockResolvedValue(undefined),
+		delete: vi.fn().mockResolvedValue(undefined),
 	};
 	const portraits = {
 		isOwnUrl: (value: string) => value.startsWith("/images/entity/"),
@@ -151,6 +152,28 @@ describe("EntitiesService external ids", () => {
 			service.update(ID, { ...CARROLL, picture: "https://example.org/a.jpg", externalIds: { deezer: "58707" } }),
 		).rejects.toBeInstanceOf(ConflictError);
 		expect(portraits.deleteObject).toHaveBeenCalledWith(NEW_KEY);
+	});
+});
+
+describe("EntitiesService.delete", () => {
+	it("deletes the entity, then its portrait", async () => {
+		const { repo, portraits, service } = build({ pictureKey: OLD_KEY });
+		await service.delete(ID);
+		expect(repo.delete).toHaveBeenCalledWith(ID);
+		expect(portraits.deleteObject).toHaveBeenCalledWith(OLD_KEY);
+	});
+
+	it("keeps the portrait when the database refuses the delete (the entity is still used)", async () => {
+		const { repo, portraits, service } = build({ pictureKey: OLD_KEY });
+		repo.delete.mockRejectedValue(new Error("Failed query"));
+		await expect(service.delete(ID)).rejects.toThrow("Failed query");
+		expect(portraits.deleteObject).not.toHaveBeenCalled();
+	});
+
+	it("404s on an unknown entity", async () => {
+		const { repo, service } = build();
+		await expect(service.delete(ID)).rejects.toBeInstanceOf(NotFoundError);
+		expect(repo.delete).not.toHaveBeenCalled();
 	});
 });
 

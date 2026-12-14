@@ -202,4 +202,48 @@ describe("entities routes", () => {
 		expect(res.statusCode).toBe(404);
 		expect(ctx.db.update).not.toHaveBeenCalled();
 	});
+
+	it("DELETE /:id deletes the entity's node", async () => {
+		await ctx.app.close();
+		ctx = await buildApp([CARROLL_ROW]);
+		const res = await ctx.app.inject({ method: "DELETE", url: `/entities/${ID}` });
+		expect(res.statusCode).toBe(204);
+		expect(ctx.db.delete).toHaveBeenCalledWith(coreNode);
+	});
+
+	it("DELETE /:id 404s when no entity has this id", async () => {
+		const res = await ctx.app.inject({ method: "DELETE", url: `/entities/${ID}` });
+		expect(res.statusCode).toBe(404);
+		expect(ctx.db.delete).not.toHaveBeenCalled();
+	});
+
+	it("DELETE /:id answers 409 has_dependents when Postgres refuses it (a credit or a link uses the entity)", async () => {
+		await ctx.app.close();
+		ctx = await buildApp([CARROLL_ROW]);
+		const cause = Object.assign(
+			new Error('update or delete on table "entity" violates foreign key constraint "role_entity_id_fkey"'),
+			{ code: "23503" },
+		);
+		ctx.db.delete.mockImplementation(() => {
+			throw new Error("Failed query", { cause });
+		});
+		const res = await ctx.app.inject({ method: "DELETE", url: `/entities/${ID}` });
+		expect(res.statusCode).toBe(409);
+		expect(res.json()).toMatchObject({ code: "has_dependents" });
+	});
+
+	it("POST / stays a 500 when an insert references an unknown row", async () => {
+		await ctx.app.close();
+		ctx = await buildApp([CARROLL_ROW]);
+		const cause = Object.assign(
+			new Error('insert or update on table "entity" violates foreign key constraint "entity_id_node_id_fkey"'),
+			{ code: "23503" },
+		);
+		ctx.db.insert.mockImplementation(() => {
+			throw new Error("Failed query", { cause });
+		});
+		const { id: _id, ...body } = CARROLL;
+		const res = await ctx.app.inject({ method: "POST", url: "/entities", payload: body });
+		expect(res.statusCode).toBe(500);
+	});
 });

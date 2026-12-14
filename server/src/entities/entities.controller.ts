@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import { Body, Controller, Get, Param, Post, Put, Query, SerializeOptions } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, SerializeOptions } from "@nestjs/common";
 import {
 	EntityCompletionItemSchema,
 	type EntityCompletionList,
@@ -64,5 +64,11 @@ export class EntitiesController {
 		@Body({ schema: SaveEntityBodyRequestSchema }) body: SaveEntityBody,
 	) {
 		return this.service.update(id, body);
+	}
+
+	@Delete(":id")
+	@HttpCode(204)
+	delete(@Param({ schema: EntityParamsRequestSchema }) { id }: { id: string }) {
+		return this.service.delete(id);
 	}
 }

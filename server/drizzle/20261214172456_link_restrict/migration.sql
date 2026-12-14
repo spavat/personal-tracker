@@ -1,0 +1,2 @@
+ALTER TABLE "core"."link" DROP CONSTRAINT "link_from_node_id_node_id_fkey", ADD CONSTRAINT "link_from_node_id_node_id_fkey" FOREIGN KEY ("from_node_id") REFERENCES "core"."node"("id") ON DELETE RESTRICT;--> statement-breakpoint
+ALTER TABLE "core"."link" DROP CONSTRAINT "link_to_node_id_node_id_fkey", ADD CONSTRAINT "link_to_node_id_node_id_fkey" FOREIGN KEY ("to_node_id") REFERENCES "core"."node"("id") ON DELETE RESTRICT;

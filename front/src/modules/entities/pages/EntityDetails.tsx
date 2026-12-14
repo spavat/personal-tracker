@@ -25,6 +25,7 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 	const isOwner = useIsOwner();
 	const { data: entity } = useSuspenseQuery(entityDetailsQuery(entityId));
 	const externalIds = Object.entries(entity.externalIds) as [keyof ExternalIds, string][];
+	const credits = creditCounts(entity);
 
 	return (
 		<>
@@ -55,6 +56,25 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 									<i className="fa-regular fa-pen-to-square"></i>
 								</button>
 							)}
+							{/* an entity created by mistake: the server still refuses it while a link uses it */}
+							{isOwner && credits.length === 0 && (
+								<button
+									type="button"
+									title="Supprimer"
+									onClick={() =>
+										navigate({
+											to: "/entities/$entityId/delete",
+											params: { entityId },
+											search: { returnTo: location.pathname },
+											replace: true,
+											resetScroll: false,
+											mask: { to: "/entities/$entityId", params: { entityId } },
+										})
+									}
+								>
+									<i className="fa-regular fa-trash-can"></i>
+								</button>
+							)}
 						</h2>
 					</div>
 					<span className="subtitle">
@@ -70,7 +90,7 @@ export default function EntityDetails({ entityId }: { entityId: string }) {
 							))}
 						</div>
 					)}
-					{creditCounts(entity).map(({ field, icon, count, label }) => (
+					{credits.map(({ field, icon, count, label }) => (
 						<div key={field}>
 							<i className={`fa-solid ${icon}`}></i> <strong>{count}</strong> {label}
 						</div>

@@ -69,6 +69,16 @@ export class EntitiesService {
 		return (await this.write(id, body)) ?? notFound();
 	}
 
+	// 404 for an unknown entity, 409 has_dependents while a credit or a link uses it (the database refuses it)
+	async delete(id: string) {
+		this.logger.log("delete");
+		const current = (await this.repo.findById(id)) ?? notFound();
+		await this.repo.delete(id);
+		if (current.pictureKey) {
+			await this.deletePortrait(current.pictureKey);
+		}
+	}
+
 	// undefined when updating an unknown entity. Another kind moves the entity to it, its credits kept.
 	private async write(id: string | undefined, { picture, ...entity }: Omit<SaveEntityBody, "id">) {
 		const current = id ? await this.repo.findById(id) : undefined;

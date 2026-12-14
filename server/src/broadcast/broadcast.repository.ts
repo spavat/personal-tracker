@@ -21,6 +21,7 @@ import {
 	lte,
 	min,
 	ne,
+	not,
 	notInArray,
 	or,
 	sql,
@@ -36,7 +37,7 @@ import { viewerIsOwner } from "../common/request-context.js";
 import { contains } from "../database/contains.query.js";
 import { moveCredits } from "../database/credit.query.js";
 import { DRIZZLE } from "../database/database.tokens.js";
-import { createNode, renameNode, type Tx } from "../database/node.query.js";
+import { createNode, hasLinks, renameNode, type Tx } from "../database/node.query.js";
 import {
 	broadcastEpisode,
 	broadcastEpisodeContributor,
@@ -1141,8 +1142,8 @@ export class BroadcastRepository {
 		return { episodeId, replacedCoverKey: replaced ? (existing?.coverKey ?? null) : null };
 	}
 
-	// The episodes of the program (or this one only) without any view nor status go, through their nodes: answers
-	// their cover keys
+	// The episodes of the program (or this one only) without any view nor status nor link go, through their nodes:
+	// answers their cover keys
 	private async deleteUnused(tx: Tx, programId: string, episodeId?: string) {
 		const unused = await tx
 			.select({ id: broadcastEpisode.id, coverKey: broadcastEpisode.coverKey })
@@ -1153,6 +1154,7 @@ export class BroadcastRepository {
 					episodeId ? eq(broadcastEpisode.id, episodeId) : undefined,
 					isNull(broadcastEpisode.status),
 					sql`not exists (select 1 from ${broadcastView} where ${broadcastView.episodeId} = ${broadcastEpisode.id})`,
+					not(hasLinks(tx, broadcastEpisode.id)),
 				),
 			);
 		if (unused.length) {

@@ -190,6 +190,11 @@ export class EntitiesRepository {
 		});
 	}
 
+	// Through its node, its external ids with it. Postgres refuses it (23503) while a credit or a link uses the entity.
+	async delete(id: string) {
+		await this.db.delete(coreNode).where(and(eq(coreNode.id, id), eq(coreNode.type, "entity")));
+	}
+
 	// undefined when no entity has this id. Another kind moves the entity to it (see changeEntityKind).
 	update({ id, kind, name, sortName, realName, pictureKey, noPicture, urls, medium, externalIds }: EntityFields) {
 		return this.db.transaction(async (tx) => {

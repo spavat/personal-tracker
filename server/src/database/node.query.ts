@@ -1,6 +1,6 @@
 import type { ExternalIds, ExternalSource } from "@personal-tracker/shared/common";
 
-import { and, eq, exists, ne, or } from "drizzle-orm";
+import { type AnyColumn, and, eq, exists, ne, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import type { Drizzle } from "./drizzle.js";
@@ -137,6 +137,16 @@ export async function setExternalIds(tx: Tx, nodeId: string, externalIds: Extern
 	if (rows.length) {
 		await tx.insert(coreExternalId).values(rows.map((row) => ({ ...row, nodeId })));
 	}
+}
+
+// The node has a link, either way: Postgres refuses to delete it (core.link restricts), so a cleanup skips it
+export function hasLinks(tx: Tx, nodeId: AnyColumn | string) {
+	return exists(
+		tx
+			.select({ id: coreLink.id })
+			.from(coreLink)
+			.where(or(eq(coreLink.fromNodeId, nodeId), eq(coreLink.toNodeId, nodeId))),
+	);
 }
 
 // A merge: the links of a node, both ways, go to another one. A link the other one already has (same pair), or that

@@ -20,7 +20,19 @@ function statusOf(exception: DomainError) {
 	return HttpStatus.INTERNAL_SERVER_ERROR;
 }
 
+// A delete Postgres refused because a row still references the deleted one (a credit, a link…): the database is the
+// guard, so no service has to list what uses a node. Drizzle wraps the Postgres error in `cause`; an insert or update
+// with an unknown reference (same code, other message) stays a 500.
+function isStillReferenced(exception: unknown) {
+	const cause =
+		exception instanceof Error ? (exception.cause as { code?: string; message?: string } | undefined) : undefined;
+	return cause?.code === "23503" && cause.message?.startsWith("update or delete on table") === true;
+}
+
 function toBody(exception: unknown): ErrorBody {
+	if (isStillReferenced(exception)) {
+		return { statusCode: HttpStatus.CONFLICT, code: "has_dependents", message: "the row is still referenced" };
+	}
 	if (exception instanceof DomainError) {
 		return {
 			statusCode: statusOf(exception),
