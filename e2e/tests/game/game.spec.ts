@@ -135,9 +135,10 @@ test.describe("Game - Game details", () => {
 		await expect(links).toContainText("bande originale de");
 		await page.goto("/music/list/2026-10");
 		await page.getByRole("link", { name: okComputer.album, exact: true }).first().click();
-		const album = page.getByRole("dialog", { name: okComputer.album });
-		await expect(album.locator(".node-links")).toContainText("Hollow Quest (Cherry Team)");
-		await album.locator(".node-links").getByRole("link", { name: "Hollow Quest" }).click();
+		await expect(page.getByRole("heading", { name: okComputer.album })).toBeVisible();
+		const albumLinks = page.locator(".node-links");
+		await expect(albumLinks).toContainText("Hollow Quest (Cherry Team)");
+		await albumLinks.getByRole("link", { name: "Hollow Quest" }).click();
 		await expect(page).toHaveURL(`/game/details/${hollow.id}`);
 	});
 
