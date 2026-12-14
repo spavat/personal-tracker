@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { DeezerClient } from "./deezer.client.js";
+import type { DiscogsClient } from "./discogs.client.js";
 import type { EntitiesRepository } from "./entities.repository.js";
 import type { PortraitStorage } from "./portrait.storage.js";
 import type { TmdbClient } from "./tmdb.client.js";
@@ -35,16 +36,18 @@ function build(current?: { pictureKey: string | null; kind?: "person" | "organiz
 		deleteObject: vi.fn().mockResolvedValue(undefined),
 	};
 	const deezer = { searchArtists: vi.fn().mockResolvedValue([]) };
+	const discogs = { searchArtists: vi.fn().mockResolvedValue([]) };
 	const tmdb = { searchPeople: vi.fn().mockResolvedValue([]) };
 	const wikidata = { searchItems: vi.fn().mockResolvedValue([]) };
 	const service = new EntitiesService(
 		repo as unknown as EntitiesRepository,
 		portraits as unknown as PortraitStorage,
 		deezer as unknown as DeezerClient,
+		discogs as unknown as DiscogsClient,
 		tmdb as unknown as TmdbClient,
 		wikidata as unknown as WikidataClient,
 	);
-	return { repo, portraits, deezer, tmdb, wikidata, service };
+	return { repo, portraits, deezer, discogs, tmdb, wikidata, service };
 }
 
 describe("EntitiesService.save", () => {
@@ -152,6 +155,12 @@ describe("EntitiesService picture suggestions", () => {
 		const { tmdb, service } = build();
 		await service.pictureSuggestions("tmdbPerson", "Isabelle Huppert");
 		expect(tmdb.searchPeople).toHaveBeenCalledWith("Isabelle Huppert");
+	});
+
+	it("searches the artists on Discogs", async () => {
+		const { discogs, service } = build();
+		await service.pictureSuggestions("discogs", "Danakil");
+		expect(discogs.searchArtists).toHaveBeenCalledWith("Danakil");
 	});
 
 	it("passes on the source's failure (502)", async () => {

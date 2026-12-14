@@ -1,0 +1,1 @@
+ALTER TYPE "core"."external_source" ADD VALUE 'discogs' BEFORE 'steam';

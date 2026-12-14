@@ -13,6 +13,7 @@ const SITES: Array<{ host: string; label: string; icon?: string }> = [
 	{ host: "twitch.tv", label: "Twitch", icon: "fa-brands fa-twitch" },
 	{ host: "spotify.com", label: "Spotify", icon: "fa-brands fa-spotify" },
 	{ host: "deezer.com", label: "Deezer", icon: "fa-brands fa-deezer" },
+	{ host: "discogs.com", label: "Discogs", icon: "fa-solid fa-record-vinyl" },
 	{ host: "bandcamp.com", label: "Bandcamp", icon: "fa-brands fa-bandcamp" },
 	{ host: "soundcloud.com", label: "SoundCloud", icon: "fa-brands fa-soundcloud" },
 	{ host: "imdb.com", label: "IMDb", icon: "fa-brands fa-imdb" },

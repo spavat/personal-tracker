@@ -65,7 +65,7 @@ export const EntityCompletionResponseSchema = z.array(EntityCompletionItemSchema
 // The pictures found for a name, one source per call (see .scratch/entity-portrait-picker/spec.md): a slow or refusing
 // source doesn't hold the others. `id`: the entity's external id in that source once picked; `detail`: what tells
 // namesakes apart (Deezer's fan count, TMDB's known works, Wikidata's description); `thumbnail`: a smaller image for the tile.
-export const PictureSourceSchema = ExternalSourceSchema.extract(["deezer", "tmdbPerson", "wikidata"]);
+export const PictureSourceSchema = ExternalSourceSchema.extract(["deezer", "discogs", "tmdbPerson", "wikidata"]);
 export type PictureSource = z.infer<typeof PictureSourceSchema>;
 export const PictureSuggestionsParamsRequestSchema = z.object({ source: PictureSourceSchema });
 export const PictureSuggestionsQuerystringRequestSchema = z.object({ name: z.string().trim().nonempty() });

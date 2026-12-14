@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "../config/env.schema.js";
 
 import { DeezerClient } from "./deezer.client.js";
+import { DiscogsClient } from "./discogs.client.js";
 import { TmdbClient } from "./tmdb.client.js";
 import { WikidataClient } from "./wikidata.client.js";
 
@@ -112,6 +113,52 @@ describe("TmdbClient", () => {
 		await expect(tmdb().searchPeople("Isabelle Huppert")).rejects.toMatchObject({
 			params: { service: "tmdb", status: 401 },
 		});
+	});
+});
+
+describe("DiscogsClient", () => {
+	const discogs = (token = "token") => new DiscogsClient({ get: () => token } as unknown as ConfigService<Env, true>);
+
+	it("gives the artists with an image, the token in the Authorization header", async () => {
+		const fetch = answer({
+			results: [
+				{
+					id: 1,
+					title: "Danakil",
+					thumb: "https://i.discogs.com/thumb.jpg",
+					cover_image: "https://i.discogs.com/cover.jpg",
+				},
+				{
+					id: 2,
+					title: "Danakil (2)",
+					thumb: "",
+					cover_image: "https://st.discogs.com/images/spacer.gif",
+				},
+			],
+		});
+		expect(await discogs().searchArtists("Danakil")).toEqual([
+			{
+				id: "1",
+				name: "Danakil",
+				detail: null,
+				picture: "https://i.discogs.com/cover.jpg",
+				thumbnail: "https://i.discogs.com/thumb.jpg",
+				link: "https://www.discogs.com/artist/1",
+			},
+		]);
+		const [url, init] = fetch.mock.calls[0] as [string, RequestInit];
+		expect(url).toContain("/database/search?q=Danakil&type=artist");
+		expect(url).not.toContain("token");
+		expect(init.headers).toMatchObject({ Authorization: "Discogs token=token" });
+	});
+
+	it("fails without calling Discogs when no token is set", async () => {
+		const fetch = answer();
+		await expect(discogs("").searchArtists("Danakil")).rejects.toMatchObject({
+			code: "upstream_unavailable",
+			params: { service: "discogs" },
+		});
+		expect(fetch).not.toHaveBeenCalled();
 	});
 });
 

@@ -101,6 +101,7 @@ const EXTERNAL_SOURCE_NAMES: Record<string, string> = {
 	wikidata: "Wikidata",
 	tmdb: "TMDB",
 	tmdbPerson: "TMDB",
+	discogs: "Discogs",
 	feed: "de flux", // a broadcast episode's RSS guid / YouTube id
 	steam: "Steam",
 	gog: "GOG",

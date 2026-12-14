@@ -19,6 +19,11 @@ export const GROUP_BY_SPECTACLE_KEY = "show_artist_details_groupBySpectacle";
 export const EXTERNAL_SOURCES: Record<keyof ExternalIds, { label: string; icon: string; url: (id: string) => string }> =
 	{
 		deezer: { label: "Deezer", icon: "fa-brands fa-deezer", url: (id) => `https://www.deezer.com/fr/artist/${id}` },
+		discogs: {
+			label: "Discogs",
+			icon: "fa-solid fa-record-vinyl",
+			url: (id) => `https://www.discogs.com/artist/${id}`,
+		},
 		tmdbPerson: { label: "TMDB", icon: "fa-solid fa-film", url: (id) => `https://www.themoviedb.org/person/${id}` },
 		wikidata: {
 			label: "Wikidata",

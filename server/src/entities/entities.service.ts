@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import { ConflictError, NotFoundError } from "../common/errors.js";
 import { isExternalIdTaken } from "../database/node.query.js";
 import { DeezerClient } from "./deezer.client.js";
+import { DiscogsClient } from "./discogs.client.js";
 import { EntitiesRepository } from "./entities.repository.js";
 import { toEntityView } from "./entity.entity.js";
 import { PortraitStorage } from "./portrait.storage.js";
@@ -27,6 +28,7 @@ export class EntitiesService {
 		private readonly repo: EntitiesRepository,
 		private readonly portraits: PortraitStorage,
 		private readonly deezer: DeezerClient,
+		private readonly discogs: DiscogsClient,
 		private readonly tmdb: TmdbClient,
 		private readonly wikidata: WikidataClient,
 	) {}
@@ -47,6 +49,8 @@ export class EntitiesService {
 		switch (source) {
 			case "deezer":
 				return this.deezer.searchArtists(name);
+			case "discogs":
+				return this.discogs.searchArtists(name);
 			case "tmdbPerson":
 				return this.tmdb.searchPeople(name);
 			case "wikidata":
