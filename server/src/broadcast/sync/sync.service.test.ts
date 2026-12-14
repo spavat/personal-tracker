@@ -219,6 +219,44 @@ describe("SyncService", () => {
 			expect(syncRepo.replace.mock.calls[0][0]).not.toHaveProperty("proposition");
 		});
 
+		it("rereads the titles a failed feed read left missing", async () => {
+			const untitled = { ...LISTENED, podcastTitle: "http://feed", episodeTitle: "" };
+			syncRepo.findAllWithSource.mockResolvedValue([
+				{ id: "s1", listened: untitled },
+				{ id: "s2", listened: { ...untitled, episodeId: "guid-gone" } },
+				{ id: "s3", listened: { ...LISTENED, podcastUrl: "http://titled" } },
+			]);
+			fetchTitle.mockResolvedValue("Prog");
+			fetchLatest.mockResolvedValue([EPISODE_1] as never);
+
+			await service.reprocess();
+
+			expect(fetchTitle).toHaveBeenCalledTimes(1);
+			expect(fetchTitle).toHaveBeenCalledWith("http://feed");
+			const saved = syncRepo.replace.mock.calls.map(([proposal]) => proposal);
+			expect(saved[0]).toMatchObject({
+				listened: { podcastTitle: "Prog", episodeTitle: "Episode 1" },
+				origin: { program: "Prog", episode: "Episode 1" },
+			});
+			// the episode left the feed: its title stays unknown
+			expect(saved[1].listened).toMatchObject({ podcastTitle: "Prog", episodeTitle: "" });
+		});
+
+		it("keeps the known titles when the feed still can't be read", async () => {
+			syncRepo.findAllWithSource.mockResolvedValue([
+				{ id: "s1", listened: { ...LISTENED, podcastTitle: "Prog", episodeTitle: "" } },
+			]);
+			fetchTitle.mockRejectedValue(new Error("down"));
+			fetchLatest.mockRejectedValue(new Error("down"));
+
+			await service.reprocess();
+
+			expect(syncRepo.replace.mock.calls[0][0].listened).toMatchObject({
+				podcastTitle: "Prog",
+				episodeTitle: "",
+			});
+		});
+
 		it("with a feed, only rebuilds that feed's proposals", async () => {
 			syncRepo.findByPodcastUrl.mockResolvedValue([{ id: "s1", listened: LISTENED }]);
 

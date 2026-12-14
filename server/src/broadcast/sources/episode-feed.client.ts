@@ -178,6 +178,8 @@ export async function fetchPodcastTitle(url: string): Promise<string | undefined
 async function fetchRSS(url: string) {
 	try {
 		const response = await fetch(url);
+		// an error page would parse as a feed without channel: titles and episodes silently missing
+		if (!response.ok) throw new Error(`${url} answered ${response.status}`);
 		const rssFeed = await response.text();
 		return rssFeed;
 	} catch (error) {

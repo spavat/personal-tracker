@@ -60,7 +60,7 @@ export class SyncService {
 
 		const { actions, timestamp } = await this.gopodder.fetchEpisodeActions(since);
 		const listenedEpisodes = aggregateEpisodeActions(actions);
-		await fillTitlesFromFeeds(listenedEpisodes);
+		await this.fillMissingTitles(listenedEpisodes);
 
 		const result = await this.createProposals(listenedEpisodes);
 		await this.syncStateRepo.setGopodderSince(timestamp);
@@ -87,6 +87,7 @@ export class SyncService {
 		this.logger.log("reprocess");
 		const proposals = await (rssUrl ? this.syncRepo.findByPodcastUrl(rssUrl) : this.syncRepo.findAllWithSource());
 		const builder = new SyncProposalBuilder(this.repo, this.cache, this.images, true);
+		await this.fillMissingTitles(proposals.map(({ listened }) => listened));
 
 		for (const { id, listened } of proposals) {
 			await this.syncRepo.replace({ id, listened, ...(await builder.build(listened)) });
@@ -168,18 +169,31 @@ export class SyncService {
 		if (proposals.length) await this.syncRepo.insertMany(proposals);
 		return { count: proposals.length };
 	}
-}
 
-// gopodder actions only hold URLs and guids: read the titles from each feed once
-async function fillTitlesFromFeeds(listenedEpisodes: Array<ListenedEpisode>) {
-	const podcastUrls = [...new Set(listenedEpisodes.map((listened) => listened.podcastUrl))];
-	for (const podcastUrl of podcastUrls) {
-		const podcastTitle = await fetchPodcastTitle(podcastUrl).catch(() => undefined);
-		const episodes = await fetchLatestEpisodes(podcastUrl, "rss").catch(() => []);
-		for (const listened of listenedEpisodes.filter((l) => l.podcastUrl === podcastUrl)) {
-			listened.podcastTitle = podcastTitle ?? podcastUrl;
-			listened.episodeTitle =
-				episodes.find((episode) => String(episode.id) === String(listened.episodeId))?.title ?? "";
+	// gopodder actions only hold URLs and guids: read the missing titles from each feed once.
+	// A failed read keeps what is known (the feed URL at worst), a reprocess tries again
+	private async fillMissingTitles(listenedEpisodes: Array<ListenedEpisode>) {
+		const missing = listenedEpisodes.filter(
+			(listened) =>
+				!listened.episodeTitle || !listened.podcastTitle || listened.podcastTitle === listened.podcastUrl,
+		);
+		for (const podcastUrl of new Set(missing.map((listened) => listened.podcastUrl))) {
+			const warn = (e: unknown) =>
+				this.logger.warn(`Can't read the feed ${podcastUrl}: ${e instanceof Error ? e.message : String(e)}`);
+			const podcastTitle = await fetchPodcastTitle(podcastUrl).catch((e: unknown) => {
+				warn(e);
+				return undefined;
+			});
+			const episodes = await fetchLatestEpisodes(podcastUrl, "rss").catch((e: unknown) => {
+				warn(e);
+				return [];
+			});
+			for (const listened of missing.filter((l) => l.podcastUrl === podcastUrl)) {
+				listened.podcastTitle = podcastTitle ?? (listened.podcastTitle || podcastUrl);
+				listened.episodeTitle =
+					episodes.find((episode) => String(episode.id) === String(listened.episodeId))?.title ??
+					listened.episodeTitle;
+			}
 		}
 	}
 }
