@@ -353,7 +353,8 @@ test.describe("Music - List", () => {
 		await expect(page.locator(".search .result-item")).toHaveText([/Justice, Mehdi\s*Cross/]);
 
 		await search.fill("pulp");
-		await page.locator(".search .result-item").first().click();
+		await page.locator(".search .result-item").first().getByRole("button", { name: "Nouvelle écoute" }).click();
+		await expect(page).toHaveURL("/music/list/2026-10");
 		const dialog = page.getByRole("dialog", { name: "Ajouter une écoute" });
 		await expect(dialog.getByRole("textbox", { name: "Album déjà écouté" })).toHaveValue(
 			`${pulpFiction.artist} - ${pulpFiction.album}`,
@@ -364,5 +365,39 @@ test.describe("Music - List", () => {
 
 		await expect(dialog).not.toBeVisible();
 		await expect(listeningRows(page).first()).toContainText(pulpFiction.album);
+	});
+
+	test("search an album and open its page", async ({ page }) => {
+		await page.goto("/music/list/2026-10");
+		await expect(listeningRows(page)).toHaveCount(3);
+		await page.keyboard.press("Control+Shift+F");
+		const search = page.getByPlaceholder("Recherche");
+		await search.fill("pulp");
+		await expect(page.locator(".search .result-item")).toHaveText([/Pulp Fiction OST \(41min\)/]);
+		await page.locator(".search .result-item").first().click();
+
+		await expect(page).toHaveURL(/\/music\/album\/[0-9a-f-]{36}$/);
+		await expect(page.getByRole("heading", { name: pulpFiction.album, level: 2 })).toBeVisible();
+	});
+
+	test("search an album and listen to it again from a page without add modal: over the album's page", async ({
+		page,
+	}) => {
+		await page.goto("/music/genres");
+		await expect(page.locator("table.genres tbody tr").first()).toBeVisible();
+		await page.keyboard.press("Control+Shift+F");
+		await page.getByPlaceholder("Recherche").fill("pulp");
+		await page.locator(".search .result-item").first().getByRole("button", { name: "Nouvelle écoute" }).click();
+
+		const dialog = page.getByRole("dialog", { name: "Ajouter une écoute" });
+		await expect(dialog.getByRole("textbox", { name: "Album déjà écouté" })).toHaveValue(
+			`${pulpFiction.artist} - ${pulpFiction.album}`,
+		);
+		await dialog.getByLabel("Date d'écoute").fill("2026-10-26");
+		await dialog.getByRole("button", { name: "Enregistrer" }).click();
+
+		await expect(dialog).not.toBeVisible();
+		await expect(page).toHaveURL(/\/music\/album\/[0-9a-f-]{36}$/);
+		await expect(page.locator("table.listenings tbody tr").first()).toContainText("26/10/26");
 	});
 });

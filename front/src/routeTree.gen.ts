@@ -145,6 +145,7 @@ import { Route as LifespanTimelineTimelineAddRouteImport } from './routes/lifesp
 import { Route as MoneyCategoriesListAddRouteImport } from './routes/money/categories/_list.add'
 import { Route as MoneyTagsListAddRouteImport } from './routes/money/tags/_list.add'
 import { Route as MoneyTransactionsTypeIdRouteImport } from './routes/money/transactions/$type.$id'
+import { Route as MusicAlbumAlbumIdDetailsRouteImport } from './routes/music/album/$albumId/_details'
 import { Route as MusicGenresListIndexRouteImport } from './routes/music/genres/_list.index'
 import { Route as MusicGenresListAddRouteImport } from './routes/music/genres/_list.add'
 import { Route as MusicHistoryPeriodAddRouteImport } from './routes/music/history/$period.add'
@@ -174,7 +175,6 @@ import { Route as BroadcastListListEditProgramIdRouteImport } from './routes/bro
 import { Route as ComicListListWorkIdEditRouteImport } from './routes/comic/list/_list.$workId.edit'
 import { Route as ComicWorkWorkIdEditionAddRouteImport } from './routes/comic/work/$workId.edition.add'
 import { Route as ComicWorkWorkIdReadingAddRouteImport } from './routes/comic/work/$workId.reading.add'
-import { Route as EntitiesEntityIdDetailsAlbumAlbumIdRouteImport } from './routes/entities/$entityId/_details.album.$albumId'
 import { Route as GameDetailsDetailsGameIdEditRouteImport } from './routes/game/details/_details.$gameId.edit'
 import { Route as GameIntegrationsIntegrationsImportStoreRouteImport } from './routes/game/integrations/_integrations.import.$store'
 import { Route as GameListListGameIdEditRouteImport } from './routes/game/list/_list.$gameId.edit'
@@ -190,12 +190,13 @@ import { Route as MoneyCategoriesListCategoryIdEditRouteImport } from './routes/
 import { Route as MoneyTagsListTagIdDeleteRouteImport } from './routes/money/tags/_list.$tagId.delete'
 import { Route as MoneyTagsListTagIdEditRouteImport } from './routes/money/tags/_list.$tagId.edit'
 import { Route as MoneyTransactionsPeriodTransactionAddRouteImport } from './routes/money/transactions/$period.transaction.add'
+import { Route as MusicAlbumAlbumIdDetailsIndexRouteImport } from './routes/music/album/$albumId/_details.index'
+import { Route as MusicAlbumAlbumIdDetailsAddRouteImport } from './routes/music/album/$albumId/_details.add'
+import { Route as MusicAlbumAlbumIdDetailsEditRouteImport } from './routes/music/album/$albumId/_details.edit'
 import { Route as MusicGenresListDeleteIdRouteImport } from './routes/music/genres/_list.delete.$id'
 import { Route as MusicGenresListEditIdRouteImport } from './routes/music/genres/_list.edit.$id'
-import { Route as MusicHistoryPeriodAlbumAlbumIdRouteImport } from './routes/music/history/$period.album.$albumId'
 import { Route as MusicListPeriodListeningIdDeleteRouteImport } from './routes/music/list/$period.$listeningId.delete'
 import { Route as MusicListPeriodListeningIdEditRouteImport } from './routes/music/list/$period.$listeningId.edit'
-import { Route as MusicListPeriodAlbumAlbumIdRouteImport } from './routes/music/list/$period.album.$albumId'
 import { Route as ShowsPlacesPlaceIdDetailsIndexRouteImport } from './routes/shows/places/$placeId/_details.index'
 import { Route as ShowsPlacesPlaceIdDetailsEditRouteImport } from './routes/shows/places/$placeId/_details.edit'
 import { Route as ShowsPlacesListDeletePlaceIdRouteImport } from './routes/shows/places/_list.delete.$placeId'
@@ -237,6 +238,8 @@ import { Route as GameDetailsDetailsGameIdPlayPlayIdDeleteRouteImport } from './
 import { Route as GameDetailsDetailsGameIdPlayPlayIdEditRouteImport } from './routes/game/details/_details.$gameId.play.$playId.edit'
 import { Route as LifespanListListObjectIdEventEventIdDeleteRouteImport } from './routes/lifespan/list/_list.$objectId.event.$eventId.delete'
 import { Route as LifespanListListObjectIdEventEventIdEditRouteImport } from './routes/lifespan/list/_list.$objectId.event.$eventId.edit'
+import { Route as MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRouteImport } from './routes/music/album/$albumId/_details.listening.$listeningId.delete'
+import { Route as MusicAlbumAlbumIdDetailsListeningListeningIdEditRouteImport } from './routes/music/album/$albumId/_details.listening.$listeningId.edit'
 
 const HomeRoute = HomeRouteImport.update({
   id: '/_home',
@@ -937,6 +940,12 @@ const MoneyTransactionsTypeIdRoute = MoneyTransactionsTypeIdRouteImport.update({
   path: '/transactions/$type/$id',
   getParentRoute: () => MoneyRoute,
 } as any)
+const MusicAlbumAlbumIdDetailsRoute =
+  MusicAlbumAlbumIdDetailsRouteImport.update({
+    id: '/album/$albumId/_details',
+    path: '/album/$albumId',
+    getParentRoute: () => MusicRoute,
+  } as any)
 const MusicGenresListIndexRoute = MusicGenresListIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1095,12 +1104,6 @@ const ComicWorkWorkIdReadingAddRoute =
     path: '/reading/add',
     getParentRoute: () => ComicWorkWorkIdRoute,
   } as any)
-const EntitiesEntityIdDetailsAlbumAlbumIdRoute =
-  EntitiesEntityIdDetailsAlbumAlbumIdRouteImport.update({
-    id: '/album/$albumId',
-    path: '/album/$albumId',
-    getParentRoute: () => EntitiesEntityIdDetailsRoute,
-  } as any)
 const GameDetailsDetailsGameIdEditRoute =
   GameDetailsDetailsGameIdEditRouteImport.update({
     id: '/edit',
@@ -1189,6 +1192,24 @@ const MoneyTransactionsPeriodTransactionAddRoute =
     path: '/transaction/add',
     getParentRoute: () => MoneyTransactionsPeriodRoute,
   } as any)
+const MusicAlbumAlbumIdDetailsIndexRoute =
+  MusicAlbumAlbumIdDetailsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => MusicAlbumAlbumIdDetailsRoute,
+  } as any)
+const MusicAlbumAlbumIdDetailsAddRoute =
+  MusicAlbumAlbumIdDetailsAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => MusicAlbumAlbumIdDetailsRoute,
+  } as any)
+const MusicAlbumAlbumIdDetailsEditRoute =
+  MusicAlbumAlbumIdDetailsEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => MusicAlbumAlbumIdDetailsRoute,
+  } as any)
 const MusicGenresListDeleteIdRoute = MusicGenresListDeleteIdRouteImport.update({
   id: '/delete/$id',
   path: '/delete/$id',
@@ -1199,12 +1220,6 @@ const MusicGenresListEditIdRoute = MusicGenresListEditIdRouteImport.update({
   path: '/edit/$id',
   getParentRoute: () => MusicGenresListRoute,
 } as any)
-const MusicHistoryPeriodAlbumAlbumIdRoute =
-  MusicHistoryPeriodAlbumAlbumIdRouteImport.update({
-    id: '/album/$albumId',
-    path: '/album/$albumId',
-    getParentRoute: () => MusicHistoryPeriodRoute,
-  } as any)
 const MusicListPeriodListeningIdDeleteRoute =
   MusicListPeriodListeningIdDeleteRouteImport.update({
     id: '/$listeningId/delete',
@@ -1215,12 +1230,6 @@ const MusicListPeriodListeningIdEditRoute =
   MusicListPeriodListeningIdEditRouteImport.update({
     id: '/$listeningId/edit',
     path: '/$listeningId/edit',
-    getParentRoute: () => MusicListPeriodRoute,
-  } as any)
-const MusicListPeriodAlbumAlbumIdRoute =
-  MusicListPeriodAlbumAlbumIdRouteImport.update({
-    id: '/album/$albumId',
-    path: '/album/$albumId',
     getParentRoute: () => MusicListPeriodRoute,
   } as any)
 const ShowsPlacesPlaceIdDetailsIndexRoute =
@@ -1469,6 +1478,18 @@ const LifespanListListObjectIdEventEventIdEditRoute =
     path: '/$objectId/event/$eventId/edit',
     getParentRoute: () => LifespanListListRoute,
   } as any)
+const MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRoute =
+  MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRouteImport.update({
+    id: '/listening/$listeningId/delete',
+    path: '/listening/$listeningId/delete',
+    getParentRoute: () => MusicAlbumAlbumIdDetailsRoute,
+  } as any)
+const MusicAlbumAlbumIdDetailsListeningListeningIdEditRoute =
+  MusicAlbumAlbumIdDetailsListeningListeningIdEditRouteImport.update({
+    id: '/listening/$listeningId/edit',
+    path: '/listening/$listeningId/edit',
+    getParentRoute: () => MusicAlbumAlbumIdDetailsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof HomeIndexRoute
@@ -1598,6 +1619,7 @@ export interface FileRoutesByFullPath {
   '/money/categories/add': typeof MoneyCategoriesListAddRoute
   '/money/tags/add': typeof MoneyTagsListAddRoute
   '/money/transactions/$type/$id': typeof MoneyTransactionsTypeIdRoute
+  '/music/album/$albumId': typeof MusicAlbumAlbumIdDetailsRouteWithChildren
   '/music/genres/add': typeof MusicGenresListAddRoute
   '/music/history/$period/add': typeof MusicHistoryPeriodAddRoute
   '/music/list/$period/add': typeof MusicListPeriodAddRoute
@@ -1634,7 +1656,6 @@ export interface FileRoutesByFullPath {
   '/comic/list/$workId/edit': typeof ComicListListWorkIdEditRoute
   '/comic/work/$workId/edition/add': typeof ComicWorkWorkIdEditionAddRoute
   '/comic/work/$workId/reading/add': typeof ComicWorkWorkIdReadingAddRoute
-  '/entities/$entityId/album/$albumId': typeof EntitiesEntityIdDetailsAlbumAlbumIdRoute
   '/game/details/$gameId/edit': typeof GameDetailsDetailsGameIdEditRoute
   '/game/integrations/import/$store': typeof GameIntegrationsIntegrationsImportStoreRoute
   '/game/list/$gameId/edit': typeof GameListListGameIdEditRoute
@@ -1650,12 +1671,12 @@ export interface FileRoutesByFullPath {
   '/money/tags/$tagId/delete': typeof MoneyTagsListTagIdDeleteRoute
   '/money/tags/$tagId/edit': typeof MoneyTagsListTagIdEditRoute
   '/money/transactions/$period/transaction/add': typeof MoneyTransactionsPeriodTransactionAddRoute
+  '/music/album/$albumId/add': typeof MusicAlbumAlbumIdDetailsAddRoute
+  '/music/album/$albumId/edit': typeof MusicAlbumAlbumIdDetailsEditRoute
   '/music/genres/delete/$id': typeof MusicGenresListDeleteIdRoute
   '/music/genres/edit/$id': typeof MusicGenresListEditIdRoute
-  '/music/history/$period/album/$albumId': typeof MusicHistoryPeriodAlbumAlbumIdRoute
   '/music/list/$period/$listeningId/delete': typeof MusicListPeriodListeningIdDeleteRoute
   '/music/list/$period/$listeningId/edit': typeof MusicListPeriodListeningIdEditRoute
-  '/music/list/$period/album/$albumId': typeof MusicListPeriodAlbumAlbumIdRoute
   '/shows/places/$placeId/edit': typeof ShowsPlacesPlaceIdDetailsEditRoute
   '/shows/places/delete/$placeId': typeof ShowsPlacesListDeletePlaceIdRoute
   '/shows/places/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
@@ -1666,6 +1687,7 @@ export interface FileRoutesByFullPath {
   '/shows/works/edit/$workId': typeof ShowsWorksListEditWorkIdRoute
   '/sport/list/delete/$activityId': typeof SportListListDeleteActivityIdRoute
   '/sport/list/edit/$activityId': typeof SportListListEditActivityIdRoute
+  '/music/album/$albumId/': typeof MusicAlbumAlbumIdDetailsIndexRoute
   '/shows/places/$placeId/': typeof ShowsPlacesPlaceIdDetailsIndexRoute
   '/shows/spectacles/$spectacleId/': typeof ShowsSpectaclesSpectacleIdDetailsIndexRoute
   '/book/book/$bookId/edition/$editionId/delete': typeof BookBookBookIdEditionEditionIdDeleteRoute
@@ -1697,6 +1719,8 @@ export interface FileRoutesByFullPath {
   '/game/details/$gameId/play/$playId/edit': typeof GameDetailsDetailsGameIdPlayPlayIdEditRoute
   '/lifespan/list/$objectId/event/$eventId/delete': typeof LifespanListListObjectIdEventEventIdDeleteRoute
   '/lifespan/list/$objectId/event/$eventId/edit': typeof LifespanListListObjectIdEventEventIdEditRoute
+  '/music/album/$albumId/listening/$listeningId/delete': typeof MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRoute
+  '/music/album/$albumId/listening/$listeningId/edit': typeof MusicAlbumAlbumIdDetailsListeningListeningIdEditRoute
 }
 export interface FileRoutesByTo {
   '/context-tags': typeof ContextTagsListIndexRoute
@@ -1835,7 +1859,6 @@ export interface FileRoutesByTo {
   '/comic/list/$workId/edit': typeof ComicListListWorkIdEditRoute
   '/comic/work/$workId/edition/add': typeof ComicWorkWorkIdEditionAddRoute
   '/comic/work/$workId/reading/add': typeof ComicWorkWorkIdReadingAddRoute
-  '/entities/$entityId/album/$albumId': typeof EntitiesEntityIdDetailsAlbumAlbumIdRoute
   '/game/details/$gameId/edit': typeof GameDetailsDetailsGameIdEditRoute
   '/game/integrations/import/$store': typeof GameIntegrationsIntegrationsImportStoreRoute
   '/game/list/$gameId/edit': typeof GameListListGameIdEditRoute
@@ -1851,12 +1874,12 @@ export interface FileRoutesByTo {
   '/money/tags/$tagId/delete': typeof MoneyTagsListTagIdDeleteRoute
   '/money/tags/$tagId/edit': typeof MoneyTagsListTagIdEditRoute
   '/money/transactions/$period/transaction/add': typeof MoneyTransactionsPeriodTransactionAddRoute
+  '/music/album/$albumId/add': typeof MusicAlbumAlbumIdDetailsAddRoute
+  '/music/album/$albumId/edit': typeof MusicAlbumAlbumIdDetailsEditRoute
   '/music/genres/delete/$id': typeof MusicGenresListDeleteIdRoute
   '/music/genres/edit/$id': typeof MusicGenresListEditIdRoute
-  '/music/history/$period/album/$albumId': typeof MusicHistoryPeriodAlbumAlbumIdRoute
   '/music/list/$period/$listeningId/delete': typeof MusicListPeriodListeningIdDeleteRoute
   '/music/list/$period/$listeningId/edit': typeof MusicListPeriodListeningIdEditRoute
-  '/music/list/$period/album/$albumId': typeof MusicListPeriodAlbumAlbumIdRoute
   '/shows/places/$placeId/edit': typeof ShowsPlacesPlaceIdDetailsEditRoute
   '/shows/places/delete/$placeId': typeof ShowsPlacesListDeletePlaceIdRoute
   '/shows/places/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
@@ -1867,6 +1890,7 @@ export interface FileRoutesByTo {
   '/shows/works/edit/$workId': typeof ShowsWorksListEditWorkIdRoute
   '/sport/list/delete/$activityId': typeof SportListListDeleteActivityIdRoute
   '/sport/list/edit/$activityId': typeof SportListListEditActivityIdRoute
+  '/music/album/$albumId': typeof MusicAlbumAlbumIdDetailsIndexRoute
   '/shows/places/$placeId': typeof ShowsPlacesPlaceIdDetailsIndexRoute
   '/shows/spectacles/$spectacleId': typeof ShowsSpectaclesSpectacleIdDetailsIndexRoute
   '/book/book/$bookId/edition/$editionId/delete': typeof BookBookBookIdEditionEditionIdDeleteRoute
@@ -1898,6 +1922,8 @@ export interface FileRoutesByTo {
   '/game/details/$gameId/play/$playId/edit': typeof GameDetailsDetailsGameIdPlayPlayIdEditRoute
   '/lifespan/list/$objectId/event/$eventId/delete': typeof LifespanListListObjectIdEventEventIdDeleteRoute
   '/lifespan/list/$objectId/event/$eventId/edit': typeof LifespanListListObjectIdEventEventIdEditRoute
+  '/music/album/$albumId/listening/$listeningId/delete': typeof MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRoute
+  '/music/album/$albumId/listening/$listeningId/edit': typeof MusicAlbumAlbumIdDetailsListeningListeningIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -2030,6 +2056,7 @@ export interface FileRoutesById {
   '/money/categories/_list/add': typeof MoneyCategoriesListAddRoute
   '/money/tags/_list/add': typeof MoneyTagsListAddRoute
   '/money/transactions/$type/$id': typeof MoneyTransactionsTypeIdRoute
+  '/music/album/$albumId/_details': typeof MusicAlbumAlbumIdDetailsRouteWithChildren
   '/music/genres/_list/add': typeof MusicGenresListAddRoute
   '/music/history/$period/add': typeof MusicHistoryPeriodAddRoute
   '/music/list/$period/add': typeof MusicListPeriodAddRoute
@@ -2066,7 +2093,6 @@ export interface FileRoutesById {
   '/comic/list/_list/$workId/edit': typeof ComicListListWorkIdEditRoute
   '/comic/work/$workId/edition/add': typeof ComicWorkWorkIdEditionAddRoute
   '/comic/work/$workId/reading/add': typeof ComicWorkWorkIdReadingAddRoute
-  '/entities/$entityId/_details/album/$albumId': typeof EntitiesEntityIdDetailsAlbumAlbumIdRoute
   '/game/details/_details/$gameId/edit': typeof GameDetailsDetailsGameIdEditRoute
   '/game/integrations/_integrations/import/$store': typeof GameIntegrationsIntegrationsImportStoreRoute
   '/game/list/_list/$gameId/edit': typeof GameListListGameIdEditRoute
@@ -2082,12 +2108,12 @@ export interface FileRoutesById {
   '/money/tags/_list/$tagId/delete': typeof MoneyTagsListTagIdDeleteRoute
   '/money/tags/_list/$tagId/edit': typeof MoneyTagsListTagIdEditRoute
   '/money/transactions/$period/transaction/add': typeof MoneyTransactionsPeriodTransactionAddRoute
+  '/music/album/$albumId/_details/add': typeof MusicAlbumAlbumIdDetailsAddRoute
+  '/music/album/$albumId/_details/edit': typeof MusicAlbumAlbumIdDetailsEditRoute
   '/music/genres/_list/delete/$id': typeof MusicGenresListDeleteIdRoute
   '/music/genres/_list/edit/$id': typeof MusicGenresListEditIdRoute
-  '/music/history/$period/album/$albumId': typeof MusicHistoryPeriodAlbumAlbumIdRoute
   '/music/list/$period/$listeningId/delete': typeof MusicListPeriodListeningIdDeleteRoute
   '/music/list/$period/$listeningId/edit': typeof MusicListPeriodListeningIdEditRoute
-  '/music/list/$period/album/$albumId': typeof MusicListPeriodAlbumAlbumIdRoute
   '/shows/places/$placeId/_details/edit': typeof ShowsPlacesPlaceIdDetailsEditRoute
   '/shows/places/_list/delete/$placeId': typeof ShowsPlacesListDeletePlaceIdRoute
   '/shows/places/_list/edit/$placeId': typeof ShowsPlacesListEditPlaceIdRoute
@@ -2098,6 +2124,7 @@ export interface FileRoutesById {
   '/shows/works/_list/edit/$workId': typeof ShowsWorksListEditWorkIdRoute
   '/sport/list/_list/delete/$activityId': typeof SportListListDeleteActivityIdRoute
   '/sport/list/_list/edit/$activityId': typeof SportListListEditActivityIdRoute
+  '/music/album/$albumId/_details/': typeof MusicAlbumAlbumIdDetailsIndexRoute
   '/shows/places/$placeId/_details/': typeof ShowsPlacesPlaceIdDetailsIndexRoute
   '/shows/spectacles/$spectacleId/_details/': typeof ShowsSpectaclesSpectacleIdDetailsIndexRoute
   '/book/book/$bookId/edition/$editionId/delete': typeof BookBookBookIdEditionEditionIdDeleteRoute
@@ -2129,6 +2156,8 @@ export interface FileRoutesById {
   '/game/details/_details/$gameId/play/$playId/edit': typeof GameDetailsDetailsGameIdPlayPlayIdEditRoute
   '/lifespan/list/_list/$objectId/event/$eventId/delete': typeof LifespanListListObjectIdEventEventIdDeleteRoute
   '/lifespan/list/_list/$objectId/event/$eventId/edit': typeof LifespanListListObjectIdEventEventIdEditRoute
+  '/music/album/$albumId/_details/listening/$listeningId/delete': typeof MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRoute
+  '/music/album/$albumId/_details/listening/$listeningId/edit': typeof MusicAlbumAlbumIdDetailsListeningListeningIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -2260,6 +2289,7 @@ export interface FileRouteTypes {
     | '/money/categories/add'
     | '/money/tags/add'
     | '/money/transactions/$type/$id'
+    | '/music/album/$albumId'
     | '/music/genres/add'
     | '/music/history/$period/add'
     | '/music/list/$period/add'
@@ -2296,7 +2326,6 @@ export interface FileRouteTypes {
     | '/comic/list/$workId/edit'
     | '/comic/work/$workId/edition/add'
     | '/comic/work/$workId/reading/add'
-    | '/entities/$entityId/album/$albumId'
     | '/game/details/$gameId/edit'
     | '/game/integrations/import/$store'
     | '/game/list/$gameId/edit'
@@ -2312,12 +2341,12 @@ export interface FileRouteTypes {
     | '/money/tags/$tagId/delete'
     | '/money/tags/$tagId/edit'
     | '/money/transactions/$period/transaction/add'
+    | '/music/album/$albumId/add'
+    | '/music/album/$albumId/edit'
     | '/music/genres/delete/$id'
     | '/music/genres/edit/$id'
-    | '/music/history/$period/album/$albumId'
     | '/music/list/$period/$listeningId/delete'
     | '/music/list/$period/$listeningId/edit'
-    | '/music/list/$period/album/$albumId'
     | '/shows/places/$placeId/edit'
     | '/shows/places/delete/$placeId'
     | '/shows/places/edit/$placeId'
@@ -2328,6 +2357,7 @@ export interface FileRouteTypes {
     | '/shows/works/edit/$workId'
     | '/sport/list/delete/$activityId'
     | '/sport/list/edit/$activityId'
+    | '/music/album/$albumId/'
     | '/shows/places/$placeId/'
     | '/shows/spectacles/$spectacleId/'
     | '/book/book/$bookId/edition/$editionId/delete'
@@ -2359,6 +2389,8 @@ export interface FileRouteTypes {
     | '/game/details/$gameId/play/$playId/edit'
     | '/lifespan/list/$objectId/event/$eventId/delete'
     | '/lifespan/list/$objectId/event/$eventId/edit'
+    | '/music/album/$albumId/listening/$listeningId/delete'
+    | '/music/album/$albumId/listening/$listeningId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/context-tags'
@@ -2497,7 +2529,6 @@ export interface FileRouteTypes {
     | '/comic/list/$workId/edit'
     | '/comic/work/$workId/edition/add'
     | '/comic/work/$workId/reading/add'
-    | '/entities/$entityId/album/$albumId'
     | '/game/details/$gameId/edit'
     | '/game/integrations/import/$store'
     | '/game/list/$gameId/edit'
@@ -2513,12 +2544,12 @@ export interface FileRouteTypes {
     | '/money/tags/$tagId/delete'
     | '/money/tags/$tagId/edit'
     | '/money/transactions/$period/transaction/add'
+    | '/music/album/$albumId/add'
+    | '/music/album/$albumId/edit'
     | '/music/genres/delete/$id'
     | '/music/genres/edit/$id'
-    | '/music/history/$period/album/$albumId'
     | '/music/list/$period/$listeningId/delete'
     | '/music/list/$period/$listeningId/edit'
-    | '/music/list/$period/album/$albumId'
     | '/shows/places/$placeId/edit'
     | '/shows/places/delete/$placeId'
     | '/shows/places/edit/$placeId'
@@ -2529,6 +2560,7 @@ export interface FileRouteTypes {
     | '/shows/works/edit/$workId'
     | '/sport/list/delete/$activityId'
     | '/sport/list/edit/$activityId'
+    | '/music/album/$albumId'
     | '/shows/places/$placeId'
     | '/shows/spectacles/$spectacleId'
     | '/book/book/$bookId/edition/$editionId/delete'
@@ -2560,6 +2592,8 @@ export interface FileRouteTypes {
     | '/game/details/$gameId/play/$playId/edit'
     | '/lifespan/list/$objectId/event/$eventId/delete'
     | '/lifespan/list/$objectId/event/$eventId/edit'
+    | '/music/album/$albumId/listening/$listeningId/delete'
+    | '/music/album/$albumId/listening/$listeningId/edit'
   id:
     | '__root__'
     | '/_home'
@@ -2691,6 +2725,7 @@ export interface FileRouteTypes {
     | '/money/categories/_list/add'
     | '/money/tags/_list/add'
     | '/money/transactions/$type/$id'
+    | '/music/album/$albumId/_details'
     | '/music/genres/_list/add'
     | '/music/history/$period/add'
     | '/music/list/$period/add'
@@ -2727,7 +2762,6 @@ export interface FileRouteTypes {
     | '/comic/list/_list/$workId/edit'
     | '/comic/work/$workId/edition/add'
     | '/comic/work/$workId/reading/add'
-    | '/entities/$entityId/_details/album/$albumId'
     | '/game/details/_details/$gameId/edit'
     | '/game/integrations/_integrations/import/$store'
     | '/game/list/_list/$gameId/edit'
@@ -2743,12 +2777,12 @@ export interface FileRouteTypes {
     | '/money/tags/_list/$tagId/delete'
     | '/money/tags/_list/$tagId/edit'
     | '/money/transactions/$period/transaction/add'
+    | '/music/album/$albumId/_details/add'
+    | '/music/album/$albumId/_details/edit'
     | '/music/genres/_list/delete/$id'
     | '/music/genres/_list/edit/$id'
-    | '/music/history/$period/album/$albumId'
     | '/music/list/$period/$listeningId/delete'
     | '/music/list/$period/$listeningId/edit'
-    | '/music/list/$period/album/$albumId'
     | '/shows/places/$placeId/_details/edit'
     | '/shows/places/_list/delete/$placeId'
     | '/shows/places/_list/edit/$placeId'
@@ -2759,6 +2793,7 @@ export interface FileRouteTypes {
     | '/shows/works/_list/edit/$workId'
     | '/sport/list/_list/delete/$activityId'
     | '/sport/list/_list/edit/$activityId'
+    | '/music/album/$albumId/_details/'
     | '/shows/places/$placeId/_details/'
     | '/shows/spectacles/$spectacleId/_details/'
     | '/book/book/$bookId/edition/$editionId/delete'
@@ -2790,6 +2825,8 @@ export interface FileRouteTypes {
     | '/game/details/_details/$gameId/play/$playId/edit'
     | '/lifespan/list/_list/$objectId/event/$eventId/delete'
     | '/lifespan/list/_list/$objectId/event/$eventId/edit'
+    | '/music/album/$albumId/_details/listening/$listeningId/delete'
+    | '/music/album/$albumId/_details/listening/$listeningId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -3764,6 +3801,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MoneyTransactionsTypeIdRouteImport
       parentRoute: typeof MoneyRoute
     }
+    '/music/album/$albumId/_details': {
+      id: '/music/album/$albumId/_details'
+      path: '/album/$albumId'
+      fullPath: '/music/album/$albumId'
+      preLoaderRoute: typeof MusicAlbumAlbumIdDetailsRouteImport
+      parentRoute: typeof MusicRoute
+    }
     '/music/genres/_list/': {
       id: '/music/genres/_list/'
       path: '/'
@@ -3967,13 +4011,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComicWorkWorkIdReadingAddRouteImport
       parentRoute: typeof ComicWorkWorkIdRoute
     }
-    '/entities/$entityId/_details/album/$albumId': {
-      id: '/entities/$entityId/_details/album/$albumId'
-      path: '/album/$albumId'
-      fullPath: '/entities/$entityId/album/$albumId'
-      preLoaderRoute: typeof EntitiesEntityIdDetailsAlbumAlbumIdRouteImport
-      parentRoute: typeof EntitiesEntityIdDetailsRoute
-    }
     '/game/details/_details/$gameId/edit': {
       id: '/game/details/_details/$gameId/edit'
       path: '/edit'
@@ -4079,6 +4116,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MoneyTransactionsPeriodTransactionAddRouteImport
       parentRoute: typeof MoneyTransactionsPeriodRoute
     }
+    '/music/album/$albumId/_details/': {
+      id: '/music/album/$albumId/_details/'
+      path: '/'
+      fullPath: '/music/album/$albumId/'
+      preLoaderRoute: typeof MusicAlbumAlbumIdDetailsIndexRouteImport
+      parentRoute: typeof MusicAlbumAlbumIdDetailsRoute
+    }
+    '/music/album/$albumId/_details/add': {
+      id: '/music/album/$albumId/_details/add'
+      path: '/add'
+      fullPath: '/music/album/$albumId/add'
+      preLoaderRoute: typeof MusicAlbumAlbumIdDetailsAddRouteImport
+      parentRoute: typeof MusicAlbumAlbumIdDetailsRoute
+    }
+    '/music/album/$albumId/_details/edit': {
+      id: '/music/album/$albumId/_details/edit'
+      path: '/edit'
+      fullPath: '/music/album/$albumId/edit'
+      preLoaderRoute: typeof MusicAlbumAlbumIdDetailsEditRouteImport
+      parentRoute: typeof MusicAlbumAlbumIdDetailsRoute
+    }
     '/music/genres/_list/delete/$id': {
       id: '/music/genres/_list/delete/$id'
       path: '/delete/$id'
@@ -4093,13 +4151,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MusicGenresListEditIdRouteImport
       parentRoute: typeof MusicGenresListRoute
     }
-    '/music/history/$period/album/$albumId': {
-      id: '/music/history/$period/album/$albumId'
-      path: '/album/$albumId'
-      fullPath: '/music/history/$period/album/$albumId'
-      preLoaderRoute: typeof MusicHistoryPeriodAlbumAlbumIdRouteImport
-      parentRoute: typeof MusicHistoryPeriodRoute
-    }
     '/music/list/$period/$listeningId/delete': {
       id: '/music/list/$period/$listeningId/delete'
       path: '/$listeningId/delete'
@@ -4112,13 +4163,6 @@ declare module '@tanstack/react-router' {
       path: '/$listeningId/edit'
       fullPath: '/music/list/$period/$listeningId/edit'
       preLoaderRoute: typeof MusicListPeriodListeningIdEditRouteImport
-      parentRoute: typeof MusicListPeriodRoute
-    }
-    '/music/list/$period/album/$albumId': {
-      id: '/music/list/$period/album/$albumId'
-      path: '/album/$albumId'
-      fullPath: '/music/list/$period/album/$albumId'
-      preLoaderRoute: typeof MusicListPeriodAlbumAlbumIdRouteImport
       parentRoute: typeof MusicListPeriodRoute
     }
     '/shows/places/$placeId/_details/': {
@@ -4407,6 +4451,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/lifespan/list/$objectId/event/$eventId/edit'
       preLoaderRoute: typeof LifespanListListObjectIdEventEventIdEditRouteImport
       parentRoute: typeof LifespanListListRoute
+    }
+    '/music/album/$albumId/_details/listening/$listeningId/delete': {
+      id: '/music/album/$albumId/_details/listening/$listeningId/delete'
+      path: '/listening/$listeningId/delete'
+      fullPath: '/music/album/$albumId/listening/$listeningId/delete'
+      preLoaderRoute: typeof MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRouteImport
+      parentRoute: typeof MusicAlbumAlbumIdDetailsRoute
+    }
+    '/music/album/$albumId/_details/listening/$listeningId/edit': {
+      id: '/music/album/$albumId/_details/listening/$listeningId/edit'
+      path: '/listening/$listeningId/edit'
+      fullPath: '/music/album/$albumId/listening/$listeningId/edit'
+      preLoaderRoute: typeof MusicAlbumAlbumIdDetailsListeningListeningIdEditRouteImport
+      parentRoute: typeof MusicAlbumAlbumIdDetailsRoute
     }
   }
 }
@@ -4792,15 +4850,12 @@ const ContextTagsRouteWithChildren = ContextTagsRoute._addFileChildren(
 interface EntitiesEntityIdDetailsRouteChildren {
   EntitiesEntityIdDetailsEditRoute: typeof EntitiesEntityIdDetailsEditRoute
   EntitiesEntityIdDetailsIndexRoute: typeof EntitiesEntityIdDetailsIndexRoute
-  EntitiesEntityIdDetailsAlbumAlbumIdRoute: typeof EntitiesEntityIdDetailsAlbumAlbumIdRoute
 }
 
 const EntitiesEntityIdDetailsRouteChildren: EntitiesEntityIdDetailsRouteChildren =
   {
     EntitiesEntityIdDetailsEditRoute: EntitiesEntityIdDetailsEditRoute,
     EntitiesEntityIdDetailsIndexRoute: EntitiesEntityIdDetailsIndexRoute,
-    EntitiesEntityIdDetailsAlbumAlbumIdRoute:
-      EntitiesEntityIdDetailsAlbumAlbumIdRoute,
   }
 
 const EntitiesEntityIdDetailsRouteWithChildren =
@@ -5144,12 +5199,10 @@ const MusicGenresListRouteWithChildren = MusicGenresListRoute._addFileChildren(
 
 interface MusicHistoryPeriodRouteChildren {
   MusicHistoryPeriodAddRoute: typeof MusicHistoryPeriodAddRoute
-  MusicHistoryPeriodAlbumAlbumIdRoute: typeof MusicHistoryPeriodAlbumAlbumIdRoute
 }
 
 const MusicHistoryPeriodRouteChildren: MusicHistoryPeriodRouteChildren = {
   MusicHistoryPeriodAddRoute: MusicHistoryPeriodAddRoute,
-  MusicHistoryPeriodAlbumAlbumIdRoute: MusicHistoryPeriodAlbumAlbumIdRoute,
 }
 
 const MusicHistoryPeriodRouteWithChildren =
@@ -5159,14 +5212,12 @@ interface MusicListPeriodRouteChildren {
   MusicListPeriodAddRoute: typeof MusicListPeriodAddRoute
   MusicListPeriodListeningIdDeleteRoute: typeof MusicListPeriodListeningIdDeleteRoute
   MusicListPeriodListeningIdEditRoute: typeof MusicListPeriodListeningIdEditRoute
-  MusicListPeriodAlbumAlbumIdRoute: typeof MusicListPeriodAlbumAlbumIdRoute
 }
 
 const MusicListPeriodRouteChildren: MusicListPeriodRouteChildren = {
   MusicListPeriodAddRoute: MusicListPeriodAddRoute,
   MusicListPeriodListeningIdDeleteRoute: MusicListPeriodListeningIdDeleteRoute,
   MusicListPeriodListeningIdEditRoute: MusicListPeriodListeningIdEditRoute,
-  MusicListPeriodAlbumAlbumIdRoute: MusicListPeriodAlbumAlbumIdRoute,
 }
 
 const MusicListPeriodRouteWithChildren = MusicListPeriodRoute._addFileChildren(
@@ -5185,6 +5236,30 @@ const MusicStatsYearRouteWithChildren = MusicStatsYearRoute._addFileChildren(
   MusicStatsYearRouteChildren,
 )
 
+interface MusicAlbumAlbumIdDetailsRouteChildren {
+  MusicAlbumAlbumIdDetailsAddRoute: typeof MusicAlbumAlbumIdDetailsAddRoute
+  MusicAlbumAlbumIdDetailsEditRoute: typeof MusicAlbumAlbumIdDetailsEditRoute
+  MusicAlbumAlbumIdDetailsIndexRoute: typeof MusicAlbumAlbumIdDetailsIndexRoute
+  MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRoute: typeof MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRoute
+  MusicAlbumAlbumIdDetailsListeningListeningIdEditRoute: typeof MusicAlbumAlbumIdDetailsListeningListeningIdEditRoute
+}
+
+const MusicAlbumAlbumIdDetailsRouteChildren: MusicAlbumAlbumIdDetailsRouteChildren =
+  {
+    MusicAlbumAlbumIdDetailsAddRoute: MusicAlbumAlbumIdDetailsAddRoute,
+    MusicAlbumAlbumIdDetailsEditRoute: MusicAlbumAlbumIdDetailsEditRoute,
+    MusicAlbumAlbumIdDetailsIndexRoute: MusicAlbumAlbumIdDetailsIndexRoute,
+    MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRoute:
+      MusicAlbumAlbumIdDetailsListeningListeningIdDeleteRoute,
+    MusicAlbumAlbumIdDetailsListeningListeningIdEditRoute:
+      MusicAlbumAlbumIdDetailsListeningListeningIdEditRoute,
+  }
+
+const MusicAlbumAlbumIdDetailsRouteWithChildren =
+  MusicAlbumAlbumIdDetailsRoute._addFileChildren(
+    MusicAlbumAlbumIdDetailsRouteChildren,
+  )
+
 interface MusicRouteChildren {
   MusicIndexRoute: typeof MusicIndexRoute
   MusicGenresListRoute: typeof MusicGenresListRouteWithChildren
@@ -5194,6 +5269,7 @@ interface MusicRouteChildren {
   MusicHistoryIndexRoute: typeof MusicHistoryIndexRoute
   MusicListIndexRoute: typeof MusicListIndexRoute
   MusicStatsIndexRoute: typeof MusicStatsIndexRoute
+  MusicAlbumAlbumIdDetailsRoute: typeof MusicAlbumAlbumIdDetailsRouteWithChildren
 }
 
 const MusicRouteChildren: MusicRouteChildren = {
@@ -5205,6 +5281,7 @@ const MusicRouteChildren: MusicRouteChildren = {
   MusicHistoryIndexRoute: MusicHistoryIndexRoute,
   MusicListIndexRoute: MusicListIndexRoute,
   MusicStatsIndexRoute: MusicStatsIndexRoute,
+  MusicAlbumAlbumIdDetailsRoute: MusicAlbumAlbumIdDetailsRouteWithChildren,
 }
 
 const MusicRouteWithChildren = MusicRoute._addFileChildren(MusicRouteChildren)

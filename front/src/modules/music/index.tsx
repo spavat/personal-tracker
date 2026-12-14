@@ -38,6 +38,9 @@ const links = [
 	},
 ];
 
+// the pages whose add modal takes an album to listen again (`albumId`)
+const PAGES_WITH_ADD = /^\/music\/((list|history)\/\d{4}-\d{2}|stats\/\d{4})$/;
+
 export default function AppMusic() {
 	const navigate = useNavigate();
 	const location = useLocation();
@@ -59,7 +62,17 @@ export default function AppMusic() {
 	);
 	useHotkeys("ctrl+shift+f", () => setSearchModalOpen(true), { preventDefault: true });
 
-	function clickItem(album: MusicAlbum) {
+	// over the current page when it has an add modal, else over the album's page
+	function addListening(album: MusicAlbum) {
+		if (!PAGES_WITH_ADD.test(location.pathname)) {
+			navigate({
+				to: "/music/album/$albumId/add",
+				params: { albumId: album.id },
+				search: { returnTo: `/music/album/${album.id}` },
+				mask: { to: "/music/album/$albumId", params: { albumId: album.id } },
+			});
+			return;
+		}
 		navigate({
 			to: `${location.pathname}/add`,
 			search: { returnTo: location.pathname, albumId: album.id },
@@ -83,7 +96,11 @@ export default function AppMusic() {
 					queryFn={searchAlbums}
 					renderItem={renderResultItem}
 					linkItem={linkItem}
-					clickItem={isOwner ? clickItem : undefined}
+					actions={
+						isOwner
+							? [{ label: "Nouvelle écoute", icon: "fa-solid fa-headphones", onClick: addListening }]
+							: undefined
+					}
 				/>
 			</div>
 		</>

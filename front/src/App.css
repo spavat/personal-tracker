@@ -693,6 +693,13 @@
 					line-height: 2lh;
 				}
 
+				.result-actions {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					gap: 4px;
+				}
+
 				&:hover {
 					background-color: var(--hover-background);
 				}

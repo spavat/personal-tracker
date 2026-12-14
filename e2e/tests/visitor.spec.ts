@@ -267,6 +267,32 @@ test.describe("anonymous visitor", () => {
 			await expect(page.getByRole("dialog", { name: "Ajouter une écoute" })).toHaveCount(0);
 		});
 
+		test("album page without edit or delete buttons", async ({ page }) => {
+			await page.goto("/music/list/2026-10");
+			await page.getByRole("link", { name: discovery.album, exact: true }).click();
+			await expect(page).toHaveURL(/\/music\/album\/[0-9a-f-]{36}$/);
+			await expect(page.getByRole("heading", { name: discovery.album, level: 2 })).toBeVisible();
+			await expect(page.locator("table.listenings tbody tr")).toHaveCount(1);
+			await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
+			await expect(page.getByTitle("Modifier")).toHaveCount(0);
+			await expect(page.getByTitle("Supprimer")).toHaveCount(0);
+
+			await page.goto(`${new URL(page.url()).pathname}/edit?returnTo=/`);
+			await expect(page).toHaveURL("/");
+		});
+
+		test("search opens the album page, without new listening button", async ({ page }) => {
+			await page.goto("/music/list/2026-10");
+			await expect(page.getByText(`${discovery.artist} - ${discovery.album}`)).toBeVisible();
+			await page.keyboard.press("Control+Shift+F");
+			await page.getByPlaceholder("Recherche").fill(discovery.album);
+			const result = page.locator(".search .result-item").first();
+			await expect(result).toBeVisible();
+			await expect(result.getByRole("button", { name: "Nouvelle écoute" })).toHaveCount(0);
+			await result.click();
+			await expect(page.getByRole("heading", { name: discovery.album, level: 2 })).toBeVisible();
+		});
+
 		test("has no Genres submenu", async ({ page }) => {
 			await page.goto("/music/history/2026-10");
 			await expect(page.getByRole("link", { name: "Liste" })).toBeVisible();

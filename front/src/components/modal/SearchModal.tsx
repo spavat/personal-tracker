@@ -5,14 +5,22 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { useSearch } from "../../hooks/use-search";
 import Modal from "./Modal";
 
+// A button of each result, beside its link (e.g. a new listening of the album): the search closes after it
+export type SearchAction<T> = {
+	label: string;
+	icon: string;
+	onClick: (item: T) => void;
+};
+
 type SearchProps<T> = {
 	isOpen: boolean;
 	onClose: () => void;
 	queryKey: string[];
 	queryFn: (search: string) => Promise<Array<T>>;
-	renderItem: (item: T, selected: boolean, clickFn: (id: T) => void) => React.ReactNode;
+	// `actions`: the result's action buttons, placed by the module
+	renderItem: (item: T, selected: boolean, clickFn: (id: T) => void, actions: React.ReactNode) => React.ReactNode;
 	linkItem: (item: T) => string | null;
-	clickItem?: (item: T) => void;
+	actions?: Array<SearchAction<T>>;
 };
 
 export default function SearchModal<T>({
@@ -22,7 +30,7 @@ export default function SearchModal<T>({
 	queryFn,
 	renderItem,
 	linkItem,
-	clickItem,
+	actions,
 }: SearchProps<T>) {
 	const navigate = useNavigate();
 
@@ -77,11 +85,6 @@ export default function SearchModal<T>({
 	}
 
 	function navigateTo(item: T) {
-		if (clickItem) {
-			clickItem(item);
-			closeModal();
-			return;
-		}
 		const link = linkItem(item);
 		if (!link) {
 			return;
@@ -91,6 +94,32 @@ export default function SearchModal<T>({
 	}
 	function clickProgram(item: T) {
 		navigateTo(item);
+	}
+
+	function renderActions(item: T) {
+		if (!actions?.length) {
+			return null;
+		}
+		return (
+			<div className="result-actions">
+				{actions.map((action) => (
+					<button
+						key={action.label}
+						type="button"
+						title={action.label}
+						aria-label={action.label}
+						onClick={(e) => {
+							// not the result's own click (its link)
+							e.stopPropagation();
+							action.onClick(item);
+							closeModal();
+						}}
+					>
+						<i className={action.icon}></i>
+					</button>
+				))}
+			</div>
+		);
 	}
 
 	useHotkeys("up", () => navigateResults("up"), { enableOnFormTags: true });
@@ -128,7 +157,9 @@ export default function SearchModal<T>({
 			</div>
 
 			<div className="results">
-				{(data ?? []).map((program, i) => renderItem(program, index === i, clickProgram))}
+				{(data ?? []).map((program, i) =>
+					renderItem(program, index === i, clickProgram, renderActions(program)),
+				)}
 			</div>
 
 			<div className="footer">

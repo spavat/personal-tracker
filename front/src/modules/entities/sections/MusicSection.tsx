@@ -1,12 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
 import { formatDate } from "../../../utils";
 import { entityAlbumsQuery } from "../../music/api";
 
-// The albums the entity is credited on, each opening its details over the page
+// The albums the entity is credited on, each to its page
 export default function MusicSection({ entityId }: { entityId: string }) {
-	const location = useLocation();
 	const { data: albums } = useSuspenseQuery(entityAlbumsQuery(entityId));
 
 	return (
@@ -25,14 +24,7 @@ export default function MusicSection({ entityId }: { entityId: string }) {
 					{albums.map((album) => (
 						<tr key={album.id}>
 							<td className="cell-text">
-								<Link
-									to="/entities/$entityId/album/$albumId"
-									params={{ entityId, albumId: album.id }}
-									search={{ returnTo: location.pathname }}
-									replace
-									resetScroll={false}
-									mask={{ to: "/entities/$entityId", params: { entityId } }}
-								>
+								<Link to="/music/album/$albumId" params={{ albumId: album.id }}>
 									{album.title}
 								</Link>
 							</td>

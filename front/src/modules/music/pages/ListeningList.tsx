@@ -76,14 +76,7 @@ export default function ListeningList({ period }: { period: string }) {
 								</td>
 								<td className="cell-text">
 									<AlbumArtistLinks album={listening.album} /> -{" "}
-									<Link
-										to="/music/list/$period/album/$albumId"
-										params={{ period, albumId: listening.album.id }}
-										search={{ returnTo: location.pathname }}
-										replace
-										resetScroll={false}
-										mask={{ to: "/music/list/$period", params: { period } }}
-									>
+									<Link to="/music/album/$albumId" params={{ albumId: listening.album.id }}>
 										{listening.album.title}
 									</Link>
 								</td>

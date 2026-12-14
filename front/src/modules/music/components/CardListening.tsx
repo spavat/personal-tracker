@@ -1,17 +1,15 @@
 import { listeningDuration, type MusicListening } from "@personal-tracker/shared/music";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
 import ContextTagBadge from "../../../components/display/ContextTagBadge";
 import { formatFullDate, getDurationString } from "../../../utils";
 import AlbumArtistLinks from "./AlbumArtistLinks";
 import AlbumArtistPictures from "./AlbumArtistPictures";
 
-// A listening: its album's artists, title (opening its details over the history of its month) and release year, its
+// A listening: its album's artists, title (to its page) and release year, its
 // date and the time listened, its context tags
 export default function CardListening({ listening }: { listening: MusicListening }) {
-	const location = useLocation();
 	const { album } = listening;
-	const period = listening.date.substring(0, 7);
 
 	return (
 		<div className="card_item listening">
@@ -22,14 +20,7 @@ export default function CardListening({ listening }: { listening: MusicListening
 				</span>
 				<br />
 				<span className="title">
-					<Link
-						to="/music/history/$period/album/$albumId"
-						params={{ period, albumId: album.id }}
-						search={{ returnTo: location.pathname }}
-						replace
-						resetScroll={false}
-						mask={{ to: "/music/history/$period", params: { period } }}
-					>
+					<Link to="/music/album/$albumId" params={{ albumId: album.id }}>
 						{album.title}
 					</Link>
 				</span>{" "}

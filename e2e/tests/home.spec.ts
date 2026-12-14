@@ -47,9 +47,7 @@ test.describe("Home", () => {
 		await expect(cards.first()).toContainText("Discovery (2001)");
 
 		await cards.first().getByRole("link", { name: "Discovery" }).click();
-		const dialog = page.getByRole("dialog", { name: "Discovery" });
-		await expect(dialog.getByRole("heading", { name: "1 écoute" })).toBeVisible();
-		await dialog.getByRole("button", { name: "Close modal" }).click();
-		await expect(page).toHaveURL("/");
+		await expect(page).toHaveURL(/\/music\/album\/[0-9a-f-]+$/);
+		await expect(page.getByRole("heading", { name: "Discovery", level: 2 })).toBeVisible();
 	});
 });

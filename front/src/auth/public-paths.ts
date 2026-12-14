@@ -14,6 +14,7 @@ const PUBLIC_PATHS = [
 	/^\/music(\/(history|list|stats))?$/,
 	/^\/music\/(history|list)\/\d{4}-\d{2}$/,
 	/^\/music\/stats\/\d{4}$/,
+	/^\/music\/album\/[0-9a-f-]{36}$/,
 	/^\/book(\/(history|list|series))?$/,
 	/^\/book\/history\/\d{4}$/,
 	/^\/book\/(book|series)\/[0-9a-f-]{36}$/,
