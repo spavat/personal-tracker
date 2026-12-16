@@ -94,56 +94,57 @@ export default function CompletionRow({
 
 	return (
 		<div className="form panel completion-row">
-			<div className="completion-head">
+			<div className="panel">
 				<h3>
 					<Link to="/entities/$entityId" params={{ entityId: entity.id }} target="_blank">
 						{entity.name}
 					</Link>
 				</h3>
-				<label className="form-field">
-					{/* the hint on the label line: the selects of the row stay aligned */}
-					<span>
-						Type
-						{entity.kind === "unknown" && kind === suggested.kind && kind !== "unknown" && (
-							<span className="smalltext"> · suggéré</span>
-						)}
-					</span>
-					<select value={kind} onChange={(e) => setKind(e.target.value as EntityKind)}>
-						{Object.entries(KIND_LABELS).map(([value, label]) => (
-							<option key={value} value={value}>
-								{label}
-							</option>
-						))}
-					</select>
-				</label>
-				{kind === "work" && (
+				<div className="completion-head">
 					<label className="form-field">
-						<span>Support</span>
-						<select value={medium} onChange={(e) => setMedium(e.target.value as EntityWorkMedium | "")}>
-							<option value="">—</option>
-							{Object.entries(MEDIUM_LABELS).map(([value, label]) => (
+						{/* the hint on the label line: the selects of the row stay aligned */}
+						<span>
+							Type
+							{entity.kind === "unknown" && kind === suggested.kind && kind !== "unknown" && (
+								<span className="smalltext"> · suggéré</span>
+							)}
+						</span>
+						<select value={kind} onChange={(e) => setKind(e.target.value as EntityKind)}>
+							{Object.entries(KIND_LABELS).map(([value, label]) => (
 								<option key={value} value={value}>
 									{label}
 								</option>
 							))}
 						</select>
 					</label>
-				)}
+					{kind === "work" && (
+						<label className="form-field">
+							<span>Support</span>
+							<select value={medium} onChange={(e) => setMedium(e.target.value as EntityWorkMedium | "")}>
+								<option value="">—</option>
+								{Object.entries(MEDIUM_LABELS).map(([value, label]) => (
+									<option key={value} value={value}>
+										{label}
+									</option>
+								))}
+							</select>
+						</label>
+					)}
+				</div>
+
+				{/* Deezer for every row; the other sources on demand */}
+				<PortraitCandidates
+					name={entity.name}
+					picture={picture}
+					onPictureChange={setPicture}
+					externalIds={externalIds}
+					onExternalIdsChange={setExternalIds}
+					noPicture={noPicture}
+					onNoPictureChange={setNoPicture}
+					initialSources={["deezer"]}
+					onCroppingChange={setIsCropping}
+				/>
 			</div>
-
-			{/* Deezer for every row; the other sources on demand */}
-			<PortraitCandidates
-				name={entity.name}
-				picture={picture}
-				onPictureChange={setPicture}
-				externalIds={externalIds}
-				onExternalIdsChange={setExternalIds}
-				noPicture={noPicture}
-				onNoPictureChange={setNoPicture}
-				initialSources={["deezer"]}
-				onCroppingChange={setIsCropping}
-			/>
-
 			<div className="form-footer">
 				<MutationError error={saveMutation.error} />
 				<button type="button" onClick={onSkip}>

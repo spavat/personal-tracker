@@ -494,9 +494,6 @@
 			li {
 				list-style: none;
 			}
-			a:hover {
-				background-color: red;
-			}
 			a > span.date {
 				border: #000;
 			}
