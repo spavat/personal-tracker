@@ -1,3 +1,4 @@
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { memo, useState } from "react";
 import {
 	BarChart,
@@ -9,6 +10,7 @@ import {
 	Rectangle,
 	CartesianGrid,
 	LabelList,
+	Text,
 	Tooltip,
 } from "recharts";
 
@@ -18,9 +20,11 @@ import { BAR_COLOR, BAR_HIGHLIGHT_COLOR, GRID_COLOR, HOVER_CURSOR, formatHours, 
 export const DurationRanking = memo(function DurationRanking({
 	data,
 	setSelected,
+	linkOf,
 }: {
 	data: any;
 	setSelected?: (val: string) => void;
+	linkOf?: (key: string) => LinkProps;
 }) {
 	const [key, setKey] = useState<string>("");
 	const height = data.length * 20 + 50;
@@ -47,7 +51,20 @@ export const DurationRanking = memo(function DurationRanking({
 					domain={[0, ticks.at(-1) ?? 0]}
 					tickFormatter={formatHours}
 				/>
-				<YAxis dataKey="name" type="category" width={200} interval={0} />
+				<YAxis
+					dataKey="name"
+					type="category"
+					width={200}
+					interval={0}
+					tick={
+						linkOf &&
+						((props: any) => (
+							<Link {...linkOf(data[props.payload.index].key)}>
+								<Text {...props}>{props.payload.value}</Text>
+							</Link>
+						))
+					}
+				/>
 				{/* recharts only tracks the hovered bar through a Tooltip: an empty one gives the hover effect without the box */}
 				<Tooltip content={() => null} cursor={HOVER_CURSOR} />
 				<Bar

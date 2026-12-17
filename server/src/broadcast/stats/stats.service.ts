@@ -9,6 +9,7 @@ import { BroadcastRepository } from "../broadcast.repository.js";
 export type StatsQuery = z.infer<typeof StatsRequestSchema>;
 
 type Duration = { name: string; duration: number };
+type ProgramDuration = Duration & { key: string };
 
 @Injectable()
 export class StatsService {
@@ -20,12 +21,12 @@ export class StatsService {
 		this.logger.log("stats");
 		const programs = await this.repo.findStatsRaw({ from, to });
 
-		const byProgram: Record<string, Duration> = {};
-		const byTag: Record<string, Duration & { details: Record<string, Duration> }> = {};
+		const byProgram: Record<string, ProgramDuration> = {};
+		const byTag: Record<string, Duration & { details: Record<string, ProgramDuration> }> = {};
 		let total = 0;
 		let nbEpisodes = 0;
 		for (const program of programs) {
-			byProgram[program.id] ??= { name: program.shortName || program.name, duration: 0 };
+			byProgram[program.id] ??= { key: program.id, name: program.shortName || program.name, duration: 0 };
 			for (const { episode, view } of viewsOf(program.episodes)) {
 				const duration = viewDuration(episode, view);
 				nbEpisodes += 1;
@@ -34,7 +35,7 @@ export class StatsService {
 				for (const tag of getEpisodeTags(program.tags, episode)) {
 					byTag[tag] ??= { name: tag, duration: 0, details: {} };
 					byTag[tag].duration += duration;
-					byTag[tag].details[program.id] ??= { name: program.name, duration: 0 };
+					byTag[tag].details[program.id] ??= { key: program.id, name: program.name, duration: 0 };
 					byTag[tag].details[program.id].duration += duration;
 				}
 			}

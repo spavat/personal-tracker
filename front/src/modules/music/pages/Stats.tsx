@@ -1,4 +1,4 @@
-import { Outlet } from "@tanstack/react-router";
+import { Outlet, linkOptions } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 
 import { DurationRanking } from "../../../charts/DurationRanking";
@@ -11,6 +11,8 @@ import { MusicReleaseYear } from "../charts/MusicReleaseYear";
 import { MusicYear } from "../charts/MusicYear";
 
 const TOP_LIMIT = 15;
+
+const artistLink = (entityId: string) => linkOptions({ to: "/entities/$entityId", params: { entityId } });
 
 export default function Stats({ year }: { year: string }) {
 	const [period, statsQuery, goPrevious, goNext, canGoPrevious, canGoNext] = useYearChanger({
@@ -122,7 +124,7 @@ export default function Stats({ year }: { year: string }) {
 				<div className="stats-music-genre">
 					<DurationRanking data={genres} setSelected={toggleSelectedGenre} />
 
-					{selectedGenre && artists && <DurationRanking data={artists} />}
+					{selectedGenre && artists && <DurationRanking data={artists} linkOf={artistLink} />}
 				</div>
 				<h3>Répartition par années</h3>
 				<MusicReleaseYear data={releaseYears} />

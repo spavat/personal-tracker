@@ -52,6 +52,10 @@ test.describe("Music - Stats", () => {
 		await expect.poll(() => ownText(genresHeading)).toBe("Répartition par genres : (Electronic)");
 		const artists = page.locator(".stats-music-genre .recharts-wrapper").nth(1);
 		await expect(artists.locator(".recharts-yAxis-tick-labels text")).toHaveText(["Daft Punk", "Justice", "Mehdi"]);
+		await expect(artists.getByRole("link", { name: "Justice" })).toHaveAttribute(
+			"href",
+			/^\/entities\/[0-9a-f-]{36}$/,
+		);
 
 		await genreBars(page).nth(1).click();
 		await expect.poll(() => ownText(genresHeading)).toBe("Répartition par genres");

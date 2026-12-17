@@ -374,6 +374,12 @@
 		outline: none;
 	}
 
+	/* SVG text is drawn by fill, not color: take the color of the app's links (and their hover) */
+	.recharts-yAxis-tick-labels a text {
+		fill: currentColor;
+		text-decoration: underline;
+	}
+
 	.public-home section + section {
 		margin-top: 2.5rem;
 	}

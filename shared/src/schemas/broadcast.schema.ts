@@ -425,6 +425,7 @@ export type ExtractedData = z.infer<typeof ExtractedDataSchema>;
 export const StatsRequestSchema = PeriodQSSchema;
 // Response
 export const ProgramStatsRecord = z.object({
+	key: z.uuidv4(),
 	name: z.string(),
 	duration: z.number(),
 });

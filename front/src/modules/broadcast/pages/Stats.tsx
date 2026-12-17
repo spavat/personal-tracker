@@ -1,3 +1,4 @@
+import { linkOptions } from "@tanstack/react-router";
 import { useCallback, useMemo, useOptimistic, useState, useTransition } from "react";
 
 import { DurationRanking } from "../../../charts/DurationRanking";
@@ -8,6 +9,8 @@ import { getDurationString } from "../../../utils";
 import { broadcastStats } from "../api";
 
 const TOP_LIMIT = 20;
+
+const programLink = (programId: string) => linkOptions({ to: "/broadcast/$programId", params: { programId } });
 
 export default function Stats({ year }: { year: string }) {
 	const [period, listQuery, goPrevious, goNext, canGoPrevious, canGoNext] = useYearChanger({
@@ -123,7 +126,7 @@ export default function Stats({ year }: { year: string }) {
 						</label>
 					</span>
 				</h3>
-				<DurationRanking data={programs} />
+				<DurationRanking data={programs} linkOf={programLink} />
 
 				<h3>
 					Tags {selectedTag && <>({selectedTag})</>}{" "}
@@ -136,7 +139,7 @@ export default function Stats({ year }: { year: string }) {
 				</h3>
 				<div className="stats-music-genre">
 					<DurationRanking data={tags} setSelected={toggleSelectedTag} />
-					{detailsTags.length > 0 && <DurationRanking data={detailsTags} />}
+					{detailsTags.length > 0 && <DurationRanking data={detailsTags} linkOf={programLink} />}
 				</div>
 			</div>
 		</>

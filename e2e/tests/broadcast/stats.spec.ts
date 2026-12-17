@@ -36,6 +36,10 @@ test.describe("Broadcast - Stats", () => {
 		]);
 		// Program tags count for every episode, episode tags only for theirs
 		await expect(chartLabels(page, 1)).toHaveText(["sport", "science", "tech", "tuto"]);
+
+		// A program name opens its page
+		await page.locator(".stats .recharts-wrapper").first().getByRole("link", { name: "Mock Podcast" }).click();
+		await expect(page.getByRole("heading", { name: "Mock Podcast" })).toBeVisible();
 	});
 
 	test("click a tag shows its programs", async ({ page }) => {

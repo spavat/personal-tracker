@@ -32,10 +32,10 @@ describe("StatsService", () => {
 
 		expect(await service.stats({ from: "2020-01-01", to: "2020-01-10" })).toEqual({
 			summary: { averageByDays: 9, total: 90, nbPrograms: 1, nbEpisodes: 2, nbDays: 10, inProgress: false },
-			programs: [{ name: "P", duration: 90 }],
+			programs: [{ key: "p1", name: "P", duration: 90 }],
 			tags: [
-				{ name: "news", duration: 90, details: [{ name: "Prog", duration: 90 }] },
-				{ name: "special", duration: 30, details: [{ name: "Prog", duration: 30 }] },
+				{ name: "news", duration: 90, details: [{ key: "p1", name: "Prog", duration: 90 }] },
+				{ name: "special", duration: 30, details: [{ key: "p1", name: "Prog", duration: 30 }] },
 			],
 		});
 	});
