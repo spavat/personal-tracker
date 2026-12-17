@@ -1,6 +1,7 @@
-import { BarChart, Bar, XAxis, LabelList, Rectangle, type BarShapeProps } from "recharts";
+import { BarChart, Bar, XAxis, LabelList, Rectangle, Tooltip, type BarShapeProps } from "recharts";
 
 import { getDurationString } from "../utils";
+import { BAR_COLOR, BAR_HIGHLIGHT_COLOR, HOVER_CURSOR } from "./chart-utils";
 
 const renderCustomizedLabel = (props: any) => {
 	const { x, y, width, value } = props;
@@ -16,11 +17,10 @@ const renderCustomizedLabel = (props: any) => {
 };
 
 const MyCustomRectangle = (props: BarShapeProps) => {
-	// return <Rectangle {...props} fill={props.name === key ? "#82ca9d" : "#8884d8"} cursor="pointer" />;
-	return <Rectangle {...props} fill={"#8884d8"} />;
+	return <Rectangle {...props} fill={BAR_COLOR} />;
 };
 
-export const MusicPreviousDays = ({ data }: any) => {
+export const DailyDuration = ({ data }: any) => {
 	return (
 		<BarChart
 			data={data}
@@ -35,12 +35,9 @@ export const MusicPreviousDays = ({ data }: any) => {
 			}}
 		>
 			<XAxis dataKey="date" />
-			<Bar
-				dataKey="duration"
-				fill="#82ca9d"
-				// label={{ fill: "black", position: "insideTop" }}
-				shape={MyCustomRectangle}
-			>
+			{/* recharts only tracks the hovered bar through a Tooltip: an empty one gives the hover effect without the box */}
+			<Tooltip content={() => null} cursor={HOVER_CURSOR} />
+			<Bar dataKey="duration" shape={MyCustomRectangle} activeBar={<Rectangle fill={BAR_HIGHLIGHT_COLOR} />}>
 				<LabelList dataKey="duration" position="top" content={renderCustomizedLabel} />
 			</Bar>
 		</BarChart>

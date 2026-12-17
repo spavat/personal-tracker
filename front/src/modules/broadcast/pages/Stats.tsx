@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useOptimistic, useState, useTransition } from "react";
 
-import { MusicGenres } from "../../../charts/MusicGenres";
+import { DurationRanking } from "../../../charts/DurationRanking";
 import PeriodSelector from "../../../components/display/PeriodSelector";
 import { HeaderPortal } from "../../../components/layout/HeaderPortal";
 import { useYearChanger } from "../../../hooks/use-year-changer";
@@ -55,7 +55,11 @@ export default function Stats({ year }: { year: string }) {
 	);
 	const tags = useMemo(() => (showAllTags ? data.tags : data.tags.slice(0, TOP_LIMIT)), [data.tags, showAllTags]);
 	const toggleSelectedTag = useCallback((val: string) => setSelectedTag((prev) => (val !== prev ? val : "")), []);
-	const detailsTags = (data.tags ?? []).find((t) => t.name === selectedTag)?.details ?? [];
+	const allDetailsTags = (data.tags ?? []).find((t) => t.name === selectedTag)?.details;
+	const detailsTags = useMemo(
+		() => (showAllTags ? allDetailsTags : allDetailsTags?.slice(0, TOP_LIMIT)) ?? [],
+		[allDetailsTags, showAllTags],
+	);
 
 	return (
 		<>
@@ -119,7 +123,7 @@ export default function Stats({ year }: { year: string }) {
 						</label>
 					</span>
 				</h3>
-				<MusicGenres data={programs} />
+				<DurationRanking data={programs} />
 
 				<h3>
 					Tags {selectedTag && <>({selectedTag})</>}{" "}
@@ -131,8 +135,8 @@ export default function Stats({ year }: { year: string }) {
 					</span>
 				</h3>
 				<div className="stats-music-genre">
-					<MusicGenres data={tags} setSelected={toggleSelectedTag} />
-					{detailsTags.length > 0 && <MusicGenres data={detailsTags} reversed={true} />}
+					<DurationRanking data={tags} setSelected={toggleSelectedTag} />
+					{detailsTags.length > 0 && <DurationRanking data={detailsTags} />}
 				</div>
 			</div>
 		</>

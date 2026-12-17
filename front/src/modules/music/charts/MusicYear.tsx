@@ -1,7 +1,8 @@
 import { memo } from "react";
-import { BarChart, Bar, XAxis, ResponsiveContainer, LabelList } from "recharts";
+import { BarChart, Bar, XAxis, ResponsiveContainer, LabelList, Rectangle, Tooltip } from "recharts";
 
-import { getDurationString } from "../utils";
+import { BAR_COLOR, BAR_HIGHLIGHT_COLOR, HOVER_CURSOR } from "../../../charts/chart-utils";
+import { getDurationString } from "../../../utils";
 
 const renderCustomizedLabel = (props: any) => {
 	const { x, y, width, value } = props;
@@ -29,7 +30,14 @@ export const MusicYear = memo(({ data }: any) => {
 				}}
 			>
 				<XAxis dataKey="name" />
-				<Bar dataKey="duration" fill="#8884d8">
+				{/* recharts only tracks the hovered bar through a Tooltip: an empty one gives the hover effect without the box */}
+				<Tooltip content={() => null} cursor={HOVER_CURSOR} />
+				<Bar
+					dataKey="duration"
+					fill={BAR_COLOR}
+					isAnimationActive={false}
+					activeBar={<Rectangle fill={BAR_HIGHLIGHT_COLOR} />}
+				>
 					<LabelList dataKey="duration" position="top" content={renderCustomizedLabel} />
 				</Bar>
 			</BarChart>

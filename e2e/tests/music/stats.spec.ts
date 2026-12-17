@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { expect, resetDb, test } from "../../fixtures";
+import { expect, ownText, resetDb, test } from "../../fixtures";
 
 const currentYear = new Date().getFullYear();
 
@@ -27,7 +27,7 @@ test.describe("Music - Stats", () => {
 		await expect(page.locator(".headlines .metric").first()).toContainText("(sur 365 jours)");
 		await expect(metric(page, "Albums / EPs")).toHaveText("1");
 		// No release date
-		await expect(page.locator(".stats .recharts-wrapper").last()).toContainText("XXXX");
+		await expect(page.locator(".stats .recharts-wrapper").last()).toContainText("Inconnue");
 	});
 
 	test("the year in progress", async ({ page }) => {
@@ -45,15 +45,16 @@ test.describe("Music - Stats", () => {
 			"Electronic",
 			"Soundtrack",
 		]);
-		await expect(genres.locator(".recharts-label-list text")).toHaveText(["205", "109", "41"]);
+		await expect(genres.locator(".recharts-label-list text")).toHaveText(["3h 25min", "1h 49min", "41min"]);
 
+		const genresHeading = page.getByRole("heading", { name: /^Répartition par genres/ });
 		await genreBars(page).nth(1).click();
-		await expect(page.getByRole("heading", { name: "Répartition par genres : (Electronic)" })).toBeVisible();
+		await expect.poll(() => ownText(genresHeading)).toBe("Répartition par genres : (Electronic)");
 		const artists = page.locator(".stats-music-genre .recharts-wrapper").nth(1);
 		await expect(artists.locator(".recharts-yAxis-tick-labels text")).toHaveText(["Daft Punk", "Justice", "Mehdi"]);
 
 		await genreBars(page).nth(1).click();
-		await expect(page.getByRole("heading", { name: "Répartition par genres", exact: true })).toBeVisible();
+		await expect.poll(() => ownText(genresHeading)).toBe("Répartition par genres");
 		await expect(page.locator(".stats-music-genre .recharts-wrapper")).toHaveCount(1);
 	});
 
@@ -73,6 +74,13 @@ test.describe("Music - Stats", () => {
 		await page.goto("/music/stats/2026");
 		// Durations by release year: 1991, 1994, 1997 (listened twice), 2000, 2001, 2007
 		const years = page.locator(".stats .recharts-wrapper").last();
-		await expect(years.locator(".recharts-label-list text")).toHaveText(["49", "41", "106", "50", "61", "48"]);
+		// Years without listening are kept: one tick every two years from 1991 to 2007
+		await expect(years.locator(".recharts-xAxis-tick-labels text")).toHaveText(
+			Array.from({ length: 9 }, (_, i) => String(1991 + 2 * i)),
+		);
+		await years.scrollIntoViewIfNeeded();
+		const tick = await years.locator(".recharts-xAxis-tick-labels text", { hasText: "1997" }).boundingBox();
+		await page.mouse.move(tick!.x + tick!.width / 2, tick!.y - 20);
+		await expect(years.locator(".recharts-tooltip-wrapper")).toContainText("1997Durée : 1h 46min");
 	});
 });

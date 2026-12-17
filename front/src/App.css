@@ -361,6 +361,17 @@
 
 	.stats-music-genre {
 		display: flex;
+
+		/* each chart keeps half the width: the details chart shows up without resizing the first one */
+		> * {
+			flex: 0 0 50%;
+			min-width: 0;
+		}
+	}
+
+	/* recharts makes the chart and its layers focusable (keyboard tooltip): Chrome would outline them on each click */
+	.recharts-wrapper :focus {
+		outline: none;
 	}
 
 	.public-home section + section {

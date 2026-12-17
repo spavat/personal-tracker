@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import { MusicPreviousDays } from "../charts/MusicPreviousDays";
+import { DailyDuration } from "../charts/DailyDuration";
 import { getFortnightStats } from "../modules/music/api";
 
 export default function MiniMusicDashboard() {
@@ -11,7 +11,7 @@ export default function MiniMusicDashboard() {
 	return (
 		<div>
 			<p>Ecoute durant les 2 semaines</p>
-			<MusicPreviousDays data={data} />
+			<DailyDuration data={data} />
 		</div>
 	);
 }
