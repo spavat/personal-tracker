@@ -1,7 +1,7 @@
-type BadgeProps = {
+export type BadgeEditProps = {
 	icon: string;
 	backgroundColor?: string;
-	color: string;
+	color?: string;
 	className?: string;
 	onClickRemove: () => void;
 } & React.HTMLAttributes<HTMLSpanElement>;
@@ -14,7 +14,7 @@ export default function BadgeEdit({
 	onClickRemove,
 	children,
 	...props
-}: BadgeProps) {
+}: BadgeEditProps) {
 	return (
 		<span
 			className={`badge ${className}`}

@@ -22,8 +22,6 @@
 		}
 
 		.badge {
-			color: white;
-			background-color: #555;
 			&.kind-manga {
 				background-color: #b03a48;
 			}

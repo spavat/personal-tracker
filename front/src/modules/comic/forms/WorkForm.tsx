@@ -248,10 +248,8 @@ export default function WorkForm({ workId, returnTo }: { workId?: string; return
 								{genres.fields.map((field, index) => (
 									<BadgeEdit
 										key={field.id}
-										icon="fa-solid fa-tag"
-										color="white"
-										backgroundColor="green"
-										className="badge-edit"
+										icon="fa-solid fa-layer-group"
+										className="badge-edit badge-genre"
 										onClickRemove={() => genres.remove(index)}
 									>
 										<input type="text" {...register(`genres.${index}.value` as const)} />

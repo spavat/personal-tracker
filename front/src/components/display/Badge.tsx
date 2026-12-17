@@ -2,7 +2,7 @@ type BadgeProps = {
 	name: string;
 	icon: string;
 	backgroundColor?: string;
-	color: string;
+	color?: string;
 	className?: string;
 } & React.HTMLAttributes<HTMLSpanElement>;
 

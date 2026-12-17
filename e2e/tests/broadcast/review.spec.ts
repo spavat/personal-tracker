@@ -51,7 +51,7 @@ test.describe("Broadcast - Review tags", () => {
 		await dialog.getByText("Ignorer un tag parent").click();
 		await dialog.locator(".badge", { hasText: "science" }).click();
 		const ignored = dialog.locator(".badge-edit", { hasText: "science" });
-		await expect(ignored).toHaveCSS("background-color", "rgb(255, 0, 0)");
+		await expect(ignored).toHaveCSS("background-color", "rgb(0, 0, 0)");
 		// Every parent tag is ignored: nothing left to pick
 		await expect(dialog.getByText("Ignorer un tag parent")).toHaveCount(0);
 		await dialog.getByRole("button", { name: "Enregistrer" }).click();

@@ -9,7 +9,8 @@ import type { FormData } from "./BookForm.utils";
 
 import Badge from "../../../components/display/Badge";
 import CreditRows from "../../../components/entities/CreditRows";
-import BadgeEdit from "../../../components/form/BadgeEdit";
+import SubgenreBadgeEdit from "../../../components/form/SubgenreBadgeEdit";
+import TagBadgeEdit from "../../../components/form/TagBadgeEdit";
 import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
 import { useOptionalSuspenseQuery } from "../../../hooks/use-optional-suspense-query";
@@ -220,12 +221,8 @@ export default function BookForm({ bookId, returnTo }: { bookId?: string; return
 									<span>Sous-genres</span>
 									<div>
 										{subgenres.fields.map((field, index) => (
-											<BadgeEdit
+											<SubgenreBadgeEdit
 												key={field.id}
-												icon="fa-solid fa-shapes"
-												color="white"
-												backgroundColor="steelblue"
-												className="badge-edit"
 												onClickRemove={() => subgenres.remove(index)}
 											>
 												<input
@@ -235,7 +232,7 @@ export default function BookForm({ bookId, returnTo }: { bookId?: string; return
 													autoComplete="off"
 													{...register(`subgenres.${index}.value` as const)}
 												/>
-											</BadgeEdit>
+											</SubgenreBadgeEdit>
 										))}
 										{hasGenre ? (
 											<Badge
@@ -264,14 +261,7 @@ export default function BookForm({ bookId, returnTo }: { bookId?: string; return
 									<span>Tags</span>
 									<div>
 										{tags.fields.map((field, index) => (
-											<BadgeEdit
-												key={field.id}
-												icon="fa-solid fa-tag"
-												color="white"
-												backgroundColor="green"
-												className="badge-edit"
-												onClickRemove={() => tags.remove(index)}
-											>
+											<TagBadgeEdit key={field.id} onClickRemove={() => tags.remove(index)}>
 												<input
 													type="text"
 													list="book-tags"
@@ -279,7 +269,7 @@ export default function BookForm({ bookId, returnTo }: { bookId?: string; return
 													autoComplete="off"
 													{...register(`tags.${index}.value` as const)}
 												/>
-											</BadgeEdit>
+											</TagBadgeEdit>
 										))}
 										<Badge
 											icon="fa-solid fa-plus"

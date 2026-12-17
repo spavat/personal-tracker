@@ -5,7 +5,9 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import Badge from "../../../components/display/Badge";
 import TagBadge from "../../../components/display/TagBadge";
 import BadgeEdit from "../../../components/form/BadgeEdit";
+import ContextTagBadgeEdit from "../../../components/form/ContextTagBadgeEdit";
 import ImageDropZone from "../../../components/form/ImageDropZone";
+import TagBadgeEdit from "../../../components/form/TagBadgeEdit";
 import NodeLinkRows from "../../../components/links/NodeLinkRows";
 import { programDetailsQuery, programsQuery } from "../api";
 import { readImageFile, resolveImagePreviewSrc } from "../images";
@@ -250,24 +252,15 @@ export default function EpisodeForm({ links = false }: { links?: boolean }) {
 								<span>Tags</span>
 								<div>
 									{fieldsTags.map((field, index) => (
-										<BadgeEdit
-											key={field.id}
-											icon="fa-solid fa-tag"
-											color="white"
-											backgroundColor="green"
-											className="badge-edit"
-											onClickRemove={() => removeTag(index)}
-										>
+										<TagBadgeEdit key={field.id} onClickRemove={() => removeTag(index)}>
 											<input type="text" {...register(`episode.tags.${index}.value` as const)} />
-										</BadgeEdit>
+										</TagBadgeEdit>
 									))}
 									{fieldsIgnoredTags.map((field, index) => (
 										<BadgeEdit
 											key={field.id}
 											icon="fa-solid fa-ban"
-											color="white"
-											backgroundColor="red"
-											className="badge-edit"
+											className="badge-edit badge-ignored-tag"
 											title="Tag du programme ignoré"
 											onClickRemove={() => removeIgnoredTag(index)}
 										>
@@ -313,19 +306,15 @@ export default function EpisodeForm({ links = false }: { links?: boolean }) {
 								<span>Contexte</span>
 								<div>
 									{fieldsContextTags.map((field, index) => (
-										<BadgeEdit
+										<ContextTagBadgeEdit
 											key={field.id}
-											icon="fa-solid fa-tag"
-											color="white"
-											backgroundColor="darkgrey"
-											className="badge-edit"
 											onClickRemove={() => removeContextTag(index)}
 										>
 											<input
 												type="text"
 												{...register(`episode.contextTags.${index}.value` as const)}
 											/>
-										</BadgeEdit>
+										</ContextTagBadgeEdit>
 									))}
 									<Badge
 										icon="fa-solid fa-plus"

@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useFieldArray, useForm } from "react-hook-form";
 
 import Badge from "../../../components/display/Badge";
-import BadgeEdit from "../../../components/form/BadgeEdit";
+import ContextTagBadgeEdit from "../../../components/form/ContextTagBadgeEdit";
 import Modal from "../../../components/modal/Modal";
 import MutationError from "../../../components/status/MutationError";
 import { saveReading, workDetailsQuery } from "../api";
@@ -111,16 +111,9 @@ export default function ReadingForm({
 								<h3>Contexte Tags</h3>
 								<div>
 									{tags.fields.map((field, index) => (
-										<BadgeEdit
-											key={field.id}
-											icon="fa-solid fa-tag"
-											color="white"
-											backgroundColor="green"
-											className="badge-edit"
-											onClickRemove={() => tags.remove(index)}
-										>
+										<ContextTagBadgeEdit key={field.id} onClickRemove={() => tags.remove(index)}>
 											<input type="text" {...register(`tags.${index}.value` as const)} />
-										</BadgeEdit>
+										</ContextTagBadgeEdit>
 									))}
 									<Badge
 										icon="fa-solid fa-plus"

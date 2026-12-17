@@ -1,7 +1,7 @@
 import { useFieldArray, useFormContext } from "react-hook-form";
 
 import Badge from "../../../components/display/Badge";
-import BadgeEdit from "../../../components/form/BadgeEdit";
+import ContextTagBadgeEdit from "../../../components/form/ContextTagBadgeEdit";
 import { type ListeningInput, toNumberOrNull } from "./music-form.utils";
 
 // The fields of one listening: its date, the minutes listened when not the whole album, its context tags
@@ -36,16 +36,9 @@ export default function ListeningFields() {
 			<h4>Contexte Tags</h4>
 			<div>
 				{fields.map((field, index) => (
-					<BadgeEdit
-						key={field.id}
-						icon="fa-solid fa-tag"
-						color="white"
-						backgroundColor="green"
-						className="badge-edit"
-						onClickRemove={() => remove(index)}
-					>
+					<ContextTagBadgeEdit key={field.id} onClickRemove={() => remove(index)}>
 						<input type="text" {...register(`contextTags.${index}.value` as const)} />
-					</BadgeEdit>
+					</ContextTagBadgeEdit>
 				))}
 				<Badge
 					icon="fa-solid fa-plus"

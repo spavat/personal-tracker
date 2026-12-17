@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useFieldArray, useFormContext } from "react-hook-form";
 
 import Badge from "../../../components/display/Badge";
-import BadgeEdit from "../../../components/form/BadgeEdit";
+import TagBadgeEdit from "../../../components/form/TagBadgeEdit";
 import { spectacleTagsQuery } from "../api";
 import { SPECTACLE_TYPE_LABELS } from "../constants";
 import { type SpectacleInfoForm } from "./SpectacleInfoForm.utils";
@@ -66,14 +66,7 @@ export default function SpectacleInfoFormComponent() {
 						<span>Tags</span>
 						<div>
 							{tags.fields.map((field, index) => (
-								<BadgeEdit
-									key={field.id}
-									icon="fa-solid fa-tag"
-									color="white"
-									backgroundColor="green"
-									className="badge-edit"
-									onClickRemove={() => tags.remove(index)}
-								>
+								<TagBadgeEdit key={field.id} onClickRemove={() => tags.remove(index)}>
 									<input
 										type="text"
 										list="spectacle-tags"
@@ -81,7 +74,7 @@ export default function SpectacleInfoFormComponent() {
 										autoComplete="off"
 										{...register(`spectacle.tags.${index}.value` as const)}
 									/>
-								</BadgeEdit>
+								</TagBadgeEdit>
 							))}
 							<Badge
 								icon="fa-solid fa-plus"

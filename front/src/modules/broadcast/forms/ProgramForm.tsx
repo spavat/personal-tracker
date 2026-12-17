@@ -1,7 +1,7 @@
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import Badge from "../../../components/display/Badge";
-import BadgeEdit from "../../../components/form/BadgeEdit";
+import TagBadgeEdit from "../../../components/form/TagBadgeEdit";
 import { readImageFile, resolveImagePreviewSrc } from "../images";
 import CreditRows from "./CreditRows";
 import { PROGRAM_CREDIT_ROLES, type ProgramInputs } from "./ProgramForm.utils";
@@ -185,16 +185,9 @@ export default function ProgramForm({ onLatestAsked }: { onLatestAsked?: (type: 
 				<h3>Tags</h3>
 				<div>
 					{fieldsTags.map((field, index) => (
-						<BadgeEdit
-							key={field.id}
-							icon="fa-solid fa-tag"
-							color="white"
-							backgroundColor="green"
-							className="badge-edit"
-							onClickRemove={() => removeTag(index)}
-						>
+						<TagBadgeEdit key={field.id} onClickRemove={() => removeTag(index)}>
 							<input type="text" {...register(`program.tags.${index}.value` as const)} />
-						</BadgeEdit>
+						</TagBadgeEdit>
 					))}
 					<Badge
 						icon="fa-solid fa-plus"

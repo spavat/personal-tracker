@@ -4,7 +4,7 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import Badge from "../../../components/display/Badge";
 import CreditRows from "../../../components/entities/CreditRows";
-import BadgeEdit from "../../../components/form/BadgeEdit";
+import SubgenreBadgeEdit from "../../../components/form/SubgenreBadgeEdit";
 import { API_BASE_URL } from "../../../config";
 import { gameTaxonomyQuery } from "../api";
 import { STATUS_LABELS } from "../utils";
@@ -79,14 +79,7 @@ export default function GameForm() {
 						<span>Sous-genres</span>
 						<div>
 							{subgenres.fields.map((field, index) => (
-								<BadgeEdit
-									key={field.id}
-									icon="fa-solid fa-shapes"
-									color="white"
-									backgroundColor="steelblue"
-									className="badge-edit"
-									onClickRemove={() => subgenres.remove(index)}
-								>
+								<SubgenreBadgeEdit key={field.id} onClickRemove={() => subgenres.remove(index)}>
 									<input
 										type="text"
 										list="game-subgenres"
@@ -94,7 +87,7 @@ export default function GameForm() {
 										autoComplete="off"
 										{...register(`game.subgenres.${index}.value` as const)}
 									/>
-								</BadgeEdit>
+								</SubgenreBadgeEdit>
 							))}
 							{hasGenre ? (
 								<Badge

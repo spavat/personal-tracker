@@ -318,6 +318,31 @@
 		white-space: nowrap;
 	}
 
+	.badge-tag {
+		background-color: green;
+		color: white;
+	}
+
+	.badge-context-tag {
+		background-color: darkgrey;
+		color: white;
+	}
+
+	.badge-ignored-tag {
+		background-color: black;
+		color: white;
+	}
+
+	.badge-genre {
+		background-color: darkslateblue;
+		color: white;
+	}
+
+	.badge-subgenre {
+		background-color: steelblue;
+		color: white;
+	}
+
 	.badge-edit {
 		line-height: 24px;
 		input {
