@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchCatalogEpisodes, fetchLatestEpisodes } from "./episode-feed.client.js";
+import { fetchCatalogEpisodes, fetchLatestEpisodes, fetchPodcastTitle } from "./episode-feed.client.js";
 
 function stubFetchReturning(xml: string) {
 	const fetchMock = vi.fn().mockResolvedValue({ ok: true, text: () => Promise.resolve(xml) });
@@ -10,6 +10,21 @@ function stubFetchReturning(xml: string) {
 
 afterEach(() => {
 	vi.unstubAllGlobals();
+});
+
+// a WordPress feed encodes the entity of its titles twice
+const DOUBLE_ENCODED_FEED = `<?xml version="1.0"?>
+<rss><channel><title>Le Podcast &amp;#8211; Saison 2</title>
+  <item><guid>g1</guid><title>12 Pouces &amp;#8211; Épisode 74</title><pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate></item>
+</channel></rss>`;
+
+describe("feed titles", () => {
+	it("decodes the entities of the program and episode titles", async () => {
+		stubFetchReturning(DOUBLE_ENCODED_FEED);
+		expect(await fetchPodcastTitle("http://feed.example/rss")).toBe("Le Podcast – Saison 2");
+		expect((await fetchLatestEpisodes("http://feed.example/rss", "rss"))[0].title).toBe("12 Pouces – Épisode 74");
+		expect((await fetchCatalogEpisodes("http://feed.example/rss"))[0].name).toBe("12 Pouces – Épisode 74");
+	});
 });
 
 describe("fetchLatestEpisodes (rss)", () => {

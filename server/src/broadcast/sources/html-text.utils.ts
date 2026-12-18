@@ -39,7 +39,7 @@ const ENTITIES: Record<string, string> = {
 	Ccedil: "Ç",
 };
 
-function decodeEntities(text: string) {
+export function decodeEntities(text: string) {
 	return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => {
 		if (name.startsWith("#")) {
 			const code = name[1].toLowerCase() === "x" ? parseInt(name.slice(2), 16) : Number(name.slice(1));

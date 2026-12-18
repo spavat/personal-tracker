@@ -3,7 +3,7 @@ import type { EpisodeDataFromSource, RefIdsEnum } from "@personal-tracker/shared
 import { XMLParser } from "fast-xml-parser";
 
 import { convertDurationInMinutes } from "../broadcast.entity.js";
-import { htmlToText } from "./html-text.utils.js";
+import { decodeEntities, htmlToText } from "./html-text.utils.js";
 import { youtubeThumbnail } from "./youtube-link.utils.js";
 interface EpisodeRSSData {
 	guid: string;
@@ -60,7 +60,7 @@ export async function fetchCatalogEpisodes(url: string): Promise<Array<CatalogEp
 			const releaseDate = Number.isNaN(new Date(item.pubDate).getTime()) ? undefined : toPlainDate(item.pubDate);
 			return {
 				externalId: String(item.guid),
-				name: String(item.title),
+				name: decodeEntities(String(item.title)),
 				...(releaseDate ? { releaseDate } : {}),
 				duration: convertDurationInMinutes(item["itunes:duration"]),
 				...(item.link ? { link: String(item.link) } : {}),
@@ -121,7 +121,7 @@ export async function fetchLatestEpisodes(url: string, type: RefIdsEnum): Promis
 		const programImage = channelImage(podcastData.rss.channel);
 		response = items.map((episode) => ({
 			id: String(episode.guid),
-			title: String(episode.title),
+			title: decodeEntities(String(episode.title)),
 			duration: episode["itunes:duration"] ?? 0,
 			durationInMinutes: convertDurationInMinutes(episode["itunes:duration"]),
 			date: Temporal.Instant.fromEpochMilliseconds(new Date(episode.pubDate).getTime())
@@ -171,7 +171,7 @@ export async function getPodcastCoverImageUrl(url: string): Promise<string | und
 export async function fetchPodcastTitle(url: string): Promise<string | undefined> {
 	const result = await parseRSS(url);
 	const title = result?.rss?.channel?.title;
-	return title === undefined ? undefined : String(title);
+	return title === undefined ? undefined : decodeEntities(String(title));
 }
 
 // 1. Récupérer le flux RSS via fetch
