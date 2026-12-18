@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { broadcastEpisode, broadcastProgram, broadcastView } from "../database/schema.js";
+import { broadcastEpisode, broadcastEpisodeContributor, broadcastProgram, broadcastView } from "../database/schema.js";
 import { makeFakeDrizzle } from "../test-support/fake-drizzle.js";
 import { makeFakeMongo } from "../test-support/fake-mongo.js";
 import { buildTestApp } from "../test-support/test-app.js";
@@ -302,6 +302,25 @@ describe("BroadcastModule controllers", () => {
 			expect(res.statusCode).toBe(409);
 			expect(ctx.sync.insertMany).not.toHaveBeenCalled();
 		});
+	});
+
+	it("GET /entities/:entityId gives each episode its effective tags", async () => {
+		const row = {
+			episode: { id: PROGRAM, programId: PROGRAM, name: "Ep", tags: ["c", "a"], ignoredTags: ["b"] },
+			role: "guest",
+			creditedAs: null,
+			label: null,
+			program: { id: PROGRAM, name: "Prog", tags: ["a", "b"] },
+		};
+		({ app } = await setup(OWNER, new Map<unknown, unknown[]>([[broadcastEpisodeContributor, [row]]])));
+
+		const res = await app.inject({ method: "GET", url: `/broadcast/entities/${PROGRAM}` });
+
+		expect(res.statusCode).toBe(200);
+		const [episode] = res.json().episodes;
+		expect(episode.effectiveTags).toEqual(["a", "c"]);
+		expect(episode.tags).toEqual(["c", "a"]);
+		expect(episode.program).toEqual({ id: PROGRAM, name: "Prog" });
 	});
 
 	it("POST /sync/:id/validate saves the episode, then removes the proposal", async () => {

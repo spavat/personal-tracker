@@ -640,6 +640,7 @@ export const EntityBroadcastResponseSchema = z.object({
 			role: EpisodeCreditRoleSchema,
 			creditedAs: z.string().nullable(),
 			label: z.string().nullable(),
+			effectiveTags: z.array(z.string()),
 			program: z.object({ id: z.uuid(), name: z.string() }),
 		}),
 	),

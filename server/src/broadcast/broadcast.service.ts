@@ -18,7 +18,7 @@ import { randomUUID } from "node:crypto";
 
 import { BadRequestError, ConflictError, NotFoundError, UpstreamError } from "../common/errors.js";
 import { BroadcastImagesStorage, type BroadcastImageKind } from "./broadcast-images.storage.js";
-import { getDetails, type ProgramDoc, sortEpisodesDesc, sortViewsDesc } from "./broadcast.entity.js";
+import { getDetails, getEpisodeTags, type ProgramDoc, sortEpisodesDesc, sortViewsDesc } from "./broadcast.entity.js";
 import { BroadcastRepository, type CoverToImport } from "./broadcast.repository.js";
 import { fetchCatalogEpisodes, getPodcastCoverImageUrl } from "./sources/episode-feed.client.js";
 import { getFranceTvVideoInfo, getYoutubeChannelInfo, getYoutubeVideoInfo } from "./sources/video-info.client.js";
@@ -78,7 +78,11 @@ export class BroadcastService {
 			programs: programs.map(({ profileKey, ...program }) =>
 				this.images.resolveImages({ ...program, profile: profileKey ?? undefined }),
 			),
-			episodes,
+			episodes: episodes.map(({ program: { tags, ...program }, ...episode }) => ({
+				...episode,
+				program,
+				effectiveTags: getEpisodeTags(tags, episode),
+			})),
 		};
 	}
 

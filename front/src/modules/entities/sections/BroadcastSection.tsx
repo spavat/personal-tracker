@@ -11,7 +11,6 @@ import { useIsOwner } from "../../../hooks/use-is-owner";
 import { formatDate, getDurationString } from "../../../utils";
 import { entityBroadcastQuery } from "../../broadcast/api";
 import EpisodeTitle from "../../broadcast/components/EpisodeTitle";
-import IgnoredTagBadge from "../../broadcast/components/IgnoredTagBadge";
 import { toLines } from "../../broadcast/episode-lines";
 
 type Episode = EntityBroadcastResponse["episodes"][number];
@@ -166,11 +165,8 @@ function EpisodeTable({ title, episodes }: { title: string; episodes: Episode[] 
 					</EpisodeTitle>
 				</td>
 				<td className="cell-text" data-label="Tags">
-					{(episode.tags ?? []).map((tag) => (
+					{episode.effectiveTags.map((tag) => (
 						<TagBadge key={tag} name={tag} />
-					))}
-					{(episode.ignoredTags ?? []).map((tag) => (
-						<IgnoredTagBadge key={tag} name={tag} />
 					))}
 					{contextTags.map((tag) => (
 						<ContextTagBadge key={tag} name={tag} />

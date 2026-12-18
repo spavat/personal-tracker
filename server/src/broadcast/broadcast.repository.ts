@@ -454,7 +454,7 @@ export class BroadcastRepository {
 				role: broadcastEpisodeContributor.role,
 				creditedAs: broadcastEpisodeContributor.creditedAs,
 				label: broadcastEpisodeContributor.label,
-				program: { id: broadcastProgram.id, name: broadcastProgram.name },
+				program: { id: broadcastProgram.id, name: broadcastProgram.name, tags: broadcastProgram.tags },
 			})
 			.from(broadcastEpisodeContributor)
 			.innerJoin(broadcastEpisode, eq(broadcastEpisode.id, broadcastEpisodeContributor.episodeId))
